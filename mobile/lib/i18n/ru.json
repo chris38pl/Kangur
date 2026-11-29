@@ -187,6 +187,10 @@
     "categoryOrderMoveDown": "Переместить категорию вниз",
     "categoryOrderHintWeb": "Используйте стрелки, чтобы задать порядок рядов в магазине."
   },
+  "catalogHold": {
+    "hint": "Удерживайте, чтобы добавить количество или заметку",
+    "actionA11y": "Добавить количество или заметку"
+  },
   "shoppingMode": {
     "title": "Покупки",
     "categoryTitle": "Отдел",
@@ -626,6 +630,18 @@
     "productCount_many": "{{count}} товаров",
     "productCount_other": "{{count}} товаров",
     "detailMissingTitle": "Это уведомление больше недоступно"
+  },
+  "pushPermission": {
+    "promptQuestion": "Хотите знать, когда кто-то из домочадцев начнёт или закончит покупки?",
+    "promptEnable": "Включить",
+    "promptLater": "Не сейчас",
+    "askHint": "Телефон спросит разрешение на уведомления.",
+    "off": "Уведомления Kangur на этом телефоне выключены.",
+    "turnOn": "Включить",
+    "blockedAndroid": "Android блокирует уведомления Kangur.",
+    "blockedIos": "iPhone блокирует уведомления Kangur.",
+    "openSettings": "Открыть настройки",
+    "openSettingsHint": "Открывает настройки уведомлений Kangur на телефоне."
   },
   "invite": {
     "needAuthTitle": "Войдите, чтобы присоединиться",

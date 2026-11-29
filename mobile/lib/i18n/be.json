@@ -187,6 +187,10 @@
     "categoryOrderMoveDown": "Перамясціць катэгорыю ўніз",
     "categoryOrderHintWeb": "Выкарыстоўвайце стрэлкі, каб задаць парадак радоў у краме."
   },
+  "catalogHold": {
+    "hint": "Утрымлівайце, каб дадаць колькасць або нататку",
+    "actionA11y": "Дадаць колькасць або нататку"
+  },
   "shoppingMode": {
     "title": "Пакупкі",
     "categoryTitle": "Аддзел",
@@ -626,6 +630,18 @@
     "productCount_many": "{{count}} тавараў",
     "productCount_other": "{{count}} тавараў",
     "detailMissingTitle": "Гэта апавяшчэнне больш недаступнае"
+  },
+  "pushPermission": {
+    "promptQuestion": "Хочаш ведаць, калі хтосьці з дамачадцаў пачне ці скончыць пакупкі?",
+    "promptEnable": "Уключыць",
+    "promptLater": "Не зараз",
+    "askHint": "Тэлефон спытае дазволу на апавяшчэнні.",
+    "off": "Апавяшчэнні Kangur на гэтым тэлефоне выключаныя.",
+    "turnOn": "Уключыць",
+    "blockedAndroid": "Android блакуе апавяшчэнні Kangur.",
+    "blockedIos": "iPhone блакуе апавяшчэнні Kangur.",
+    "openSettings": "Адкрыць налады",
+    "openSettingsHint": "Адкрывае налады апавяшчэнняў Kangur на тэлефоне."
   },
   "invite": {
     "needAuthTitle": "Увайдзі, каб далучыцца",

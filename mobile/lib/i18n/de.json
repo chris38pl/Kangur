@@ -175,6 +175,10 @@
     "categoryOrderMoveDown": "Kategorie nach unten",
     "categoryOrderHintWeb": "Mit den Pfeilen die Gangreihenfolge für den Laden festlegen."
   },
+  "catalogHold": {
+    "hint": "Halte gedrückt, um Menge oder Notiz hinzuzufügen",
+    "actionA11y": "Menge oder Notiz hinzufügen"
+  },
   "shoppingMode": {
     "title": "Einkaufen",
     "categoryTitle": "Gang",
@@ -582,6 +586,18 @@
     "productCount_one": "{{count}} Produkt",
     "productCount_other": "{{count}} Produkte",
     "detailMissingTitle": "Diese Benachrichtigung ist nicht mehr verfügbar"
+  },
+  "pushPermission": {
+    "promptQuestion": "Möchtest du wissen, wann jemand aus deinem Haushalt mit dem Einkauf beginnt oder fertig ist?",
+    "promptEnable": "Einschalten",
+    "promptLater": "Nicht jetzt",
+    "askHint": "Dein Telefon fragt, ob Kangur Benachrichtigungen senden darf.",
+    "off": "Benachrichtigungen von Kangur sind auf diesem Telefon ausgeschaltet.",
+    "turnOn": "Einschalten",
+    "blockedAndroid": "Android blockiert Benachrichtigungen von Kangur.",
+    "blockedIos": "Dein iPhone blockiert Benachrichtigungen von Kangur.",
+    "openSettings": "Einstellungen öffnen",
+    "openSettingsHint": "Öffnet die Benachrichtigungseinstellungen von Kangur auf deinem Telefon."
   },
   "invite": {
     "needAuthTitle": "Anmelden zum Beitreten",

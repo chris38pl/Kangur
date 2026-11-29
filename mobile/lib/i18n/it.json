@@ -175,6 +175,10 @@
     "categoryOrderMoveDown": "Sposta categoria giù",
     "categoryOrderHintWeb": "Usa le frecce per impostare l'ordine dei corridoi in negozio."
   },
+  "catalogHold": {
+    "hint": "Tieni premuto per aggiungere quantità o nota",
+    "actionA11y": "Aggiungi quantità o nota"
+  },
   "shoppingMode": {
     "title": "Spesa",
     "categoryTitle": "Reparto",
@@ -582,6 +586,18 @@
     "productCount_one": "{{count}} prodotto",
     "productCount_other": "{{count}} prodotti",
     "detailMissingTitle": "Questa notifica non è più disponibile"
+  },
+  "pushPermission": {
+    "promptQuestion": "Vuoi sapere quando qualcuno di casa inizia o finisce la spesa?",
+    "promptEnable": "Attiva",
+    "promptLater": "Non ora",
+    "askHint": "Il telefono ti chiederà il permesso per le notifiche.",
+    "off": "Le notifiche di Kangur sono disattivate su questo telefono.",
+    "turnOn": "Attiva",
+    "blockedAndroid": "Android sta bloccando le notifiche di Kangur.",
+    "blockedIos": "Il tuo iPhone sta bloccando le notifiche di Kangur.",
+    "openSettings": "Apri le impostazioni",
+    "openSettingsHint": "Apre le impostazioni delle notifiche di Kangur sul telefono."
   },
   "invite": {
     "needAuthTitle": "Accedi per unirti",
