@@ -6,7 +6,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { nameProblem, savableName } from "@/features/profile/display-name";
+import {
+  nameProblem,
+  nameSourceOf,
+  savableName,
+  suggestedName,
+} from "@/features/profile/display-name";
 import { NotificationListSchema } from "@/features/notifications/schemas";
 import {
   InvitationListSchema,
@@ -91,5 +96,20 @@ describe("the name field", () => {
     assert.equal(nameProblem("kasia@gmail.com"), "email");
     assert.equal(nameProblem("x".repeat(31)), "too_long");
     assert.equal(savableName("kasia@gmail.com"), null);
+  });
+
+  it("fills in the first name from the account, never an address", () => {
+    assert.equal(suggestedName({ firstName: " Krzysztof ", lastName: "Krawiec" }), "Krzysztof");
+    assert.equal(suggestedName({ firstName: null, lastName: "Krawiec" }), "Krawiec");
+    assert.equal(suggestedName({ firstName: "kasia@gmail.com", lastName: null }), null);
+    assert.equal(suggestedName({ firstName: "", lastName: "" }), null);
+    assert.equal(suggestedName(null), null);
+    assert.equal(suggestedName({ firstName: "x".repeat(40) }), "x".repeat(30));
+  });
+
+  it("says where the name came from", () => {
+    assert.equal(nameSourceOf(["oauth_google"]), "google");
+    assert.equal(nameSourceOf(["oauth_apple"]), "apple");
+    assert.equal(nameSourceOf([]), "account");
   });
 });

@@ -1264,8 +1264,6 @@
     "preview": "Votre foyer verra : {{name}}",
     "notEmail": "Saisissez un prénom, pas une adresse",
     "tooLong": "Un prénom compte au plus 30 caractères",
-    "fieldLabelInvite": "Votre prénom dans l’invitation",
-    "fieldLabelJoin": "Comment votre foyer doit-il vous voir ?",
     "fieldLabelProfile": "Prénom",
     "inviteAs": "Vous invitez en tant que {{name}}",
     "joinAs": "Vous rejoignez l’espace en tant que {{name}}",
@@ -1278,6 +1276,23 @@
     "sheetBody": "Votre foyer le voit dans la liste des membres et dans les notifications.",
     "profileHint": "C’est ainsi que votre foyer vous voit",
     "saveFailed": "Impossible d’enregistrer le prénom. Réessayez.",
-    "bannerText": "Votre foyer vous voit comme « {{name}} »."
+    "bannerText": "Votre foyer vous voit comme « {{name}} ».",
+    "askTitle": "Comment votre foyer doit-il vous voir ?",
+    "askBodyInvite": "Votre foyer verra votre prénom dans l’invitation, dans la liste des membres et dans les notifications. Sans prénom, vous apparaissez comme « {{fallback}} ».",
+    "yourName": "Votre prénom",
+    "fromGoogle": "Repris de votre compte Google. Vous pouvez le modifier.",
+    "fromApple": "Repris de votre compte Apple. Vous pouvez le modifier.",
+    "fromAccount": "Repris de votre compte. Vous pouvez le modifier.",
+    "previewInviteLabel": "Voici ce que verra la personne invitée",
+    "badgeYou": "Vous",
+    "badgeInvitee": "Personne invitée",
+    "next": "Suivant",
+    "inviteWithoutName": "Vous invitez sans prénom",
+    "welcomeTitle": "Comment vous verra {{name}} ?",
+    "welcomeBody": "Pour le moment, {{name}} vous voit comme « {{fallback}} ». Ajoutez votre prénom pour vous distinguer dans la liste et dans les notifications.",
+    "welcomeBodyNoName": "Pour le moment, votre foyer vous voit comme « {{fallback}} ». Ajoutez votre prénom pour vous distinguer dans la liste et dans les notifications.",
+    "joinedChip": "Vous êtes dans {{workspace}}",
+    "saveAndOpen": "Enregistrer et ouvrir les listes",
+    "later": "Plus tard"
   }
 }

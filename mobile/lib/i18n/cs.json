@@ -1314,8 +1314,6 @@
     "preview": "Takhle tě uvidí domácnost: {{name}}",
     "notEmail": "Napiš jméno, ne adresu",
     "tooLong": "Jméno může mít nejvýš 30 znaků",
-    "fieldLabelInvite": "Tvoje jméno v pozvánce",
-    "fieldLabelJoin": "Jak tě má domácnost vidět?",
     "fieldLabelProfile": "Jméno",
     "inviteAs": "Zveš jako {{name}}",
     "joinAs": "Připojíš se jako {{name}}",
@@ -1328,6 +1326,23 @@
     "sheetBody": "Domácnost ho uvidí v seznamu členů a v oznámeních.",
     "profileHint": "Takhle tě vidí domácnost",
     "saveFailed": "Jméno se nepodařilo uložit. Zkus to znovu.",
-    "bannerText": "Domácnost tě vidí jako „{{name}}“."
+    "bannerText": "Domácnost tě vidí jako „{{name}}“.",
+    "askTitle": "Jak tě má domácnost vidět?",
+    "askBodyInvite": "Tvé jméno uvidí v pozvánce, v seznamu členů a v oznámeních. Bez jména jsi pro ně „{{fallback}}“.",
+    "yourName": "Tvoje jméno",
+    "fromGoogle": "Převzato z účtu Google. Můžeš ho změnit.",
+    "fromApple": "Převzato z účtu Apple. Můžeš ho změnit.",
+    "fromAccount": "Převzato z tvého účtu. Můžeš ho změnit.",
+    "previewInviteLabel": "Takhle to uvidí pozvaná osoba",
+    "badgeYou": "Ty",
+    "badgeInvitee": "Pozvaná osoba",
+    "next": "Dál",
+    "inviteWithoutName": "Zveš bez jména",
+    "welcomeTitle": "Jak tě má vidět {{name}}?",
+    "welcomeBody": "{{name}} tě teď vidí jako „{{fallback}}“. Napiš své jméno, aby bylo v seznamu i v oznámeních jasné, kdo je kdo.",
+    "welcomeBodyNoName": "Domácnost tě teď vidí jako „{{fallback}}“. Napiš své jméno, aby bylo v seznamu i v oznámeních jasné, kdo je kdo.",
+    "joinedChip": "Jsi v prostoru {{workspace}}",
+    "saveAndOpen": "Uložit a otevřít seznamy",
+    "later": "Později"
   }
 }

@@ -1264,8 +1264,6 @@
     "preview": "Así te verá tu hogar: {{name}}",
     "notEmail": "Escribe un nombre, no una dirección",
     "tooLong": "Un nombre puede tener hasta 30 caracteres",
-    "fieldLabelInvite": "Tu nombre en la invitación",
-    "fieldLabelJoin": "¿Cómo quieres que te vea tu hogar?",
     "fieldLabelProfile": "Nombre",
     "inviteAs": "Invitas como {{name}}",
     "joinAs": "Te unes como {{name}}",
@@ -1278,6 +1276,23 @@
     "sheetBody": "Tu hogar lo verá en la lista de miembros y en las notificaciones.",
     "profileHint": "Así te ve tu hogar",
     "saveFailed": "No se pudo guardar el nombre. Inténtalo de nuevo.",
-    "bannerText": "Tu hogar te ve como «{{name}}»."
+    "bannerText": "Tu hogar te ve como «{{name}}».",
+    "askTitle": "¿Cómo quieres que te vea tu hogar?",
+    "askBodyInvite": "Tu hogar verá tu nombre en la invitación, en la lista de miembros y en las notificaciones. Sin nombre, apareces como «{{fallback}}».",
+    "yourName": "Tu nombre",
+    "fromGoogle": "Tomado de tu cuenta de Google. Puedes cambiarlo.",
+    "fromApple": "Tomado de tu cuenta de Apple. Puedes cambiarlo.",
+    "fromAccount": "Tomado de tu cuenta. Puedes cambiarlo.",
+    "previewInviteLabel": "Así lo verá la persona invitada",
+    "badgeYou": "Tú",
+    "badgeInvitee": "Persona invitada",
+    "next": "Siguiente",
+    "inviteWithoutName": "Invitas sin nombre",
+    "welcomeTitle": "¿Cómo quieres que te vea {{name}}?",
+    "welcomeBody": "Ahora {{name}} te ve como «{{fallback}}». Escribe tu nombre para distinguiros en la lista y en las notificaciones.",
+    "welcomeBodyNoName": "Ahora tu hogar te ve como «{{fallback}}». Escribe tu nombre para distinguiros en la lista y en las notificaciones.",
+    "joinedChip": "Estás en {{workspace}}",
+    "saveAndOpen": "Guardar y abrir las listas",
+    "later": "Más tarde"
   }
 }

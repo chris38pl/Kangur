@@ -2,19 +2,27 @@ import type { User } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { presentMe } from "@/features/auth/presentMe";
+import { providerNameDeps } from "@/features/auth/providerNameDeps";
 import { UpdateMeBodySchema } from "@/features/auth/schemas";
 import { deleteMe } from "@/features/auth/deleteMe";
 import { ApiError, validationError } from "@/lib/auth/errors";
 import { verifyClerkBearer } from "@/lib/auth/clerk";
 import { requireUser } from "@/lib/auth/requireUser";
 import { checkDisplayName } from "@/lib/names/displayName";
+import { fillNameFromProvider } from "@/lib/names/providerName";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
   try {
     const deviceLocale = request.headers.get("x-device-locale");
     const { user } = await requireUser(request, { deviceLocale });
-    return NextResponse.json(presentMe(user));
+    // The app asks for /me when it opens: an account without a name gets the one from its
+    // Google or Apple sign-in here (lib/names/providerName.ts).
+    const filled = await fillNameFromProvider(user, providerNameDeps);
+    const current = filled
+      ? await prisma.user.findUniqueOrThrow({ where: { id: user.id } })
+      : user;
+    return NextResponse.json(presentMe(current));
   } catch (error) {
     if (error instanceof ApiError) {
       return NextResponse.json(error.toJSON(), { status: error.status });

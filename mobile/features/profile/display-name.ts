@@ -24,3 +24,29 @@ export function savableName(raw: string): string | null {
   const name = normalizeNameInput(raw);
   return name && nameProblem(name) === null ? name : null;
 }
+
+/**
+ * The name the sign-in left on this phone (Clerk: the sign-up form, Google, Apple), to
+ * fill in the field: the first name, else the last one, never an address. Mirrors the
+ * server (backend/lib/names/displayName.ts, nameFromProvider).
+ */
+export function suggestedName(account: {
+  firstName?: string | null;
+  lastName?: string | null;
+} | null | undefined): string | null {
+  for (const raw of [account?.firstName, account?.lastName]) {
+    const name = normalizeNameInput(raw ?? "");
+    if (!name || nameProblem(name) === "email") continue;
+    return [...name].slice(0, DISPLAY_NAME_MAX).join("").trim();
+  }
+  return null;
+}
+
+/** Where the suggested name came from, for "filled in from your Google account". */
+export type NameSourceLabel = "google" | "apple" | "account";
+
+export function nameSourceOf(providers: readonly string[]): NameSourceLabel {
+  if (providers.some((provider) => provider.includes("google"))) return "google";
+  if (providers.some((provider) => provider.includes("apple"))) return "apple";
+  return "account";
+}

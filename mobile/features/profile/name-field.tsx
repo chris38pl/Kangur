@@ -14,6 +14,10 @@ type Props = {
   onSubmitEditing?: () => void;
   onFocus?: () => void;
   onBlur?: () => void;
+  /** A quiet line under the field instead of the preview, e.g. where the name came from. */
+  hint?: string | null;
+  /** "Tak zobaczą Cię domownicy: Kasia" under the field; off where a bigger example shows. */
+  showPreview?: boolean;
 };
 
 /**
@@ -28,6 +32,8 @@ export function NameField({
   onSubmitEditing,
   onFocus,
   onBlur,
+  hint,
+  showPreview = true,
 }: Props) {
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
@@ -78,9 +84,11 @@ export function NameField({
           ? t("name.notEmail")
           : problem === "too_long"
             ? t("name.tooLong")
-            : name
-              ? t("name.preview", { name })
-              : ""}
+            : hint
+              ? hint
+              : name && showPreview
+                ? t("name.preview", { name })
+                : ""}
       </Text>
     </View>
   );

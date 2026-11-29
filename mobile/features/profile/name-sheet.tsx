@@ -21,6 +21,7 @@ import type { NamePromptPlace } from "@shared/analytics/events";
 
 import { normalizeNameInput, savableName } from "./display-name";
 import { NameField } from "./name-field";
+import { useSuggestedName } from "./useSuggestedName";
 import { useUpdateDisplayName } from "./useUpdateDisplayName";
 
 type Props = {
@@ -45,7 +46,9 @@ function NameSheetContent({ visible, place, currentName, onClose, onSaved }: Pro
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight(visible);
   const mutation = useUpdateDisplayName(place);
-  const [value, setValue] = useState(currentName ?? "");
+  // Without a name the field starts with the one from the Google or Apple account.
+  const suggested = useSuggestedName();
+  const [value, setValue] = useState(currentName ?? suggested.name ?? "");
   const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
@@ -141,6 +144,9 @@ function NameSheetContent({ visible, place, currentName, onClose, onSaved }: Pro
               onChangeText={setValue}
               autoFocus
               onSubmitEditing={save}
+              hint={
+                !currentName && suggested.name && name === suggested.name ? suggested.hint : null
+              }
             />
             {failed ? (
               <Text style={{ ...typography.caption, color: theme.danger, marginTop: spacing[1] }}>
