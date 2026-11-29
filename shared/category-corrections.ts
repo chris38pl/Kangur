@@ -12,7 +12,14 @@ export type CategoryCorrectionResult = {
   correctionRule: string | null;
 };
 
-/** Exact lowercase names that always map to `other` (cooking oils). */
+/**
+ * Cooking oils always go to `pantry`: in a shop they stand next to the flour. The site's
+ * aisle tool (backend/lib/marketing/aisles) and the product catalog say the same; the AI
+ * sometimes picks `sauces` or `other`. Until 1.0.9 this rule sent them to `other`.
+ */
+const OIL_CATEGORY: ShoppingCategory = "pantry";
+
+/** Exact lowercase names of cooking oils. */
 const OIL_EXACT = new Set([
   "olej",
   "oliwa",
@@ -41,6 +48,8 @@ const OIL_PREFIXES = [
   "olej slonecznikowy",
   "olej słonecznikowy",
   "olej rzepakowy",
+  "olej lniany",
+  "olej kokosowy",
   "olivenöl",
   "olivenol",
   "pflanzenöl",
@@ -99,9 +108,9 @@ export function applyCategoryCorrection(
   const normalized = normalizeName(name);
   if (normalized && matchesOilName(normalized)) {
     return {
-      category: "other",
-      corrected: aiCategory !== "other",
-      correctionRule: "oil->other",
+      category: OIL_CATEGORY,
+      corrected: aiCategory !== OIL_CATEGORY,
+      correctionRule: "oil->pantry",
     };
   }
 

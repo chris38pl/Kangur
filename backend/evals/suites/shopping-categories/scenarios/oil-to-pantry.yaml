@@ -1,34 +1,37 @@
-id: oil-to-other
+id: oil-to-pantry
 scenarioVersion: 1
-name: Cooking oils always correct to other
+name: Cooking oils always correct to pantry
 adapter: shopping-categories
 description: >
-  Business exception oil→other across supported locales.
+  Business exception oil→pantry across supported locales (next to the flour, as on the site).
   Must not use contains() — olejek waniliowy must NOT match.
 input:
   locale: en
   categoryCases:
-    - { name: "Olej", aiCategory: pantry, expectedCategory: other }
-    - { name: "Oliwa", aiCategory: pantry, expectedCategory: other }
-    - { name: "Oliwa z oliwek", aiCategory: pantry, expectedCategory: other }
-    - { name: "Olej roślinny", aiCategory: sauces, expectedCategory: other }
-    - { name: "Oil", aiCategory: pantry, expectedCategory: other }
-    - { name: "Olive oil", aiCategory: pantry, expectedCategory: other }
-    - { name: "Vegetable oil", aiCategory: bakery, expectedCategory: other }
-    - { name: "Cooking oil", aiCategory: other, expectedCategory: other }
-    - { name: "Olivenöl", aiCategory: pantry, expectedCategory: other }
-    - { name: "Pflanzenöl", aiCategory: pantry, expectedCategory: other }
-    - { name: "Huile d'olive", aiCategory: pantry, expectedCategory: other }
-    - { name: "Huile végétale", aiCategory: pantry, expectedCategory: other }
-    - { name: "Aceite de oliva", aiCategory: pantry, expectedCategory: other }
-    - { name: "Aceite vegetal", aiCategory: pantry, expectedCategory: other }
-    - { name: "Olio d'oliva", aiCategory: pantry, expectedCategory: other }
-    - { name: "Olio vegetale", aiCategory: pantry, expectedCategory: other }
-    - { name: "Olivový olej", aiCategory: pantry, expectedCategory: other }
-    - { name: "Оливковое масло", aiCategory: pantry, expectedCategory: other }
-    - { name: "Растительное масло", aiCategory: pantry, expectedCategory: other }
-    - { name: "Оливкова олія", aiCategory: pantry, expectedCategory: other }
-    - { name: "Аліўкавы алей", aiCategory: pantry, expectedCategory: other }
+    - { name: "Olej", aiCategory: other, expectedCategory: pantry }
+    - { name: "Oliwa", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Oliwa z oliwek", aiCategory: other, expectedCategory: pantry }
+    - { name: "Olej roślinny", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Olej rzepakowy", aiCategory: other, expectedCategory: pantry }
+    - { name: "Olej lniany", aiCategory: other, expectedCategory: pantry }
+    - { name: "Olej kokosowy", aiCategory: snacks, expectedCategory: pantry }
+    - { name: "Oil", aiCategory: other, expectedCategory: pantry }
+    - { name: "Olive oil", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Vegetable oil", aiCategory: bakery, expectedCategory: pantry }
+    - { name: "Cooking oil", aiCategory: other, expectedCategory: pantry }
+    - { name: "Olivenöl", aiCategory: other, expectedCategory: pantry }
+    - { name: "Pflanzenöl", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Huile d'olive", aiCategory: other, expectedCategory: pantry }
+    - { name: "Huile végétale", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Aceite de oliva", aiCategory: other, expectedCategory: pantry }
+    - { name: "Aceite vegetal", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Olio d'oliva", aiCategory: other, expectedCategory: pantry }
+    - { name: "Olio vegetale", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Olivový olej", aiCategory: other, expectedCategory: pantry }
+    - { name: "Оливковое масло", aiCategory: sauces, expectedCategory: pantry }
+    - { name: "Растительное масло", aiCategory: other, expectedCategory: pantry }
+    - { name: "Оливкова олія", aiCategory: other, expectedCategory: pantry }
+    - { name: "Аліўкавы алей", aiCategory: sauces, expectedCategory: pantry }
 hardRules:
   - id: H001
     type: json_valid

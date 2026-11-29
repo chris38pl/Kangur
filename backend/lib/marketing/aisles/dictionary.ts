@@ -64,10 +64,11 @@ export const UNSHOWN: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Where the tool differs from the app on purpose: the app keeps oil in "Inne", and in a shop
- * it stands next to the flour. To be moved in the catalogue too.
+ * Oil in the forms people write it. In a shop it stands next to the flour, and so it does in
+ * the app since 1.0.9: the catalogue and the rule after AI (shared/category-corrections.ts).
+ * The catalogue lists only two oils, so the rest are here.
  */
-const MOVED: Readonly<Record<string, ShoppingCategory>> = Object.fromEntries(
+const OILS: Readonly<Record<string, ShoppingCategory>> = Object.fromEntries(
   ["oliwa z oliwek", "oliwa", "olej roślinny", "olej", "olej rzepakowy", "olej lniany", "olej słonecznikowy", "olej kokosowy", "olej albo oliwa"].map(
     (word) => [word, "pantry" as const],
   ),
@@ -83,7 +84,7 @@ export function buildAisleWords(): AisleWord[] {
     words.push([key, aisle]);
   };
 
-  for (const [phrase, aisle] of Object.entries(MOVED)) add(phrase, aisle);
+  for (const [phrase, aisle] of Object.entries(OILS)) add(phrase, aisle);
   // Then the app's own catalogue, so the tool and Kangur agree.
   for (const product of CATALOG_PRODUCTS) {
     add(product.labels.pl, product.category);
