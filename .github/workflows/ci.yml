@@ -67,7 +67,7 @@ jobs:
         run: pnpm test:push-permission
       - run: pnpm lint
       - run: pnpm typecheck
-      - name: Invitation links and lists from a newer server
+      - name: Invitation and site links, the Space screen, lists from a newer server
         run: pnpm test:invites
       - name: Notification panel icons
         run: pnpm test:notification-icons

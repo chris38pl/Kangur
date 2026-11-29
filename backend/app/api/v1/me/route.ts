@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { presentMe } from "@/features/auth/presentMe";
 import { providerNameDeps } from "@/features/auth/providerNameDeps";
 import { UpdateMeBodySchema } from "@/features/auth/schemas";
+import { accountFileKeys, deleteAccountFiles } from "@/features/auth/accountFiles";
 import { deleteMe } from "@/features/auth/deleteMe";
 import { ApiError, validationError } from "@/lib/auth/errors";
 import { verifyClerkBearer } from "@/lib/auth/clerk";
@@ -90,8 +91,9 @@ export async function PATCH(request: Request) {
 }
 
 /**
- * Idempotent account purge (app DB only).
- * Missing user → 204. No body. No Clerk calls inside the handler transaction.
+ * Idempotent account purge: the app DB, then the feedback pictures in UploadThing.
+ * Missing user → 204. No body. No Clerk calls inside the handler transaction. An UploadThing
+ * failure is logged and the answer is still 204: the account is gone either way.
  */
 export async function DELETE(request: Request) {
   try {
@@ -104,8 +106,11 @@ export async function DELETE(request: Request) {
       return new NextResponse(null, { status: 204 });
     }
 
+    // Feedback pictures live in UploadThing; their rows go with the account.
+    const fileKeys = await accountFileKeys(user.id);
     await deleteMe(user.id);
     console.info("[auth]", "MeDeleted", { clerkId });
+    await deleteAccountFiles(fileKeys);
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {

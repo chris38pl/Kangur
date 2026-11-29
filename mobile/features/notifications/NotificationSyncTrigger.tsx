@@ -7,6 +7,10 @@ import {
   refreshResumableSessions,
   refreshWorkspaceListIndex,
 } from "@/features/shopping-list/refresh-workspace-list-index";
+import {
+  refreshWorkspacePeople,
+  workspaceOfSpacePush,
+} from "@/features/workspace/member-refresh";
 
 import { refreshNotifications } from "./refreshNotifications";
 
@@ -45,6 +49,8 @@ export function NotificationSyncTrigger({ enabled }: Props) {
       appState.current = next;
       if (wasBackground && next === "active") {
         void refreshNotifications(queryClient);
+        // Someone may have joined with a code or a link while the app was away.
+        void refreshWorkspacePeople(queryClient, null);
       }
     };
 
@@ -60,6 +66,11 @@ export function NotificationSyncTrigger({ enabled }: Props) {
       const data = notification.request.content.data as
         | Record<string, unknown>
         | undefined;
+      // "Someone joined": the member list on the screen shows them at once.
+      const space = workspaceOfSpacePush(data);
+      if (space !== undefined) {
+        void refreshWorkspacePeople(queryClient, space);
+      }
       const payloadType = data?.payloadType;
       if (
         typeof payloadType !== "string" ||

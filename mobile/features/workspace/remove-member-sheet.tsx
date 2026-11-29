@@ -7,6 +7,8 @@ type Props = {
   visible: boolean;
   name: string;
   busy?: boolean;
+  /** Why the last attempt failed; replaces the question until the next try. */
+  error?: string | null;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -18,6 +20,7 @@ export function RemoveMemberSheet({
   visible,
   name,
   busy = false,
+  error = null,
   onCancel,
   onConfirm,
 }: Props) {
@@ -28,7 +31,7 @@ export function RemoveMemberSheet({
       visible={visible}
       image={brandAssets.deleteList}
       title={t("workspace.removeMemberTitle")}
-      body={t("workspace.removeMemberBody", { name })}
+      body={error ?? t("workspace.removeMemberBody", { name })}
       primaryLabel={t("workspace.removeMember")}
       onPrimary={onConfirm}
       secondaryLabel={t("workspace.cancel")}
