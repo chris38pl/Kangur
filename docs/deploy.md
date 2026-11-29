@@ -405,7 +405,9 @@ Ad hoc builds need the App Store Connect API key (App Manager role) in the envir
 npx eas-cli build -p ios --profile preview
 ```
 
-The first time EAS asks: reuse the distribution certificate (yes), which devices go into the profile (all), set up push notifications (yes, reuse the existing push key). After a new phone is registered, build with `--non-interactive --refresh-ad-hoc-provisioning-profile` to add it. Open the build link on the iPhone and install. iOS 16+ asks once for Developer Mode: Settings → Privacy & Security → Developer Mode → On, restart.
+The first build asked twice: reuse the distribution certificate (yes) and which devices go into the profile (all, preselected). The App ID `app.kangur.test`, its ad hoc profile and the push key are on EAS now, so later builds also run with `--non-interactive`. After a new phone is registered, add `--refresh-ad-hoc-provisioning-profile` to put it into the profile. Open the build link on the iPhone and install. iOS 16+ asks once for Developer Mode: Settings → Privacy & Security → Developer Mode → On, restart.
+
+With an API key, eas-cli 21 cannot switch capabilities on a new App ID ("Failed to sync capabilities … Unexpected or invalid value at 'data.relationships.bundleIdCapabilities…'"). Turn on Push Notifications and Sign in with Apple (primary App ID) in the Apple Developer portal, or with `POST /v1/bundleIdCapabilities` of the App Store Connect API, then build again with `EXPO_NO_CAPABILITY_SYNC=1`. For `app.kangur.test` that is done.
 
 **Push in TEST:** Firebase Android app `app.kangur.test` in project `getkangur` (a client in `mobile/google-services.json`), the SHA-1 of the TEST keystore (EAS credentials, `app.kangur.test`) on both Android API keys in Google Cloud, the FCM V1 key and the APNs key assigned to `app.kangur.test` in EAS.
 
