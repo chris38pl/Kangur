@@ -39,6 +39,8 @@ export function useSpeechDictation({
   const baseTextRef = useRef("");
   const committedRef = useRef("");
   const listeningRef = useRef(false);
+  /** Dictation put words into the text since the last import (takeDictated). */
+  const dictatedRef = useRef(false);
 
   textRef.current = text;
   onTranscriptRef.current = onTranscript;
@@ -72,6 +74,8 @@ export function useSpeechDictation({
   useSpeechRecognitionEvent("result", (event) => {
     const piece = event.results[0]?.transcript?.trim() ?? "";
     if (!piece && !event.isFinal) return;
+
+    if (piece) dictatedRef.current = true;
 
     if (event.isFinal) {
       committedRef.current = joinTranscriptParts(committedRef.current, piece);
@@ -144,10 +148,21 @@ export function useSpeechDictation({
     void start();
   }, [isListening, start, stop]);
 
+  /**
+   * True when dictation wrote into the text since the last call; resets. The
+   * list screen asks when an AI import of the text starts (`dictated` on ai_import_*).
+   */
+  const takeDictated = useCallback(() => {
+    const dictated = dictatedRef.current;
+    dictatedRef.current = false;
+    return dictated;
+  }, []);
+
   return {
     isAvailable,
     isListening,
     toggle,
     stop,
+    takeDictated,
   };
 }

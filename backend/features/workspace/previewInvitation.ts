@@ -24,6 +24,7 @@ import {
   type InvitationCapability,
   type InvitationDeps,
 } from "./invitationDeps";
+import { inviteOpenedProps } from "./inviteOpened";
 import { MEMBER_USER_SELECT } from "./listWorkspaceMembers";
 import { memberLabels, sortMembers } from "./presentMembers";
 
@@ -55,6 +56,8 @@ export type InvitationViewer = {
   email: string;
   locale: string | null;
   clerkId: string;
+  /** When the account was made, for `had_account` of `invite_link_opened`. */
+  createdAt?: Date;
 };
 
 /**
@@ -93,6 +96,18 @@ export async function previewInvitation(
     now: deps.now(),
   });
   if (gate.kind === "gone") throw invitationGoneError(gate.reason);
+
+  const { Analytics } = await import("@/lib/analytics");
+  Analytics.track(
+    "invite_link_opened",
+    inviteOpenedProps({
+      invitation,
+      step: "preview",
+      viewer,
+      alreadyMember: gate.kind === "already_member",
+    }),
+    viewer.id,
+  );
 
   if (
     gate.kind === "open" &&

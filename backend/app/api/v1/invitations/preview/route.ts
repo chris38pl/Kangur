@@ -25,7 +25,13 @@ export async function POST(request: Request) {
     const result = await previewInvitation({
       rawToken: parsed.data.token,
       invitationId: parsed.data.invitationId,
-      viewer: { id: user.id, email: user.email, locale: user.locale, clerkId },
+      viewer: {
+        id: user.id,
+        email: user.email,
+        locale: user.locale,
+        clerkId,
+        createdAt: user.createdAt,
+      },
       client: readClientVersion(request),
     });
 

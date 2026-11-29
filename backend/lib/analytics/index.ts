@@ -21,30 +21,52 @@ export type WorkspaceGroupProperties = {
   memberCount?: number;
 };
 
+export type CapturedEvent = {
+  distinctId: string;
+  event: EventName;
+  properties: Record<string, unknown>;
+};
+
+let testSink: ((event: CapturedEvent) => void) | null = null;
+
+/**
+ * Tests only: events go to `sink` instead of PostHog, also without keys.
+ * Returns the function that stops catching.
+ */
+export function captureEventsForTests(
+  sink: (event: CapturedEvent) => void,
+): () => void {
+  testSink = sink;
+  return () => {
+    if (testSink === sink) testSink = null;
+  };
+}
+
 export function track<E extends EventName>(
   name: E,
   props: EventPropsMap[E],
   distinctId?: string,
 ): void {
-  if (!isAnalyticsEnabled()) return;
-  const client = getPostHog();
-  if (!client) return;
   const id =
     distinctId ||
     ("workspace_id" in (props as object) &&
     typeof (props as { workspace_id?: string }).workspace_id === "string"
       ? (props as { workspace_id: string }).workspace_id
       : "server");
+  const properties = {
+    ...props,
+    schemaVersion: ANALYTICS_SCHEMA_VERSION,
+    environment: analyticsEnvironment(),
+  };
+  if (testSink) {
+    testSink({ distinctId: id, event: name, properties });
+    return;
+  }
+  if (!isAnalyticsEnabled()) return;
+  const client = getPostHog();
+  if (!client) return;
   try {
-    client.capture({
-      distinctId: id,
-      event: name,
-      properties: {
-        ...props,
-        schemaVersion: ANALYTICS_SCHEMA_VERSION,
-        environment: analyticsEnvironment(),
-      },
-    });
+    client.capture({ distinctId: id, event: name, properties });
   } catch {
     // fire-and-forget
   }

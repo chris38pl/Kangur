@@ -1,3 +1,4 @@
+import { Analytics } from "@/lib/analytics";
 import { notFound } from "@/lib/auth/errors";
 import { authorize, requireRole } from "@/lib/authorize";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +15,7 @@ export async function revokeInvitation(
     "Only owners and admins can revoke invitations.",
   );
 
-  await prisma.$transaction(async (tx) => {
+  const kind = await prisma.$transaction(async (tx) => {
     const invitation = await tx.invitation.findFirst({
       where: { id: invitationId, workspaceId },
     });
@@ -39,10 +40,16 @@ export async function revokeInvitation(
     if (result.count === 0) {
       throw notFound("Invitation not found.");
     }
+    return invitation.kind;
   });
 
   console.info("[invite]", "INVITE_REVOKED", {
     invitationId,
     workspaceId,
   });
+  Analytics.track(
+    "invitation_cancelled",
+    { workspace_id: workspaceId, kind },
+    userId,
+  );
 }

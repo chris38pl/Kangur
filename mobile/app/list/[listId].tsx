@@ -153,13 +153,14 @@ import {
 } from "@/lib/ai/insufficientCredits";
 import { Analytics } from "@/lib/analytics";
 import { oncePerUser } from "@/lib/analytics/once";
+import { aiImportTarget } from "@/lib/analytics/product-events";
 import { createRequestId } from "@/lib/analytics/requestId";
 import { usePremiumOfferAfterWin } from "@/features/billing/use-premium-offer";
 import { ApiClientError } from "@/lib/api/client";
 import { goRoot, navigateBack, openTask } from "@/lib/navigation";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { setSentryRequestId } from "@/lib/sentry/init";
-import type { AiImportSource } from "@shared/analytics/events";
+import type { AiImportSource, AiImportTarget } from "@shared/analytics/events";
 import {
   isHistorySuggestionsEnabled,
   isMealProposalEnabled,
@@ -216,6 +217,13 @@ export default function ShoppingListScreen() {
   const importTriggered = useRef(false);
   const aiRequestIdRef = useRef<string | null>(null);
   const aiSourceRef = useRef<AiImportSource>("text");
+  /** New or filled list, typed or dictated text: set when an import starts. */
+  const aiTargetRef = useRef<AiImportTarget>("existing");
+  const aiDictatedRef = useRef(false);
+  const aiImportContext = () => ({
+    target: aiTargetRef.current,
+    dictated: aiDictatedRef.current,
+  });
   const lastIngestFormDataRef = useRef<FormData | null>(null);
   const aiOriginalOpsRef = useRef<ProposalOperation[]>([]);
   const [name, setName] = useState("");
@@ -273,6 +281,7 @@ export default function ShoppingListScreen() {
     isListening: isDictating,
     toggle: toggleDictate,
     stop: stopDictate,
+    takeDictated,
   } = useSpeechDictation({
     text: aiText,
     onTranscript: setAiText,
@@ -691,6 +700,7 @@ export default function ShoppingListScreen() {
           workspace_id: workspaceId,
           list_id: listId,
           request_id: aiRequestIdRef.current ?? undefined,
+          ...aiImportContext(),
           source: aiSourceRef.current,
           code:
             error instanceof ApiClientError ? error.code : "apply_failed",
@@ -747,6 +757,7 @@ export default function ShoppingListScreen() {
             workspace_id: workspaceId,
             list_id: listId,
             request_id: aiRequestIdRef.current ?? undefined,
+            ...aiImportContext(),
             edited_count: editedCount,
           });
         }
@@ -755,6 +766,7 @@ export default function ShoppingListScreen() {
             workspace_id: workspaceId,
             list_id: listId,
             request_id: aiRequestIdRef.current ?? undefined,
+            ...aiImportContext(),
             source: aiSourceRef.current,
             proposal_item_count: acceptedCount,
           });
@@ -817,6 +829,7 @@ export default function ShoppingListScreen() {
           workspace_id: workspaceId,
           list_id: listId,
           request_id: aiRequestIdRef.current ?? undefined,
+          ...aiImportContext(),
           source: aiSourceRef.current,
           code:
             error instanceof ApiClientError ? error.code : "ingest_failed",
@@ -877,6 +890,7 @@ export default function ShoppingListScreen() {
             list_id: listId,
             request_id: requestId,
             source: retrySource,
+            ...aiImportContext(),
           });
           ingestMutation.mutate(retryFormData);
         },
@@ -1006,12 +1020,31 @@ export default function ShoppingListScreen() {
     goRoot();
   };
 
+  const trackItemAdded = (fromCatalog: boolean) => {
+    const workspaceId = listQuery.data?.workspaceId;
+    if (!workspaceId || typeof listId !== "string") return;
+    Analytics.track("item_added", {
+      workspace_id: workspaceId,
+      list_id: listId,
+      source: "manual",
+      from_catalog: fromCatalog,
+    });
+  };
+
+  const currentAiTarget = (): AiImportTarget =>
+    aiImportTarget({
+      provisional: typeof listId === "string" && isListProvisional(listId),
+      itemCount: itemsQuery.data?.length,
+    });
+
   const startAiIngest = (source: AiImportSource, formData: FormData) => {
     const workspaceId = listQuery.data?.workspaceId;
     if (!workspaceId || typeof listId !== "string") return;
     const requestId = createRequestId();
     aiRequestIdRef.current = requestId;
     aiSourceRef.current = source;
+    aiTargetRef.current = currentAiTarget();
+    aiDictatedRef.current = source === "text" && takeDictated();
     lastIngestFormDataRef.current = formData;
     setSentryRequestId(requestId);
     setAiPhase(source === "screenshot" ? "uploading" : "analyzing");
@@ -1027,6 +1060,7 @@ export default function ShoppingListScreen() {
       list_id: listId,
       request_id: requestId,
       source,
+      ...aiImportContext(),
     });
     ingestMutation.mutate(formData);
   };
@@ -1079,6 +1113,7 @@ export default function ShoppingListScreen() {
           list_id: listId,
           source: "screenshot",
           code: "screenshot_build_failed",
+          target: currentAiTarget(),
         });
       }
       setAiPhase("idle");
@@ -1328,6 +1363,7 @@ export default function ShoppingListScreen() {
         historyRepeatCompleted({
           sourceListId: listId,
           newListId: created.id,
+          workspaceId: created.workspaceId,
         });
         router.replace(`/list/${created.id}` as never);
       },
@@ -2031,6 +2067,7 @@ export default function ShoppingListScreen() {
                         {
                           onSuccess: () => {
                             onManualItemAdded();
+                            trackItemAdded(true);
                             catalogPickRef.current = null;
                             setName("");
                             setAmount("");
@@ -2148,6 +2185,8 @@ export default function ShoppingListScreen() {
                       const addedAmount = amount.trim();
                       const addedNote = note.trim();
                       const addedCategory = category;
+                      // A product held from the suggestions (onPick) and then added.
+                      const fromCatalog = catalogPickRef.current != null;
                       createItem.mutate(
                         {
                           clientId: createClientId(),
@@ -2159,6 +2198,7 @@ export default function ShoppingListScreen() {
                         {
                           onSuccess: () => {
                             onManualItemAdded();
+                            trackItemAdded(fromCatalog);
                             catalogPickRef.current = null;
                             setName("");
                             setAmount("");
@@ -2383,6 +2423,7 @@ export default function ShoppingListScreen() {
                         workspace_id: workspaceId,
                         list_id: listId,
                         request_id: aiRequestIdRef.current ?? undefined,
+                        ...aiImportContext(),
                         source: aiSourceRef.current,
                       });
                     }

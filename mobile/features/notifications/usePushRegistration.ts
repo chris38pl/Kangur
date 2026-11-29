@@ -7,6 +7,9 @@ import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Platform } from "react-native";
 
+import { Analytics } from "@/lib/analytics";
+import { createOncePerRun, pushOpenedKind } from "@/lib/analytics/product-events";
+
 import { registerPushDevice } from "./api";
 import { navigateFromNotification } from "./navigate";
 import { describePushFailure, type PushRegisterStage } from "./push-error";
@@ -28,6 +31,9 @@ Notifications.setNotificationHandler({
 function platform(): "ios" | "android" {
   return Platform.OS === "ios" ? "ios" : "android";
 }
+
+/** One `push_registered` per app run and outcome, though it retries on every return. */
+const registeredOnce = createOncePerRun();
 
 function notificationFromPushData(
   id: string,
@@ -95,9 +101,22 @@ async function registerThisPhone(
       platform: platform(),
       appVersion: Constants.expoConfig?.version,
     });
+    if (registeredOnce("ok")) {
+      Analytics.track("push_registered", { ok: true, platform: platform() });
+    }
     return true;
   } catch (error) {
-    reportPushFailure(describePushFailure(stage, error));
+    const failure = describePushFailure(stage, error);
+    reportPushFailure(failure);
+    // Stage and error code only (scrubbed in push-error.ts), never the token.
+    if (registeredOnce(`${failure.stage}:${failure.code}`)) {
+      Analytics.track("push_registered", {
+        ok: false,
+        platform: platform(),
+        stage: failure.stage,
+        code: failure.code,
+      });
+    }
     return false;
   }
 }
@@ -173,6 +192,10 @@ export function usePushRegistration(enabled: boolean) {
         string,
         unknown
       >;
+      Analytics.track("push_opened", {
+        kind: pushOpenedKind(data ?? {}),
+        platform: platform(),
+      });
       const synthetic = notificationFromPushData(id, data ?? {});
       if (!synthetic) return;
       navigateFromNotification(router, synthetic);

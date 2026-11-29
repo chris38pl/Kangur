@@ -419,24 +419,56 @@ Enable from **Closed Testing** onward (**M13.11** — full catalogue, privacy ru
 
 **PostHog project:** EU Cloud, organization "Krzysztof Krawiec Software", project **Kangur** (id `373876`), host `https://eu.i.posthog.com`. Since 2026-11-29 the production keys point there: Vercel Production `POSTHOG_KEY` / `POSTHOG_HOST` / `ANALYTICS_ENABLED=1` and EAS production `EXPO_PUBLIC_POSTHOG_KEY`. Before that, both held the token of an empty US project (`523741`) while sending to the EU host, so PostHog dropped every event. Vercel Preview and EAS preview still hold that old token. The app has no EAS Update, so a new key reaches users only with a new store build (first: the build after 1.0.8).
 
-#### PostHog - required events (summary)
+#### PostHog - events (summary)
 
-Full list + props + ownership in M13.11 / `shared/analytics/`. Minimum for Closed Testing:
+Props and owners live in `shared/analytics/events.ts` and `ownership.ts` (the build fails when an event has no owner). "App" events start with the build after 1.0.8; "backend" events work from the deploy. Never list or product text, names, addresses, tokens or AI text: only ids, counts and kinds.
 
-| Event | When |
-|-------|------|
-| `account_created` | First account upsert (backend) |
-| `workspace_created` | Workspace created (backend) |
-| `shopping_started` | Enter Shopping Mode |
-| `shopping_finished` | Finish Shopping → Summary |
-| `shopping_cancelled` | Exit Shopping Mode without finish |
-| `subscription_activated` | Premium entitlement active (Stripe webhook only) |
-| `ai_import_started` | AI import (screenshot/text/clipboard) started |
-| `ai_import_edited` | User edited ≥1 Review row before apply |
-| `ai_import_accepted` | AI import applied with ≥1 item |
-| `ai_import_rejected` / `ai_import_failed` | Abandoned or failed |
+| Area | Event | When | From |
+|------|-------|------|------|
+| Opening | `app_opened` | Start (`cold_start`) and every return from the background; `first_open`, `updated_from`. Our own event: PostHog's `captureAppLifecycleEvents` stays off, its "Application Opened" carries the opening link (an invitation token) | app |
+| | `install_attributed` | Android Play install referrer, once per install | app |
+| Sign-up | `auth_screen_viewed` | Welcome, sign-in, sign-up screen (`screen`, `invite`) | app |
+| | `sign_up_started` / `sign_up_failed` | Form sent or Google / Apple tapped; failure with `method`, `step`, Clerk `code` or `oauth_no_session` | app |
+| | `account_created` | First account upsert | backend |
+| | `forgot_password_*` | Password reset steps | app |
+| Lists | `list_created` | Every new list, `path`: `empty`, `camera`, `gallery`, `clipboard`, `text`, `recipe`, `history`, `repeat` | app |
+| | `first_list_created` | First list of the person | app |
+| | `item_added` | Product added by hand (`from_catalog`) | app |
+| AI import | `ai_import_started` / `_edited` / `_accepted` / `_rejected` / `_failed` | With `source`, `target` (`new` or `existing` list) and `dictated` (text from dictation) | app (`_failed` also backend) |
+| | `first_ai_import`, `meal_proposal_*`, `history_merge_*` | First import, from a recipe, from earlier lists | app / backend |
+| | `ai_model_completed` | Model call: time, cost in USD, fallback | backend |
+| Shopping | `shopping_started` / `shopping_cancelled` / `first_shopping_session` | Shopping Mode entered or left | app |
+| | `shopping_finished` | Finish, with `item_count`, `checked_count`, `unavailable_count`, `duration_sec` | app |
+| History | `history_opened` / `_search` / `_repeat` / `_repeat_completed` / `_restore` | History screen | app |
+| Shared lists | `invitation_sent`, `invite_link_created` | E-mail invitation, one-time link (`channel`) | backend |
+| | `invite_link_opened` | Invitation opened: `step` `peek` (before sign-in, distinct id = workspace) or `preview` (join screen, `had_account`, `already_member`); count people by `invitation_id` | backend |
+| | `invitation_accepted`, `invite_link_joined`, `invite_joined_other_email` | Joined | backend |
+| | `invitation_cancelled` | Pending invitation withdrawn (`kind`) | backend |
+| | `workspace_left` / `member_removed` | Someone left or was removed (`role`, `remaining_count`) | backend |
+| | `invite_prompt_*`, `name_*` | "Invite" card after shopping, the name step | app |
+| Workspaces | `workspace_created` / `workspace_deleted` | Created; deleted by the owner (`member_count`, `list_count`, `had_subscription`) | backend |
+| Notifications | `push_permission_result` | Answer to the system dialog (`status`, `place`) | app |
+| | `push_registered` | Push registration, once per run and outcome (`ok`, failure `stage` and `code`, never the token) | app |
+| | `push_opened` | Push tapped (`kind`) | app |
+| | `notification_preferences_changed` | Switches `turned_off` / `turned_on` | backend |
+| Premium | `premium_offer_*`, `paywall_viewed` (`source`), `checkout_started`, `billing_purchase_*`, `billing_restore*` | Offer, Premium screen, store purchase in the app | app |
+| | `subscription_activated` | Free → Premium (trial or paid), buyer as distinct id | backend |
+| | `subscription_cancelled` | Renewal switched off, Premium runs to the period end (`in_trial`) | backend |
+| | `subscription_expired` | Premium ended (`was_trial`, `revoked` for refunds) | backend |
+| | `subscription_converted` / `subscription_renewed` | Trial became paid; a paid period renewed | backend |
+| | `billing_apply_completed` | Every purchase write with `status` (distinct id = workspace) | backend |
+| | `billing_portal_opened` | Stripe customer portal (stores manage it themselves) | backend |
+| Other | `review_prompt_requested` | Store review sheet asked for | app |
+| | `feedback_sent` | Feedback from the app (`type`, `has_attachment`, no text) | backend |
+| | `account_deleted` | Account deleted (`account_age_days`) | backend |
+
+Subscription changes come from one place, `trackBillingApply` (`backend/lib/billing/billingAnalytics.ts`), after every ApplyPurchase of the verifier, the sync and the Apple, Google and Stripe webhooks. It compares the purchase row before and after the write, so a repeated webhook or a later sync sends nothing twice. Google trials are recognised by `lineItems[0].offerPhase.freeTrial` in the Play response.
+
+Deleting an account does not delete the person in PostHog yet: that needs a PostHog personal API key with `person:write` (a new secret) and a call to the persons API with the user id as distinct id.
 
 No autocapture; no Session Replay in MVP. Every event includes `schemaVersion` + `environment`. Mobile also registers `environment` as a PostHog super-property and attaches it on identify / person `$set`.
+
+Tests: `pnpm test:analytics` in `mobile` and `backend`, `pnpm test:unit` in `backend` (subscription changes, notification switches, invitation props), and `KANGUR_DB_TESTS=1 pnpm test:analytics:db` in `backend` against the Neon `development` branch (every backend event through its feature, caught by `captureEventsForTests`, nothing sent).
 
 #### Sentry - required context
 

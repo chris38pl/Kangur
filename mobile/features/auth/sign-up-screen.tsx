@@ -1,7 +1,7 @@
 import { useOAuth, useSignUp } from "@clerk/clerk-expo";
 import { Link, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -34,6 +34,9 @@ import {
 import { logAuthSuccess, runClerkOAuth } from "@/features/auth/oauth";
 import { useInvitedEmailPrefill } from "@/features/auth/useInvitedEmailPrefill";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
+import { Analytics } from "@/lib/analytics";
+import { signUpFailedProps } from "@/lib/analytics/product-events";
+import { pendingInvitePath } from "@/lib/invite/pending-invite";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -75,6 +78,13 @@ export function SignUpScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    Analytics.track("auth_screen_viewed", {
+      screen: "sign_up",
+      invite: Boolean(pendingInvitePath()),
+    });
+  }, []);
+
   const nameFocus = bindFieldFocus(nameFieldRef);
   const emailFocus = bindFieldFocus(emailFieldRef);
   const passwordFocus = bindFieldFocus(passwordFieldRef);
@@ -98,6 +108,11 @@ export function SignUpScreen() {
 
     setBusy(true);
     setError(null);
+    Analytics.track("sign_up_started", {
+      method: "email",
+      screen: "sign_up",
+      invite: Boolean(pendingInvitePath()),
+    });
     try {
       await signUp.create({
         emailAddress: email.trim(),
@@ -121,6 +136,10 @@ export function SignUpScreen() {
       setStep("verify");
     } catch (err) {
       console.info("[auth]", "SignUpFailed", err);
+      Analytics.track(
+        "sign_up_failed",
+        signUpFailedProps({ method: "email", screen: "sign_up", step: "create", error: err }),
+      );
       setError(getClerkErrorMessage(err, t, "auth.errors.signUpFailed"));
     } finally {
       setBusy(false);
@@ -147,9 +166,22 @@ export function SignUpScreen() {
         return;
       }
 
+      Analytics.track(
+        "sign_up_failed",
+        signUpFailedProps({
+          method: "email",
+          screen: "sign_up",
+          step: "verify",
+          code: "incomplete",
+        }),
+      );
       setError(t("auth.errors.incomplete"));
     } catch (err) {
       console.info("[auth]", "SignUpVerifyFailed", err);
+      Analytics.track(
+        "sign_up_failed",
+        signUpFailedProps({ method: "email", screen: "sign_up", step: "verify", error: err }),
+      );
       setError(getClerkErrorMessage(err, t, "auth.errors.verificationFailed"));
     } finally {
       setBusy(false);
@@ -159,6 +191,11 @@ export function SignUpScreen() {
   const onOAuth = async (provider: "google" | "apple") => {
     setBusy(true);
     setError(null);
+    Analytics.track("sign_up_started", {
+      method: provider,
+      screen: "sign_up",
+      invite: Boolean(pendingInvitePath()),
+    });
     try {
       if (!setActive) throw new Error("Clerk not ready");
       const start =
@@ -173,9 +210,23 @@ export function SignUpScreen() {
           provider,
           createdSession: true,
         });
+      } else {
+        Analytics.track(
+          "sign_up_failed",
+          signUpFailedProps({
+            method: provider,
+            screen: "sign_up",
+            step: "oauth",
+            code: "oauth_no_session",
+          }),
+        );
       }
     } catch (err) {
       console.info("[auth]", "OAuthFailed", { provider, err });
+      Analytics.track(
+        "sign_up_failed",
+        signUpFailedProps({ method: provider, screen: "sign_up", step: "oauth", error: err }),
+      );
       setError(
         getClerkErrorMessage(
           err,

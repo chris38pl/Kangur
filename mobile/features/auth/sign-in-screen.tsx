@@ -34,6 +34,9 @@ import {
 } from "@/features/auth/auth-icons";
 import { logAuthSuccess, runClerkOAuth } from "@/features/auth/oauth";
 import { useInvitedEmailPrefill } from "@/features/auth/useInvitedEmailPrefill";
+import { Analytics } from "@/lib/analytics";
+import { signUpFailedProps } from "@/lib/analytics/product-events";
+import { pendingInvitePath } from "@/lib/invite/pending-invite";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -157,6 +160,13 @@ export function SignInScreen() {
   const emailFocus = bindFieldFocus(emailFieldRef);
   const passwordFocus = bindFieldFocus(passwordFieldRef);
   const codeFocus = bindFieldFocus(codeFieldRef);
+
+  useEffect(() => {
+    Analytics.track("auth_screen_viewed", {
+      screen: "sign_in",
+      invite: Boolean(pendingInvitePath()),
+    });
+  }, []);
 
   useEffect(() => {
     if (Platform.OS === "web") return;
@@ -368,9 +378,15 @@ export function SignInScreen() {
     }
   };
 
+  // Google / Apple here makes new accounts too (Clerk turns the sign-in into a sign-up).
   const onOAuth = async (provider: "google" | "apple") => {
     setBusy(true);
     setError(null);
+    Analytics.track("sign_up_started", {
+      method: provider,
+      screen: "sign_in",
+      invite: Boolean(pendingInvitePath()),
+    });
     try {
       if (!setActive) throw new Error("Clerk not ready");
       const start =
@@ -385,9 +401,23 @@ export function SignInScreen() {
           provider,
           createdSession: true,
         });
+      } else {
+        Analytics.track(
+          "sign_up_failed",
+          signUpFailedProps({
+            method: provider,
+            screen: "sign_in",
+            step: "oauth",
+            code: "oauth_no_session",
+          }),
+        );
       }
     } catch (err) {
       console.info("[auth]", "OAuthFailed", { provider, err });
+      Analytics.track(
+        "sign_up_failed",
+        signUpFailedProps({ method: provider, screen: "sign_in", step: "oauth", error: err }),
+      );
       setError(
         getClerkErrorMessage(
           err,

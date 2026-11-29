@@ -2,6 +2,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { Platform } from "react-native";
 
+import { Analytics } from "@/lib/analytics";
+import type { PushPermissionPlace } from "@shared/analytics/events";
+
 import {
   PUSH_ANSWERS_STORAGE_KEY,
   parsePushAnswers,
@@ -107,9 +110,18 @@ export async function updatePushAnswers(
  */
 export async function askSystemForPush(
   queryClient: QueryClient,
+  place: PushPermissionPlace,
 ): Promise<PushPermission> {
   await updatePushAnswers(queryClient, recordSystemAsk);
   const permission = await askForPushPermission();
   queryClient.setQueryData(PUSH_PERMISSION_QUERY_KEY, permission);
+  if (Platform.OS === "ios" || Platform.OS === "android") {
+    Analytics.track("push_permission_result", {
+      status: permission.status,
+      can_ask_again: permission.canAskAgain,
+      place,
+      platform: Platform.OS,
+    });
+  }
   return permission;
 }

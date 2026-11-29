@@ -12,6 +12,7 @@ import {
   BillingRegistry,
   recordPurchaseToEntitlementMs,
 } from "@/lib/billing";
+import { trackBillingApply } from "@/lib/billing/billingAnalytics";
 import { getWorkspaceEntitlement } from "@/lib/premium";
 
 export const GoogleProofSchema = z.object({
@@ -135,16 +136,12 @@ export async function verifyAndApplyPurchase(input: {
 
   recordPurchaseToEntitlementMs(input.provider, Date.now() - started);
 
-  Analytics.track(
-    "billing_apply_completed",
-    {
-      workspace_id: input.workspaceId,
-      provider: input.provider,
-      product_id: result.productId,
-      status: result.status,
-    },
-    input.workspaceId,
-  );
+  trackBillingApply({
+    provider: input.provider,
+    workspaceId: input.workspaceId,
+    userId: input.userId,
+    result,
+  });
 
   const entitlement = await getWorkspaceEntitlement(input.workspaceId);
   if (!before.isPremium && entitlement.isPremium) {
@@ -190,14 +187,10 @@ export async function applySubscriptionSnapshot(input: {
     supersedePrevious: true,
     checkProviderMismatch: true,
   });
-  Analytics.track(
-    "billing_apply_completed",
-    {
-      workspace_id: input.workspaceId,
-      provider: input.provider,
-      product_id: result.productId,
-      status: result.status,
-    },
-    input.workspaceId,
-  );
+  trackBillingApply({
+    provider: input.provider,
+    workspaceId: input.workspaceId,
+    userId: input.userId,
+    result,
+  });
 }
