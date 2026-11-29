@@ -118,7 +118,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       icon: variant.iosIcon,
       bundleIdentifier: variant.id,
       usesAppleSignIn: true,
-      associatedDomains: isStoreApp ? [`applinks:${SITE_HOST}`] : [],
+      // Unset, not [], for the other apps: Expo writes even an empty list as the Associated
+      // Domains entitlement, and their provisioning profiles do not have that capability.
+      associatedDomains: isStoreApp ? [`applinks:${SITE_HOST}`] : undefined,
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
       },
