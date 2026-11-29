@@ -36,6 +36,9 @@ const NETWORK_CODES = new Set([
   "ERR_NOTIFICATIONS_NETWORK_ERROR",
 ]);
 
+/** fetch without a connection, e.g. while Clerk refreshes the session token. */
+const NETWORK_MESSAGE = /network request failed/i;
+
 /** Error codes like ERR_NOTIFICATIONS_NO_EXPERIENCE_ID are long but safe. */
 const UPPER_SNAKE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/;
 
@@ -93,6 +96,6 @@ export function describePushFailure(
     reason: reasonFrom(message, code),
     status: readNumber(error, "status"),
     message,
-    transient: NETWORK_CODES.has(code),
+    transient: NETWORK_CODES.has(code) || NETWORK_MESSAGE.test(rawMessage),
   };
 }

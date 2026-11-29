@@ -86,10 +86,10 @@ async function registerThisPhone(
       projectId ? { projectId } : undefined,
     );
 
+    stage = "server";
     const token = await getToken();
     if (!token) return false;
 
-    stage = "server";
     await registerPushDevice(token, {
       expoToken: push.data,
       platform: platform(),

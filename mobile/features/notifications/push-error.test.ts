@@ -66,6 +66,9 @@ describe("describePushFailure", () => {
       { code: "ERR_NOTIFICATIONS_NETWORK_ERROR" },
     );
     assert.equal(describePushFailure("push_token", expoOffline).transient, true);
+    // Clerk refreshing the session token without a connection: a bare TypeError.
+    const bare = new TypeError("Network request failed");
+    assert.equal(describePushFailure("server", bare).transient, true);
   });
 
   it("never passes a token from an Expo server answer", () => {
