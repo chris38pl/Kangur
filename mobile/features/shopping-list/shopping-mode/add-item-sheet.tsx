@@ -285,6 +285,8 @@ export function AddItemSheet({
                   flexGrow: 35,
                   flexShrink: 1,
                   flexBasis: 0,
+                  // Web: an <input> does not shrink below its own width without it.
+                  minWidth: 0,
                 }}
               />
               <TextInput
@@ -301,6 +303,7 @@ export function AddItemSheet({
                   flexGrow: 65,
                   flexShrink: 1,
                   flexBasis: 0,
+                  minWidth: 0,
                 }}
               />
             </View>

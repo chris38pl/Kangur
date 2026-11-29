@@ -2099,6 +2099,8 @@ export default function ShoppingListScreen() {
                         flexGrow: 35,
                         flexShrink: 1,
                         flexBasis: 0,
+                        // Web: an <input> does not shrink below its own width without it.
+                        minWidth: 0,
                         borderWidth: 1,
                         borderColor: theme.border,
                         backgroundColor: theme.surface,
@@ -2119,6 +2121,7 @@ export default function ShoppingListScreen() {
                         flexGrow: 65,
                         flexShrink: 1,
                         flexBasis: 0,
+                        minWidth: 0,
                         borderWidth: 1,
                         borderColor: theme.border,
                         backgroundColor: theme.surface,
