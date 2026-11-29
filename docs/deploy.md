@@ -13,7 +13,7 @@ Canonical env templates: [backend/.env.example](../backend/.env.example) · [mob
 | Env | Purpose | Backend | Neon DB | Clerk | Stripe | Mobile (EAS) |
 |-----|---------|---------|---------|-------|--------|--------------|
 | **Local** | Daily work | `http://localhost:3000` | `kangur-dev` | Development | Test | `development` |
-| **Staging** | Pre-release tests | `https://staging-api.getkangur.com` (branch `staging`) | `kangur-staging` | Development (same project) | Test | `preview` → Google Play Closed Testing |
+| **Staging** | Pre-release tests | `https://staging-api.getkangur.com` (branch `staging`) | `kangur-staging` | Development (same project) | Test | `preview` → Kangur TEST, installed from an EAS link ([§6.7](#kangur-test-appkangurtest)) |
 | **Production** | Live | `https://api.getkangur.com` (branch `main`) | `kangur-prod` | Production instance | Live | `production` → store |
 
 **Landing:** `https://www.getkangur.com`. The same pages answer on `https://staging.getkangur.com` and on Vercel Preview URLs, where every response carries `X-Robots-Tag: noindex, nofollow` (`backend/next.config.ts`, decided by host).
@@ -343,13 +343,13 @@ The e-mail links to the invitation page of the site, `/invite` on `NEXT_PUBLIC_S
 
 ### 6.7 Expo Push / EAS
 
-| EAS profile | Android / iOS id | App name | Typical API URL |
-|-------------|------------------|----------|-----------------|
-| `development` | `app.kangur.dev` | Kangur DEV (green badge) | `http://<LAN-IP>:3000` |
-| `preview` | `app.kangur` | Kangur | `https://staging-api.getkangur.com` |
-| `production` | `app.kangur` | Kangur | `https://api.getkangur.com` |
+| EAS profile | Android / iOS id | App name | Link scheme | API (EAS environment) | Goes to |
+|-------------|------------------|----------|-------------|-----------------------|---------|
+| `development` | `app.kangur.dev` | Kangur DEV (green badge) | `kangur-dev://` | staging, or `http://<LAN-IP>:3000` locally | dev client |
+| `preview` | `app.kangur.test` | Kangur TEST (orange band) | `kangur-test://` | `https://staging.getkangur.com` | install link (EAS internal distribution) |
+| `production` | `app.kangur` | Kangur | `kangur://` | `https://www.getkangur.com` | Google Play, App Store |
 
-Dual-install: DEV and store builds can sit side-by-side on one device. `preview` and `production` **must** share `app.kangur` (Play listing application ID) so Play updates replace Internal Testing.
+The three apps sit side by side on one phone: each has its own id, so none replaces another. Only `production` is a store app; Play testing tracks and TestFlight get `production` builds. Names, ids, schemes and icons: `VARIANTS` in [mobile/app.config.ts](../mobile/app.config.ts).
 
 Profiles live in [mobile/eas.json](../mobile/eas.json). They set `EXPO_PUBLIC_APP_ENV`; other `EXPO_PUBLIC_*` via **EAS Secrets** / environment:
 
@@ -362,11 +362,11 @@ Push uses Expo Push API (`exp.host/.../push/send`); keep EAS `projectId` in `app
 **Push delivery vs badge (two systems):**
 - Badge / unread dot always comes from `GET /api/v1/notifications` (backend state). App refreshes that data on AppState active, pull-to-refresh, and when a push is received — never treats push delivery as the badge source of truth.
 - OS push requires FCM (Android) + APNs (iOS) credentials configured in EAS for this Expo project, a physical device, notification permission granted, and an active `PushDevice` row (`disabledAt` null). Stale Expo tokens are soft-deactivated (`disabledAt`) when Expo returns `DeviceNotRegistered`.
-- Android FCM: Firebase project `getkangur`, `mobile/google-services.json` (packages `app.kangur` + `app.kangur.dev`) wired via `android.googleServicesFile`, FCM V1 service account uploaded to EAS credentials for both application IDs. Native change → new EAS Android build required before OS push works.
+- Android FCM: Firebase project `getkangur`, `mobile/google-services.json` (packages `app.kangur`, `app.kangur.dev`, `app.kangur.test`) wired via `android.googleServicesFile`, FCM V1 service account assigned in EAS credentials to every application ID. Both "Android key (auto created by Firebase)" API keys in Google Cloud must allow each package with the SHA-1 of the key that signs the installed app (for `app.kangur` that is the Play app signing key, not the EAS upload key). A missing SHA-1 fails silently: the app never registers for push. Native change → new EAS Android build required before OS push works.
 - Prefs: some types (e.g. list created) default **OFF** — enable in Settings → Notifications for those events to create rows + pushes.
 - **Smoke test should verify both notification delivery and badge refresh independently.**
 
-**Sign in with Apple (native):** `app.config.ts` sets `ios.usesAppleSignIn` and the `expo-apple-authentication` plugin. After those native changes, run `expo prebuild` (local iOS) **and** ship a new EAS **Development / Preview iOS** build before device QA. Enable Apple in Clerk Dashboard + Apple Developer (Services ID / key) — credentials are not stored in the repo. OAuth redirects: store `kangur://`, DEV `kangur-dev://`.
+**Sign in with Apple (native):** `app.config.ts` sets `ios.usesAppleSignIn` and the `expo-apple-authentication` plugin. After those native changes, run `expo prebuild` (local iOS) **and** ship a new EAS **Development / Preview iOS** build before device QA. Enable Apple in Clerk Dashboard + Apple Developer (Services ID / key) — credentials are not stored in the repo. OAuth redirects: store `kangur://`, TEST `kangur-test://`, DEV `kangur-dev://`.
 
 #### Dual-install checklist (`app.kangur.dev`)
 
@@ -374,6 +374,42 @@ Push uses Expo Push API (`exp.host/.../push/send`); keep EAS `projectId` in `app
 - [ ] Google Cloud OAuth: Android client for package `app.kangur.dev` + SHA-1 of the **development** keystore (EAS credentials)
 - [ ] First `eas build --profile development` — EAS creates a separate Android keystore for the new package
 - [ ] Local invites / deep links while on DEV: use `kangur-dev://` (store builds keep `kangur://`)
+
+#### Kangur TEST (`app.kangur.test`)
+
+A release build against staging, installed next to the store app, to check a version on a real phone before the `production` build. Same Clerk instance as the staging site (Development), so the same test accounts. Purchases do not work in TEST: Play and App Store products exist only for `app.kangur`. There is no `expo-updates`, so every change needs a new build. No App Links or Universal Links: `www.getkangur.com` links stay with the store app.
+
+**Android: build and install**
+
+```powershell
+cd mobile
+npx eas-cli build -p android --profile preview
+```
+
+The build ends with a link and a QR code of its page on expo.dev. Open it on the phone, tap Install, let the browser install apps when Android asks. The next TEST build installs over the previous one: EAS keeps the TEST keystore.
+
+**iPhone: register the phone once**
+
+```powershell
+cd mobile
+npx eas-cli device:create
+```
+
+Choose the website method, open the link (or scan the QR code) on the iPhone in Safari and install the profile: Settings → Profile Downloaded → Install. A new phone works only after the next iPhone build.
+
+**iPhone: build and install**
+
+Ad hoc builds need the App Store Connect API key (App Manager role) in the environment: `EXPO_ASC_API_KEY_PATH` (the `.p8` file), `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`, `EXPO_APPLE_TEAM_ID`, `EXPO_APPLE_TEAM_TYPE=COMPANY_OR_ORGANIZATION`. Then:
+
+```powershell
+npx eas-cli build -p ios --profile preview
+```
+
+The first time EAS asks: reuse the distribution certificate (yes), which devices go into the profile (all), set up push notifications (yes, reuse the existing push key). After a new phone is registered, build with `--non-interactive --refresh-ad-hoc-provisioning-profile` to add it. Open the build link on the iPhone and install. iOS 16+ asks once for Developer Mode: Settings → Privacy & Security → Developer Mode → On, restart.
+
+**Push in TEST:** Firebase Android app `app.kangur.test` in project `getkangur` (a client in `mobile/google-services.json`), the SHA-1 of the TEST keystore (EAS credentials, `app.kangur.test`) on both Android API keys in Google Cloud, the FCM V1 key and the APNs key assigned to `app.kangur.test` in EAS.
+
+**Icon:** made from the store icons by [mobile/scripts/generate-test-icons.js](../mobile/scripts/generate-test-icons.js).
 
 ### 6.8 PostHog + Sentry
 

@@ -28,7 +28,9 @@ function shortCommit(): string | undefined {
   return raw.slice(0, 7);
 }
 
-function appEnv(): "development" | "preview" | "production" {
+type AppEnv = "development" | "preview" | "production";
+
+function appEnv(): AppEnv {
   const raw = process.env.EXPO_PUBLIC_APP_ENV?.trim();
   if (raw === "preview" || raw === "production" || raw === "development") {
     return raw;
@@ -36,28 +38,74 @@ function appEnv(): "development" | "preview" | "production" {
   return process.env.NODE_ENV === "production" ? "production" : "development";
 }
 
+/**
+ * Three apps that sit side by side on one phone, each with its own id, name, link scheme
+ * and icon, so none of them replaces another:
+ * - development: "Kangur DEV", a dev client for Metro;
+ * - preview: "Kangur TEST", installed from an EAS link against staging (EAS environment
+ *   preview), to test a release before it goes to the stores;
+ * - production: "Kangur", the store app.
+ */
+const VARIANTS: Record<
+  AppEnv,
+  {
+    name: string;
+    id: string;
+    scheme: string;
+    icon: string;
+    iosIcon: string;
+    androidForeground: string;
+    androidMonochrome: string;
+  }
+> = {
+  development: {
+    name: "Kangur DEV",
+    id: "app.kangur.dev",
+    scheme: "kangur-dev",
+    icon: "./assets/images/icon-dev.png",
+    iosIcon: "./assets/images/icon-dev.png",
+    androidForeground: "./assets/images/android-icon-foreground-dev.png",
+    androidMonochrome: "./assets/images/android-icon-monochrome.png",
+  },
+  preview: {
+    name: "Kangur TEST",
+    id: "app.kangur.test",
+    scheme: "kangur-test",
+    icon: "./assets/images/icon-test.png",
+    iosIcon: "./assets/images/icon-ios-test.png",
+    androidForeground: "./assets/images/android-icon-foreground-test.png",
+    androidMonochrome: "./assets/images/android-icon-monochrome-test.png",
+  },
+  production: {
+    name: "Kangur",
+    id: "app.kangur",
+    scheme: "kangur",
+    icon: "./assets/images/icon.png",
+    iosIcon: "./assets/images/icon-ios.png",
+    androidForeground: "./assets/images/android-icon-foreground.png",
+    androidMonochrome: "./assets/images/android-icon-monochrome.png",
+  },
+};
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const env = appEnv();
   const isDevApp = env === "development";
+  const variant = VARIANTS[env];
 
   return {
     ...config,
-    name: isDevApp ? "Kangur DEV" : "Kangur",
+    name: variant.name,
     slug: "kangur",
     owner: "chris38pl",
     version: "1.0.8",
     orientation: "portrait",
-    icon: isDevApp
-      ? "./assets/images/icon-dev.png"
-      : "./assets/images/icon.png",
-    scheme: isDevApp ? "kangur-dev" : "kangur",
+    icon: variant.icon,
+    scheme: variant.scheme,
     userInterfaceStyle: "light",
     ios: {
       supportsTablet: false,
-      icon: isDevApp
-        ? "./assets/images/icon-dev.png"
-        : "./assets/images/icon-ios.png",
-      bundleIdentifier: isDevApp ? "app.kangur.dev" : "app.kangur",
+      icon: variant.iosIcon,
+      bundleIdentifier: variant.id,
       usesAppleSignIn: true,
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
@@ -65,18 +113,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     locales: IOS_LOCALIZED_STRINGS,
     android: {
-      package: isDevApp ? "app.kangur.dev" : "app.kangur",
+      package: variant.id,
       googleServicesFile: "./google-services.json",
       // Expo Config types lag behind; required for LAN HTTP in development APKs.
       // @ts-expect-error Android.usesCleartextTraffic not in ExpoConfig typings yet
       usesCleartextTraffic: isDevApp,
       adaptiveIcon: {
         backgroundColor: "#DFF5EF",
-        foregroundImage: isDevApp
-          ? "./assets/images/android-icon-foreground-dev.png"
-          : "./assets/images/android-icon-foreground.png",
+        foregroundImage: variant.androidForeground,
         backgroundImage: "./assets/images/android-icon-background.png",
-        monochromeImage: "./assets/images/android-icon-monochrome.png",
+        monochromeImage: variant.androidMonochrome,
       },
       predictiveBackGestureEnabled: false,
       permissions: ["android.permission.RECORD_AUDIO"],
