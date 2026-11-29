@@ -1,0 +1,74 @@
+{
+  "version": "1.0.9",
+  "releaseDate": "2026-11-30",
+  "highlight": true,
+  "title": {
+    "pl": "Prostsze zapraszanie domowników",
+    "en": "Easier invitations"
+  },
+  "changes": [
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Domownika zaprosisz na trzy sposoby: pokażesz kod do zeskanowania, wyślesz link albo e-mail na dowolny adres. Działa też z kontem Apple, które ukrywa adres e-mail.",
+        "en": "Invite someone in three ways: show a code to scan, send a link, or send an email to any address. It also works with Apple accounts that hide their email address."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Na liście osób i w powiadomieniach widać imiona, nie adresy e-mail. Przed zaproszeniem i po dołączeniu Kangur zapyta o imię i podpowie je z konta Google albo Apple. Zmienisz je w Danych konta.",
+        "en": "The member list and notifications show names, not email addresses. Before you invite and after you join, Kangur asks for your name and fills it in from your Google or Apple account. You can change it in Account details."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Przytrzymaj podpowiedź produktu, żeby przed dodaniem dopisać ilość albo notatkę.",
+        "en": "Hold a product suggestion to add an amount or a note before you add it."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
+        "pl": "Kangur zapyta o powiadomienia, gdy w przestrzeni jest już druga osoba, także na nowszych Androidach. Gdy telefon blokuje powiadomienia, ustawienia powiadomień pokażą, jak je włączyć.",
+        "en": "Kangur asks about notifications once someone else is in your space, also on newer Android phones. If your phone blocks them, the notification settings show how to turn them on."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
+        "pl": "W panelu powiadomień każdy rodzaj powiadomienia ma swoją ikonkę z Kangurem.",
+        "en": "In the notification panel, each kind of notification has its own Kangur icon."
+      }
+    },
+    {
+      "type": "fix",
+      "text": {
+        "pl": "Zakupy zakończysz także bez zasięgu. Lista trafi do historii, a produkty dodane i odhaczone offline nie znikną. Zmiany wyślą się same, gdy wróci zasięg.",
+        "en": "You can finish shopping without signal. The list goes to History, and items added or ticked off offline stay. Changes are sent on their own once the signal is back."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
+        "pl": "Olej i oliwa trafiają do kategorii Spiżarnia, obok mąki.",
+        "en": "Oil and olive oil go to Pantry, next to the flour."
+      }
+    },
+    {
+      "type": "fix",
+      "text": {
+        "pl": "W menu aplikacji Polityka prywatności i Regulamin otwierają stronę Kangura. Poprawiliśmy też teksty, które mówiły co innego niż strona.",
+        "en": "In the app menu, Privacy Policy and Terms of Service open the Kangur website. We also fixed texts that said something different from the website."
+      }
+    },
+    {
+      "type": "security",
+      "text": {
+        "pl": "Na Androidzie Kangur nie prosi już o zgodę na wyświetlanie nad innymi aplikacjami. Usunięcie konta usuwa też zdjęcia dołączone do opinii.",
+        "en": "On Android, Kangur no longer asks for permission to display over other apps. Deleting your account also deletes pictures attached to feedback."
+      }
+    }
+  ]
+}
