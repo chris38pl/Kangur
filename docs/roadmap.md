@@ -9,7 +9,7 @@
 | Band | Reality |
 |------|---------|
 | **M10–M13.11** | **Done** in code + status table (polling, History, Profile, evals, Stripe, Platform Console, landing, boot, Apple, Sentry/PostHog wiring). |
-| **M14** | **In progress** — polish/motion/i18n/soft-update/workspace browser largely shipped; remaining = RC verification (one-handed QA, PRD sweep, Closed Testing EAS, Privacy naming Sentry/PostHog). |
+| **M14** | **In progress** — polish/motion/i18n/soft-update/workspace browser largely shipped; remaining = RC verification (one-handed QA, PRD sweep, Closed Testing EAS). |
 | **M15** | Post-MVP — not started. |
 | **M16** | **Does not exist** in this roadmap (next product numbers jump to M20+ vision / M13.7 deferred). |
 
@@ -831,7 +831,7 @@ AI Generate from History requires an **active Premium workspace** *and* still go
 
 ## M13.11 - Observability & Product Analytics
 
-**Status:** done (code + docs; Sentry verified on staging `preview`; Privacy processor naming + PostHog funnel dashboard still before Closed Testing)
+**Status:** done (code + docs; Sentry verified on staging `preview`; Privacy names Sentry + PostHog since 2026-11-26; PostHog backend events live in EU project `373876` since 2026-11-29; app events start with the first store build after 1.0.8)
 
 **Goal:** Production-ready **error monitoring**, **product analytics**, and **feature flags** before the first public release — using **Sentry** + **PostHog** only. No vanity analytics (button clicks, screen views, scroll). Privacy-first: business events and crashes, not list contents.
 
@@ -1217,8 +1217,9 @@ Docs touch: [architecture.md](./architecture.md) §10.5 addendum; [deploy.md](./
 - [x] `.env.example` + roadmap/deploy/architecture docs updated
 - [x] Session Replay disabled; guiding principle / non-goals documented
 - [x] Staging live verify: Sentry crash/fatal events with real keys on `preview` (e.g. Fabric SIGSEGV 2026-07-23)
-- [ ] Staging live verify: PostHog funnel events visible in EU project with real keys (Closed Testing)
-- [ ] Privacy Policy mentions Sentry + PostHog processors by name (M13.8 copy pass)
+- [x] Live verify: PostHog events visible in EU project with real keys (production backend: `ai_model_completed`, `environment=production`, 2026-11-29)
+- [ ] Live verify: app funnel events (`first_list_created`, `paywall_viewed`, `checkout_started`, …) in the EU project — needs the first store build after 1.0.8 (no EAS Update)
+- [x] Privacy Policy mentions Sentry + PostHog processors by name (M13.8 copy pass; section 4 "Udostępnianie" / "Sharing", live since 2026-11-26, #30)
 
 ### Definition of Done
 
@@ -1278,7 +1279,7 @@ Docs touch: [architecture.md](./architecture.md) §10.5 addendum; [deploy.md](./
 - [x] M13.8 live (privacy + delete-account URLs on apex; wire dashboards at RC)
 - [x] M13.9 brand boot accepted on cold start
 - [x] M13.11 Sentry live on staging/`preview`
-- [ ] M13.11 PostHog funnel verified on staging + Privacy names processors
+- [ ] M13.11 PostHog app funnel verified after the first store build past 1.0.8 (backend events and Privacy naming done 2026-11-29)
 - [ ] Closed Testing / Play track smoke after EAS preview submit
 ---
 
