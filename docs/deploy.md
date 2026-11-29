@@ -421,7 +421,7 @@ Enable from **Closed Testing** onward (**M13.11** — full catalogue, privacy ru
 
 #### PostHog - events (summary)
 
-Props and owners live in `shared/analytics/events.ts` and `ownership.ts` (the build fails when an event has no owner). "App" events start with the build after 1.0.8; "backend" events work from the deploy. Never list or product text, names, addresses, tokens or AI text: only ids, counts and kinds.
+Props and owners live in `shared/analytics/events.ts` and `ownership.ts` (the build fails when an event has no owner). "Backend" events work from the deploy. "App" events reach PostHog from 1.0.9, the first store build with the EU key. 1.0.9 was built from `main` before PR #46, so the app events and props #46 added come only with the build after 1.0.9: `app_opened`, `auth_screen_viewed`, `sign_up_started` / `sign_up_failed`, `list_created`, `item_added`, `push_permission_result`, `push_registered`, `push_opened`, `target` and `dictated` on `ai_import_*`, `checked_count` and `unavailable_count` on `shopping_finished`. Never list or product text, names, addresses, tokens or AI text: only ids, counts and kinds.
 
 | Area | Event | When | From |
 |------|-------|------|------|
