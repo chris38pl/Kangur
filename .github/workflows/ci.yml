@@ -44,6 +44,8 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://www.getkangur.com
         run: pnpm test:seo
+      - name: Push tickets and push devices
+        run: pnpm test:push
 
   mobile:
     runs-on: ubuntu-latest
@@ -61,6 +63,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: mobile/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: When to ask for notifications, push errors
+        run: pnpm test:push-permission
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Invitation links and lists from a newer server

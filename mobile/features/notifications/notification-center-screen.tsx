@@ -20,6 +20,7 @@ import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { FadeInContent } from "@/lib/motion";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { FallbackSymbol } from "@/components/FallbackSymbol";
+import { PushPermissionLine } from "./push-permission-line";
 
 import {
   formatNotificationTime,
@@ -145,6 +146,10 @@ export function NotificationCenterScreen() {
           <FallbackSymbol fallback="⚙" color={theme.text} size={20} />
         </Pressable>
       </View>
+
+      <PushPermissionLine
+        style={{ marginHorizontal: spacing[4], marginBottom: spacing[3] }}
+      />
 
       {query.isPending ? (
         <View style={{ flex: 1, paddingHorizontal: spacing[4], paddingTop: spacing[2] }}>

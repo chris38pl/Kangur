@@ -587,6 +587,18 @@
     "productCount_other": "{{count}} productos",
     "detailMissingTitle": "Esta notificación ya no está disponible"
   },
+  "pushPermission": {
+    "promptQuestion": "¿Quieres saber cuándo alguien de tu hogar empieza o termina la compra?",
+    "promptEnable": "Activar",
+    "promptLater": "Ahora no",
+    "askHint": "Tu teléfono te pedirá permiso para las notificaciones.",
+    "off": "Las notificaciones de Kangur están desactivadas en este teléfono.",
+    "turnOn": "Activar",
+    "blockedAndroid": "Android está bloqueando las notificaciones de Kangur.",
+    "blockedIos": "Tu iPhone está bloqueando las notificaciones de Kangur.",
+    "openSettings": "Abrir ajustes",
+    "openSettingsHint": "Abre los ajustes de notificaciones de Kangur en tu teléfono."
+  },
   "invite": {
     "needAuthTitle": "Inicia sesión para unirte",
     "needAuthBody": "Inicia sesión con cualquier cuenta: correo, Google o Apple. Luego te unes con un toque.",

@@ -19,6 +19,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:auth-boot": "node --test --experimental-strip-types features/auth/canLoadWorkspaces.test.ts",
+    "test:push-permission": "node --test --experimental-strip-types features/notifications/push-ask.test.ts features/notifications/push-error.test.ts",
     "test:http-anomaly": "node --test --experimental-strip-types lib/api/http-anomaly.test.ts",
     "test:status-race": "node --test --experimental-strip-types --import ./scripts/node-test-register.mjs features/data-sync-engine/status-race.test.ts",
     "test:offline-finish": "node --test --experimental-transform-types --import ./scripts/node-test-register.mjs features/data-sync-engine/offline-finish.test.ts",

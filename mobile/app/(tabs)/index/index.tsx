@@ -29,6 +29,7 @@ import type { ListLifecycleStatus } from "@/features/shopping-list/list-lifecycl
 import { ListStatusBadge } from "@/features/shopping-list/list-status-badge";
 import type { ShoppingList } from "@/features/shopping-list/schemas";
 import { useNotifications, useNotificationPreferences } from "@/features/notifications/useNotifications";
+import { PushPromptCard } from "@/features/notifications/push-prompt-card";
 import { refreshNotifications } from "@/features/notifications/refreshNotifications";
 import { perfEnd, perfStart } from "@/lib/performance";
 import { useResumableSessions } from "@/features/shopping-list/session/useResumableSessions";
@@ -645,6 +646,8 @@ export default function HomeScreen() {
             ))}
           </View>
         ) : null}
+
+        <PushPromptCard workspace={activeWorkspace} />
 
         <View style={{ marginBottom: spacing[6] }}>
           <SectionHeader title={t("home.quickActions")} />
