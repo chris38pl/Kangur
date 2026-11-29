@@ -25,18 +25,17 @@ export type PushFailure = {
   status: number | null;
   /** Scrubbed, at most MESSAGE_MAX characters. */
   message: string;
-  /** No network: retried on the next return to the app, not reported. */
+  /**
+   * The request never got an answer ("Network request failed"): usually no
+   * connection, retried on the next return to the app (push-report.ts).
+   * A missing API address has the code NETWORK_ERROR too, but is not this.
+   */
   transient: boolean;
 };
 
 const MESSAGE_MAX = 300;
 
-const NETWORK_CODES = new Set([
-  "NETWORK_ERROR",
-  "ERR_NOTIFICATIONS_NETWORK_ERROR",
-]);
-
-/** fetch without a connection, e.g. while Clerk refreshes the session token. */
+/** React Native's fetch message for any request that got no answer. */
 const NETWORK_MESSAGE = /network request failed/i;
 
 /** Error codes like ERR_NOTIFICATIONS_NO_EXPERIENCE_ID are long but safe. */
@@ -80,6 +79,38 @@ function reasonFrom(message: string, code: string): string | null {
   return reasons.length > 0 ? reasons[reasons.length - 1]! : null;
 }
 
+/** No answer this many times in one run is no longer "just offline". */
+export const REPEATED_NETWORK_FAILURES = 3;
+
+export type PushFailureAction = "event" | "breadcrumb" | "skip";
+
+/**
+ * What reaches Sentry: each kind of failure once per app run. No network
+ * leaves breadcrumbs, and an event only on the third time in a run (a phone
+ * that can never reach Expo or the API must not stay silent).
+ */
+export function createPushFailureGate(): (failure: PushFailure) => PushFailureAction {
+  const reported = new Set<string>();
+  const offline = new Map<PushRegisterStage, number>();
+  return (failure) => {
+    if (failure.transient) {
+      const seen = (offline.get(failure.stage) ?? 0) + 1;
+      offline.set(failure.stage, seen);
+      if (seen < REPEATED_NETWORK_FAILURES) return "breadcrumb";
+    }
+    const key = [
+      failure.stage,
+      failure.code,
+      failure.reason ?? "",
+      failure.status ?? "",
+      failure.transient ? "offline" : "",
+    ].join("|");
+    if (reported.has(key)) return failure.transient ? "breadcrumb" : "skip";
+    reported.add(key);
+    return "event";
+  };
+}
+
 export function describePushFailure(
   stage: PushRegisterStage,
   error: unknown,
@@ -96,6 +127,6 @@ export function describePushFailure(
     reason: reasonFrom(message, code),
     status: readNumber(error, "status"),
     message,
-    transient: NETWORK_CODES.has(code) || NETWORK_MESSAGE.test(rawMessage),
+    transient: NETWORK_MESSAGE.test(rawMessage),
   };
 }

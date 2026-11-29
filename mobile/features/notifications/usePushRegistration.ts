@@ -4,7 +4,7 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppState, Platform } from "react-native";
 
 import { registerPushDevice } from "./api";
@@ -116,6 +116,10 @@ export function usePushRegistration(enabled: boolean) {
   const lastResponseId = useRef<string | null>(null);
   const registeredFor = useRef<string | null>(null);
   const registering = useRef(false);
+  /** Account and permission read of the last attempt: one try per read. */
+  const lastAttempt = useRef<{ userId: string; readAt: number } | null>(null);
+  /** Bumped when an attempt ends, so a switch of account meanwhile is not lost. */
+  const [attemptsDone, setAttemptsDone] = useState(0);
 
   const active = enabled && Boolean(isSignedIn);
   const permission = usePushPermission(active);
@@ -131,14 +135,21 @@ export function usePushRegistration(enabled: boolean) {
   }, [active, queryClient]);
 
   useEffect(() => {
-    if (!isSignedIn) registeredFor.current = null;
+    if (isSignedIn) return;
+    registeredFor.current = null;
+    lastAttempt.current = null;
   }, [isSignedIn]);
 
   // `readAt` changes on every fresh read: a failed attempt retries on return.
+  // One attempt at a time; when it ends, the effect runs again for the account
+  // signed in now (it may have changed meanwhile).
   useEffect(() => {
     if (!active || !granted || !userId) return;
     if (registeredFor.current === userId || registering.current) return;
+    const previous = lastAttempt.current;
+    if (previous?.userId === userId && previous.readAt === readAt) return;
 
+    lastAttempt.current = { userId, readAt };
     registering.current = true;
     void registerThisPhone(getToken)
       .then((done) => {
@@ -146,8 +157,9 @@ export function usePushRegistration(enabled: boolean) {
       })
       .finally(() => {
         registering.current = false;
+        setAttemptsDone((count) => count + 1);
       });
-  }, [active, granted, userId, readAt, getToken]);
+  }, [active, granted, userId, readAt, getToken, attemptsDone]);
 
   useEffect(() => {
     const handleResponse = (

@@ -2,21 +2,24 @@ import { Platform } from "react-native";
 
 import { addSentryBreadcrumb, captureException } from "@/lib/sentry/init";
 
-import type { PushFailure } from "./push-error";
+import { createPushFailureGate, type PushFailure } from "./push-error";
 
-const reported = new Set<string>();
+const gate = createPushFailureGate();
 
 /**
- * Sends a failed push registration to Sentry, once per app run and kind,
- * always (no production sampling). The event carries the step, the error code
- * and a scrubbed message: no push token, device id or e-mail. No network is
- * only a breadcrumb, because the next return to the app tries again.
+ * Sends a failed push registration to Sentry, always (no production
+ * sampling), once per app run and kind (createPushFailureGate). The event
+ * carries the step, the error code and a scrubbed message: no push token,
+ * device id or e-mail. No network is a breadcrumb until it happens a third
+ * time in a run; the next return to the app tries again anyway.
  */
 export function reportPushFailure(failure: PushFailure): void {
   if (__DEV__) {
     console.warn("[notifications]", "PushRegisterFailed", failure);
   }
-  if (failure.transient) {
+  const action = gate(failure);
+  if (action === "skip") return;
+  if (action === "breadcrumb") {
     addSentryBreadcrumb(
       "push.register_offline",
       { stage: failure.stage, code: failure.code },
@@ -26,10 +29,6 @@ export function reportPushFailure(failure: PushFailure): void {
   }
 
   const reason = failure.reason ?? "none";
-  const key = [failure.stage, failure.code, reason, failure.status ?? ""].join("|");
-  if (reported.has(key)) return;
-  reported.add(key);
-
   const error = new Error(`${failure.stage}: ${failure.message}`);
   error.name = "PushRegistrationFailed";
   captureException(error, {
@@ -40,9 +39,16 @@ export function reportPushFailure(failure: PushFailure): void {
       push_stage: failure.stage,
       push_code: failure.code,
       push_reason: reason,
+      push_offline: failure.transient ? "repeated" : "no",
       push_os: Platform.OS,
     },
-    fingerprint: ["push-registration", failure.stage, failure.code, reason],
+    fingerprint: [
+      "push-registration",
+      failure.stage,
+      failure.code,
+      reason,
+      failure.transient ? "offline" : "error",
+    ],
     extra: { status: failure.status },
   });
 }

@@ -17,12 +17,14 @@ import { colors, radius, spacing, typography } from "@/design-system/tokens";
 
 import { kangurSendsPushes, pushPermissionLine } from "./push-ask";
 import { describePushFailure } from "./push-error";
-import {
-  askForPushPermission,
-  openSystemNotificationSettings,
-} from "./push-permission";
+import { openSystemNotificationSettings } from "./push-permission";
 import { reportPushFailure } from "./push-report";
-import { setPushPermission, usePushPermission } from "./push-state";
+import {
+  PUSH_DEVICE,
+  askSystemForPush,
+  usePushAnswers,
+  usePushPermission,
+} from "./push-state";
 import { useNotificationPreferences } from "./useNotifications";
 
 /**
@@ -39,24 +41,26 @@ export function PushPermissionLine({
   const queryClient = useQueryClient();
   const prefsQuery = useNotificationPreferences();
   const permissionQuery = usePushPermission();
+  const answersQuery = usePushAnswers();
   const [asking, setAsking] = useState(false);
 
   const line = pushPermissionLine({
-    platformOS: Platform.OS,
+    device: PUSH_DEVICE,
     permission: permissionQuery.data ?? null,
     kangurNotificationsOn: kangurSendsPushes(prefsQuery.data),
+    answers: answersQuery.data?.answers ?? null,
   });
   if (line === "none") return null;
 
   const onPress = async () => {
-    if (line === "blocked") {
-      await openSystemNotificationSettings();
-      return;
-    }
     if (asking) return;
-    setAsking(true);
     try {
-      setPushPermission(queryClient, await askForPushPermission());
+      if (line === "blocked") {
+        await openSystemNotificationSettings();
+        return;
+      }
+      setAsking(true);
+      await askSystemForPush(queryClient);
     } catch (error) {
       reportPushFailure(describePushFailure("permission", error));
     } finally {
@@ -127,6 +131,9 @@ export function PushPermissionLineView({
       ? t("pushPermission.blockedIos")
       : t("pushPermission.blockedAndroid")
     : t("pushPermission.off");
+  const action = blocked
+    ? t("pushPermission.openSettings")
+    : t("pushPermission.turnOn");
 
   return (
     <View
@@ -163,6 +170,7 @@ export function PushPermissionLineView({
           disabled={asking}
           hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
           accessibilityRole="button"
+          accessibilityLabel={action}
           accessibilityHint={
             blocked
               ? t("pushPermission.openSettingsHint")
@@ -184,9 +192,7 @@ export function PushPermissionLineView({
                 color: theme.primaryPressed,
               }}
             >
-              {blocked
-                ? t("pushPermission.openSettings")
-                : t("pushPermission.turnOn")}
+              {action}
             </Text>
           )}
         </Pressable>

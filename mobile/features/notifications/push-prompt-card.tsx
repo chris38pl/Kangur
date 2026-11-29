@@ -1,12 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { IconBell } from "@/components/tab-bar/tab-icons";
@@ -16,17 +10,16 @@ import { useAdminBrowsingWorkspaceId } from "@/features/platform-workspaces/admi
 import type { Workspace } from "@/features/workspace/schemas";
 
 import {
-  NO_PUSH_ANSWERS,
   kangurSendsPushes,
   recordPushDecline,
   shouldShowPushPrompt,
 } from "./push-ask";
 import { describePushFailure } from "./push-error";
-import { askForPushPermission } from "./push-permission";
 import { reportPushFailure } from "./push-report";
 import {
-  savePushAnswers,
-  setPushPermission,
+  PUSH_DEVICE,
+  askSystemForPush,
+  updatePushAnswers,
   usePushAnswers,
   usePushPermission,
 } from "./push-state";
@@ -60,7 +53,7 @@ export function PushPromptCard({
   const visible =
     asking ||
     shouldShowPushPrompt({
-      platformOS: Platform.OS,
+      device: PUSH_DEVICE,
       permission: permissionQuery.data ?? null,
       sharedWorkspace,
       kangurNotificationsOn: kangurSendsPushes(prefsQuery.data),
@@ -70,20 +63,15 @@ export function PushPromptCard({
   if (!visible) return null;
 
   const decline = () =>
-    savePushAnswers(
-      queryClient,
-      recordPushDecline(
-        answersQuery.data?.answers ?? NO_PUSH_ANSWERS,
-        Date.now(),
-      ),
+    updatePushAnswers(queryClient, (answers) =>
+      recordPushDecline(answers, Date.now()),
     );
 
   const onEnable = async () => {
     if (asking) return;
     setAsking(true);
     try {
-      const permission = await askForPushPermission();
-      setPushPermission(queryClient, permission);
+      const permission = await askSystemForPush(queryClient);
       // A "no" in the system dialog is a "Not now" too.
       if (permission.status !== "granted") await decline();
     } catch (error) {
@@ -170,6 +158,7 @@ export function PushPromptCardView({
           onPress={onLater}
           disabled={asking}
           accessibilityRole="button"
+          accessibilityLabel={t("pushPermission.promptLater")}
           accessibilityState={{ disabled: asking }}
           style={({ pressed }) => ({
             flex: 1,
@@ -198,6 +187,7 @@ export function PushPromptCardView({
           onPress={onEnable}
           disabled={asking}
           accessibilityRole="button"
+          accessibilityLabel={t("pushPermission.promptEnable")}
           accessibilityHint={t("pushPermission.askHint")}
           accessibilityState={{ disabled: asking, busy: asking }}
           style={({ pressed }) => ({

@@ -1,14 +1,19 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
+import { Platform } from "react-native";
 
 import {
   PUSH_ANSWERS_STORAGE_KEY,
   parsePushAnswers,
+  recordSystemAsk,
   serializePushAnswers,
   type PushAskState,
+  type PushDevice,
   type PushPermission,
 } from "./push-ask";
-import { readPushPermission } from "./push-permission";
+import { describePushFailure } from "./push-error";
+import { askForPushPermission, readPushPermission } from "./push-permission";
+import { reportPushFailure } from "./push-report";
 
 /**
  * Shared state of the Home card, the quiet line and push registration.
@@ -20,10 +25,25 @@ import { readPushPermission } from "./push-permission";
 export const PUSH_PERMISSION_QUERY_KEY = ["push-permission"] as const;
 export const PUSH_ANSWERS_QUERY_KEY = ["push-answers"] as const;
 
+export const PUSH_DEVICE: PushDevice = {
+  platformOS: Platform.OS,
+  androidApiLevel: Platform.OS === "android" ? Number(Platform.Version) : null,
+};
+
+async function readPermissionOrReport(): Promise<PushPermission> {
+  try {
+    return await readPushPermission();
+  } catch (error) {
+    // Without the permission there is no card, no line and no registration.
+    reportPushFailure(describePushFailure("permission", error));
+    throw error;
+  }
+}
+
 export function usePushPermission(enabled = true) {
   return useQuery<PushPermission>({
     queryKey: PUSH_PERMISSION_QUERY_KEY,
-    queryFn: readPushPermission,
+    queryFn: readPermissionOrReport,
     enabled,
     staleTime: Infinity,
     retry: false,
@@ -32,13 +52,6 @@ export function usePushPermission(enabled = true) {
 
 export function refreshPushPermission(queryClient: QueryClient): Promise<void> {
   return queryClient.invalidateQueries({ queryKey: PUSH_PERMISSION_QUERY_KEY });
-}
-
-export function setPushPermission(
-  queryClient: QueryClient,
-  permission: PushPermission,
-): void {
-  queryClient.setQueryData(PUSH_PERMISSION_QUERY_KEY, permission);
 }
 
 export type StoredPushAnswers = {
@@ -67,20 +80,36 @@ export function usePushAnswers(enabled = true) {
   });
 }
 
-export async function savePushAnswers(
+/** Changes the answers from their latest value (cache first, then storage). */
+export async function updatePushAnswers(
   queryClient: QueryClient,
-  answers: PushAskState,
+  update: (answers: PushAskState) => PushAskState,
 ): Promise<void> {
+  const current =
+    queryClient.getQueryData<StoredPushAnswers>(PUSH_ANSWERS_QUERY_KEY)?.answers ??
+    (await readPushAnswers()).answers;
+  const next = update(current);
   queryClient.setQueryData<StoredPushAnswers>(PUSH_ANSWERS_QUERY_KEY, {
-    answers,
+    answers: next,
     readAtMs: Date.now(),
   });
   try {
-    await AsyncStorage.setItem(
-      PUSH_ANSWERS_STORAGE_KEY,
-      serializePushAnswers(answers),
-    );
+    await AsyncStorage.setItem(PUSH_ANSWERS_STORAGE_KEY, serializePushAnswers(next));
   } catch {
     // Best effort: the card stays hidden for this run anyway.
   }
+}
+
+/**
+ * Shows the system dialog (call only after the person tapped "Turn on") and
+ * keeps the answer. The dialog is counted first, so a dialog closed without
+ * an answer still counts (push-ask.ts, ANDROID_SYSTEM_DIALOG_LIMIT).
+ */
+export async function askSystemForPush(
+  queryClient: QueryClient,
+): Promise<PushPermission> {
+  await updatePushAnswers(queryClient, recordSystemAsk);
+  const permission = await askForPushPermission();
+  queryClient.setQueryData(PUSH_PERMISSION_QUERY_KEY, permission);
+  return permission;
 }

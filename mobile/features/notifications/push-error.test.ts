@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { describePushFailure, scrubPushText } from "./push-error.ts";
+import {
+  REPEATED_NETWORK_FAILURES,
+  createPushFailureGate,
+  describePushFailure,
+  scrubPushText,
+  type PushFailure,
+} from "./push-error.ts";
 
 const FCM_TOKEN =
   "dQw4w9WgXcQ:APA91bHun4MxP5egoKMwt2KZFBaFUH-1RYqx2Ws3p3o5l8T2l7L4qCzE1lEo8rZJmL1_sXy9cJ3vF5kQ";
@@ -71,6 +77,13 @@ describe("describePushFailure", () => {
     assert.equal(describePushFailure("server", bare).transient, true);
   });
 
+  it("reports a missing API address although its code is NETWORK_ERROR", () => {
+    const noApi = Object.assign(new Error("EXPO_PUBLIC_API_URL is not set"), {
+      code: "NETWORK_ERROR",
+    });
+    assert.equal(describePushFailure("server", noApi).transient, false);
+  });
+
   it("never passes a token from an Expo server answer", () => {
     const error = Object.assign(
       new Error(
@@ -96,5 +109,35 @@ describe("describePushFailure", () => {
     const long = describePushFailure("server", new Error("word ".repeat(200)));
     assert.equal(long.message.length, 300);
     assert.equal(long.code, "Error");
+  });
+});
+
+describe("createPushFailureGate", () => {
+  const failure = (overrides: Partial<PushFailure> = {}): PushFailure => ({
+    stage: "push_token",
+    code: "E_REGISTRATION_FAILED",
+    reason: "FIS_AUTH_ERROR",
+    status: null,
+    message: "Fetching the token failed",
+    transient: false,
+    ...overrides,
+  });
+
+  it("reports each kind of failure once per run", () => {
+    const gate = createPushFailureGate();
+    assert.equal(gate(failure()), "event");
+    assert.equal(gate(failure()), "skip");
+    assert.equal(gate(failure({ reason: "SERVICE_NOT_AVAILABLE" })), "event");
+    assert.equal(gate(failure({ stage: "server", code: "UNKNOWN", status: 500 })), "event");
+  });
+
+  it("keeps no network quiet until it repeats in the same run", () => {
+    const gate = createPushFailureGate();
+    const offline = failure({ stage: "server", code: "NETWORK_ERROR", reason: null, transient: true });
+    for (let i = 1; i < REPEATED_NETWORK_FAILURES; i += 1) {
+      assert.equal(gate(offline), "breadcrumb");
+    }
+    assert.equal(gate(offline), "event");
+    assert.equal(gate(offline), "breadcrumb");
   });
 });

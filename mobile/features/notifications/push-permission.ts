@@ -38,13 +38,21 @@ export async function askForPushPermission(): Promise<PushPermission> {
   return toPushPermission(await Notifications.requestPermissionsAsync());
 }
 
+/** Android 8 (API 26) added the extra that names the app on this screen. */
+const ANDROID_APP_NOTIFICATION_SETTINGS_API = 26;
+
 /**
- * Android: Kangur's notification settings. iPhone (and Android without that
- * screen): Kangur's page in Settings, where "Notifications" is the first row.
+ * Android 8+: Kangur's notification settings. iPhone, older Android and a
+ * phone that refuses that screen: Kangur's page in Settings, which has the
+ * "Notifications" row.
  */
 export async function openSystemNotificationSettings(): Promise<void> {
   const packageName = Application.applicationId;
-  if (Platform.OS === "android" && packageName) {
+  if (
+    Platform.OS === "android" &&
+    Number(Platform.Version) >= ANDROID_APP_NOTIFICATION_SETTINGS_API &&
+    packageName
+  ) {
     try {
       await Linking.sendIntent("android.settings.APP_NOTIFICATION_SETTINGS", [
         { key: "android.provider.extra.APP_PACKAGE", value: packageName },
