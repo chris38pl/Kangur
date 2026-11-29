@@ -31,7 +31,9 @@ describe("app links", () => {
   it("only the store app claims the site's links: Kangur TEST and Kangur DEV leave them to it", () => {
     for (const env of ["preview", "development"] as const) {
       const config = configFor(env);
-      assert.deepEqual(config.ios?.associatedDomains ?? [], [], env);
+      // Unset, not []: Expo turns even an empty list into the Associated Domains entitlement,
+      // which the ad hoc profile of Kangur TEST does not allow.
+      assert.equal(config.ios?.associatedDomains, undefined, env);
       assert.deepEqual(config.android?.intentFilters ?? [], [], env);
     }
   });
