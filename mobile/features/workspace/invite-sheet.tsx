@@ -13,6 +13,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
@@ -30,6 +31,8 @@ import { ApiClientError } from "@/lib/api/client";
 
 import { InviteSentBody } from "./invite-sent-sheet";
 import { InviteQrCode, MailGlyph, QrGlyph, ShareGlyph } from "./invite-qr";
+import { CODE_WATCH_INTERVAL_MS, refreshWorkspacePeople } from "./member-refresh";
+import { useWorkspaceMembers } from "./useWorkspaceMembers";
 import {
   useCreateInvitation,
   useCreateInviteLink,
@@ -102,6 +105,15 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
   const emailMutation = useCreateInvitation(workspace.id);
   const invitations = useWorkspaceInvitations(workspace.id, visible);
   const busy = nameMutation.isPending || linkMutation.isPending || emailMutation.isPending;
+  const queryClient = useQueryClient();
+  // While the code is on the screen the other phone may join any second: the member list
+  // behind the sheet (and the space's member count) follows within a few seconds.
+  const watchingCode = visible && step === "code" && code !== null;
+  useWorkspaceMembers(
+    workspace.id,
+    watchingCode,
+    watchingCode ? CODE_WATCH_INTERVAL_MS : false,
+  );
 
   // Someone without a name starts on the name step, also when /me arrives after opening.
   const current: Step = step === "menu" && nameless && !nameAnswered ? "name" : step;
@@ -116,6 +128,8 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
   const close = () => {
     if (busy) return;
     Keyboard.dismiss();
+    // A code or a link may have been used meanwhile: who is in, and what is still pending.
+    void refreshWorkspacePeople(queryClient, workspace.id);
     onClose();
   };
 
