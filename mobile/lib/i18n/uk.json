@@ -607,6 +607,18 @@
     "productCount_other": "{{count}} товарів",
     "detailMissingTitle": "Це сповіщення більше недоступне"
   },
+  "pushPermission": {
+    "promptQuestion": "Хочете знати, коли хтось із домочадців почне або закінчить покупки?",
+    "promptEnable": "Увімкнути",
+    "promptLater": "Не зараз",
+    "askHint": "Телефон попросить дозвіл на сповіщення.",
+    "off": "Сповіщення Kangur на цьому телефоні вимкнено.",
+    "turnOn": "Увімкнути",
+    "blockedAndroid": "Android блокує сповіщення Kangur.",
+    "blockedIos": "iPhone блокує сповіщення Kangur.",
+    "openSettings": "Відкрити налаштування",
+    "openSettingsHint": "Відкриває налаштування сповіщень Kangur на телефоні."
+  },
   "invite": {
     "needAuthTitle": "Увійдіть, щоб приєднатись",
     "needAuthBody": "Увійдіть із запрошеним email, щоб прийняти запрошення до простору.",

@@ -607,6 +607,18 @@
     "productCount_other": "{{count}} тавараў",
     "detailMissingTitle": "Гэта апавяшчэнне больш недаступнае"
   },
+  "pushPermission": {
+    "promptQuestion": "Хочаш ведаць, калі хтосьці з дамачадцаў пачне ці скончыць пакупкі?",
+    "promptEnable": "Уключыць",
+    "promptLater": "Не зараз",
+    "askHint": "Тэлефон спытае дазволу на апавяшчэнні.",
+    "off": "Апавяшчэнні Kangur на гэтым тэлефоне выключаныя.",
+    "turnOn": "Уключыць",
+    "blockedAndroid": "Android блакуе апавяшчэнні Kangur.",
+    "blockedIos": "iPhone блакуе апавяшчэнні Kangur.",
+    "openSettings": "Адкрыць налады",
+    "openSettingsHint": "Адкрывае налады апавяшчэнняў Kangur на тэлефоне."
+  },
   "invite": {
     "needAuthTitle": "Увайдзі, каб далучыцца",
     "needAuthBody": "Увайдзі з запрошаным email, каб прыняць запрашэнне ў прастору.",

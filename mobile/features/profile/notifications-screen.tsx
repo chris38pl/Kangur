@@ -23,6 +23,7 @@ import {
   typography,
 } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
+import { PushPermissionLine } from "@/features/notifications/push-permission-line";
 import type { NotificationPreferences } from "@/features/notifications/schemas";
 import {
   useNotificationPreferences,
@@ -319,6 +320,8 @@ export function NotificationsScreen() {
             paddingBottom: spacing[6] + insets.bottom,
           }}
         >
+          <PushPermissionLine style={{ marginBottom: spacing[5] }} />
+
           <SectionCard title={t("profile.silentModeSection")}>
             <NotificationRow
               label={t("profile.silentModeToggle")}

@@ -607,6 +607,18 @@
     "productCount_other": "{{count}} produktů",
     "detailMissingTitle": "Toto oznámení už není k dispozici"
   },
+  "pushPermission": {
+    "promptQuestion": "Chceš vědět, kdy někdo z domácnosti začne nebo dokončí nákup?",
+    "promptEnable": "Zapnout",
+    "promptLater": "Teď ne",
+    "askHint": "Telefon se zeptá, jestli může Kangur posílat oznámení.",
+    "off": "Oznámení Kangura jsou v tomto telefonu vypnutá.",
+    "turnOn": "Zapnout",
+    "blockedAndroid": "Android blokuje oznámení Kangura.",
+    "blockedIos": "iPhone blokuje oznámení Kangura.",
+    "openSettings": "Otevřít nastavení",
+    "openSettingsHint": "Otevře nastavení oznámení Kangura v telefonu."
+  },
   "invite": {
     "needAuthTitle": "Přihlas se pro připojení",
     "needAuthBody": "Přihlas se e-mailem z pozvánky, abys ji mohl přijmout.",

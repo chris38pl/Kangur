@@ -563,6 +563,18 @@
     "productCount_other": "{{count}} products",
     "detailMissingTitle": "This notification is no longer available"
   },
+  "pushPermission": {
+    "promptQuestion": "Want to know when someone in your household starts or finishes shopping?",
+    "promptEnable": "Turn on",
+    "promptLater": "Not now",
+    "askHint": "Your phone will ask you to allow notifications.",
+    "off": "Kangur notifications are off on this phone.",
+    "turnOn": "Turn on",
+    "blockedAndroid": "Android is blocking Kangur notifications.",
+    "blockedIos": "Your iPhone is blocking Kangur notifications.",
+    "openSettings": "Open settings",
+    "openSettingsHint": "Opens Kangur's notification settings on your phone."
+  },
   "invite": {
     "needAuthTitle": "Sign in to join",
     "needAuthBody": "Sign in with the invited email to accept this workspace invitation.",

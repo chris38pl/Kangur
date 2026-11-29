@@ -1,47 +1,58 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Application from "expo-application";
+import * as Notifications from "expo-notifications";
+import { Linking, Platform } from "react-native";
 
-export type PushPermissionStatus =
-  | "granted"
-  | "denied"
-  | "undetermined";
+import type { PushPermission } from "./push-ask";
 
-const STORAGE_KEY = "kangur.push.permissionStatus";
+/**
+ * The system side of notifications on a phone: read the permission, show the
+ * system dialog, open the system settings. Web uses push-permission.web.ts so
+ * expo-notifications stays out of the browser bundle.
+ */
 
-export async function getStoredPushPermissionStatus(): Promise<PushPermissionStatus | null> {
-  try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY);
-    if (raw === "granted" || raw === "denied" || raw === "undetermined") {
-      return raw;
+function toPushPermission(
+  response: Notifications.NotificationPermissionsStatus,
+): PushPermission {
+  const raw: string = response.status;
+  const status =
+    raw === "granted" ? "granted" : raw === "denied" ? "denied" : "undetermined";
+  return { status, canAskAgain: response.canAskAgain };
+}
+
+/** Android needs a channel before notifications can show at all. */
+export async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync("default", {
+    name: "default",
+    importance: Notifications.AndroidImportance.DEFAULT,
+  });
+}
+
+export async function readPushPermission(): Promise<PushPermission> {
+  return toPushPermission(await Notifications.getPermissionsAsync());
+}
+
+/** Shows the system dialog. Call only after the person tapped "Turn on". */
+export async function askForPushPermission(): Promise<PushPermission> {
+  await ensureAndroidChannel();
+  return toPushPermission(await Notifications.requestPermissionsAsync());
+}
+
+/**
+ * Android: Kangur's notification settings. iPhone (and Android without that
+ * screen): Kangur's page in Settings, where "Notifications" is the first row.
+ */
+export async function openSystemNotificationSettings(): Promise<void> {
+  const packageName = Application.applicationId;
+  if (Platform.OS === "android" && packageName) {
+    try {
+      await Linking.sendIntent("android.settings.APP_NOTIFICATION_SETTINGS", [
+        { key: "android.provider.extra.APP_PACKAGE", value: packageName },
+      ]);
+      return;
+    } catch {
+      // Fall back to the app page below.
     }
-    return null;
-  } catch {
-    return null;
   }
-}
-
-export async function setStoredPushPermissionStatus(
-  status: PushPermissionStatus,
-): Promise<void> {
-  try {
-    await AsyncStorage.setItem(STORAGE_KEY, status);
-  } catch {
-    // Best-effort — never block registration path.
-  }
-}
-
-/** Clear stored status so the next register cycle may prompt again (Settings CTA). */
-export async function clearStoredPushPermissionStatus(): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // ignore
-  }
-}
-
-export function normalizePermissionStatus(
-  status: string,
-): PushPermissionStatus {
-  if (status === "granted") return "granted";
-  if (status === "denied") return "denied";
-  return "undetermined";
+  await Linking.openSettings();
 }

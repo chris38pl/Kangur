@@ -607,6 +607,18 @@
     "productCount_other": "{{count}} produktów",
     "detailMissingTitle": "To powiadomienie nie jest już dostępne"
   },
+  "pushPermission": {
+    "promptQuestion": "Chcesz wiedzieć, kiedy domownik zacznie albo skończy zakupy?",
+    "promptEnable": "Włącz",
+    "promptLater": "Nie teraz",
+    "askHint": "Telefon zapyta o zgodę na powiadomienia.",
+    "off": "Powiadomienia Kangura są wyłączone na tym telefonie.",
+    "turnOn": "Włącz",
+    "blockedAndroid": "Android blokuje powiadomienia Kangura.",
+    "blockedIos": "iPhone blokuje powiadomienia Kangura.",
+    "openSettings": "Otwórz ustawienia",
+    "openSettingsHint": "Otwiera ustawienia powiadomień Kangura w telefonie."
+  },
   "invite": {
     "needAuthTitle": "Zaloguj się, aby dołączyć",
     "needAuthBody": "Zaloguj się na zaproszony e-mail, aby zaakceptować zaproszenie do przestrzeni.",

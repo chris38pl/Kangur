@@ -18,6 +18,10 @@ type SentryLike = {
 let SentryMod: SentryLike | null | undefined;
 let initialized = false;
 
+/** Event tag that skips the production sampling of handled errors. */
+const ALWAYS_REPORT_TAG = "report";
+const ALWAYS_REPORT_VALUE = "always";
+
 export function isSentryEnabled(): boolean {
   const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN?.trim();
   if (!dsn) return false;
@@ -72,6 +76,7 @@ export function initSentry(): void {
     sampleRate: 1,
     beforeSend(event: {
       level?: string;
+      tags?: Record<string, unknown>;
       exception?: { values?: Array<{ mechanism?: { handled?: boolean } }> };
     }) {
       if (environment === "production") {
@@ -79,6 +84,8 @@ export function initSentry(): void {
           (v) => v.mechanism?.handled === false,
         );
         if (unhandled || event.level === "fatal") return event;
+        // Rare failures we must always see (push registration).
+        if (event.tags?.[ALWAYS_REPORT_TAG] === ALWAYS_REPORT_VALUE) return event;
         // ~20% handled
         if (Math.random() > 0.2) return null;
       }
@@ -113,6 +120,12 @@ export function captureException(
     severity?: ErrorSeverity;
     requestId?: string;
     extra?: Record<string, unknown>;
+    /** Tags for this event only (not set on the global scope). */
+    tags?: Record<string, string>;
+    /** Groups events by these parts instead of the stack trace. */
+    fingerprint?: string[];
+    /** Skips the production sampling of handled errors (~20% kept). */
+    alwaysReport?: boolean;
   },
 ): void {
   const Sentry = loadSentry();
@@ -121,9 +134,15 @@ export function captureException(
     if (opts?.domain) Sentry.setTag("domain", opts.domain);
     if (opts?.severity) Sentry.setTag("severity", opts.severity);
     if (opts?.requestId) Sentry.setTag("requestId", opts.requestId);
+    const tags = {
+      ...opts?.tags,
+      ...(opts?.alwaysReport ? { [ALWAYS_REPORT_TAG]: ALWAYS_REPORT_VALUE } : {}),
+    };
     Sentry.captureException(error, {
       captureContext: {
         extra: opts?.extra,
+        tags: Object.keys(tags).length > 0 ? tags : undefined,
+        fingerprint: opts?.fingerprint,
         level:
           opts?.severity === "fatal"
             ? "fatal"
