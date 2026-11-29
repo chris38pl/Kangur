@@ -39,6 +39,15 @@ function appEnv(): AppEnv {
 }
 
 /**
+ * Invitation links of the site open the app right away (Universal Links, App Links), when
+ * the site vouches for it: backend/app/.well-known. Only the www host, which every link we
+ * make uses: the bare domain redirects, and neither Apple nor Android follow a redirect
+ * there. Only the store app claims them: Kangur DEV and Kangur TEST keep the browser, so
+ * the store app on the same phone wins.
+ */
+const SITE_HOST = "www.getkangur.com";
+
+/**
  * Three apps that sit side by side on one phone, each with its own id, name, link scheme
  * and icon, so none of them replaces another:
  * - development: "Kangur DEV", a dev client for Metro;
@@ -90,6 +99,7 @@ const VARIANTS: Record<
 export default ({ config }: ConfigContext): ExpoConfig => {
   const env = appEnv();
   const isDevApp = env === "development";
+  const isStoreApp = env === "production";
   const variant = VARIANTS[env];
 
   return {
@@ -97,7 +107,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: variant.name,
     slug: "kangur",
     owner: "chris38pl",
-    version: "1.0.8",
+    // The server tells app versions apart by this (X-Kangur-App-Version).
+    version: "1.0.9",
     orientation: "portrait",
     icon: variant.icon,
     scheme: variant.scheme,
@@ -107,6 +118,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       icon: variant.iosIcon,
       bundleIdentifier: variant.id,
       usesAppleSignIn: true,
+      associatedDomains: isStoreApp ? [`applinks:${SITE_HOST}`] : [],
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
       },
@@ -125,6 +137,22 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         monochromeImage: variant.androidMonochrome,
       },
       predictiveBackGestureEnabled: false,
+      intentFilters: isStoreApp
+        ? [
+            {
+              action: "VIEW",
+              autoVerify: true,
+              // The same paths as APP_LINK_PATHS in backend/lib/marketing/appLinks.ts.
+              data: [
+                { scheme: "https", host: SITE_HOST, path: "/invite" },
+                { scheme: "https", host: SITE_HOST, path: "/invite/" },
+                { scheme: "https", host: SITE_HOST, pathPattern: "/../invite" },
+                { scheme: "https", host: SITE_HOST, pathPattern: "/../invite/" },
+              ],
+              category: ["BROWSABLE", "DEFAULT"],
+            },
+          ]
+        : [],
       permissions: ["android.permission.RECORD_AUDIO"],
       // The Expo template asks to draw over other apps for the developer overlay. Released
       // builds do not need it, and in Poland it is known as a permission scammers ask for.
