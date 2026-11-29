@@ -379,6 +379,8 @@ Push uses Expo Push API (`exp.host/.../push/send`); keep EAS `projectId` in `app
 
 Enable from **Closed Testing** onward (**M13.11** — full catalogue, privacy rules, flags, and rollout order in [roadmap.md](./roadmap.md) § M13.11). Tag every event/crash with `environment=development|preview|production` (1:1 with `EXPO_PUBLIC_APP_ENV` / EAS profile; **no** `preview` → `staging` remap). Branch/host names like `staging-api.getkangur.com` stay separate from this property.
 
+**PostHog project:** EU Cloud, organization "Krzysztof Krawiec Software", project **Kangur** (id `373876`), host `https://eu.i.posthog.com`. Since 2026-11-29 the production keys point there: Vercel Production `POSTHOG_KEY` / `POSTHOG_HOST` / `ANALYTICS_ENABLED=1` and EAS production `EXPO_PUBLIC_POSTHOG_KEY`. Before that, both held the token of an empty US project (`523741`) while sending to the EU host, so PostHog dropped every event. Vercel Preview and EAS preview still hold that old token. The app has no EAS Update, so a new key reaches users only with a new store build (first: the build after 1.0.8).
+
 #### PostHog - required events (summary)
 
 Full list + props + ownership in M13.11 / `shared/analytics/`. Minimum for Closed Testing:
