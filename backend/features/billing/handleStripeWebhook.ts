@@ -1,6 +1,5 @@
 import type Stripe from "stripe";
 
-import { Analytics } from "@/lib/analytics";
 import { ApiError } from "@/lib/auth/errors";
 import {
   appendBillingEvent,
@@ -10,6 +9,7 @@ import {
   recordWebhookProcessingMs,
   resolveBillingOwnerUserId,
 } from "@/lib/billing";
+import { trackBillingApply } from "@/lib/billing/billingAnalytics";
 import { StripeBillingProvider } from "@/lib/billing/providers/stripe";
 import { prisma } from "@/lib/prisma";
 import { getStripe, getStripeWebhookSecret } from "@/lib/stripe";
@@ -93,16 +93,14 @@ export async function upsertSubscriptionFromStripe(input: {
     checkProviderMismatch: true,
   });
 
-  Analytics.track(
-    "billing_apply_completed",
-    {
-      workspace_id: workspaceId,
-      provider: "stripe",
-      product_id: result.productId,
-      status: result.status,
-    },
+  trackBillingApply({
+    provider: "stripe",
     workspaceId,
-  );
+    userId,
+    result,
+    // Our status calls an ended subscription "cancelled" too (mapStripeStatus).
+    hint: { ended: input.deleted === true || sub.status === "canceled" },
+  });
 }
 
 export async function handleStripeWebhook(input: {

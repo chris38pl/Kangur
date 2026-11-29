@@ -18,13 +18,20 @@ export function historyRepeat(sourceListId: string): void {
   Analytics.track("history_repeat", { source_list_id: sourceListId });
 }
 
+/** The repeated list is a new list too: `list_created` with path `repeat`. */
 export function historyRepeatCompleted(input: {
   sourceListId: string;
   newListId: string;
+  workspaceId: string;
 }): void {
   Analytics.track("history_repeat_completed", {
     source_list_id: input.sourceListId,
     new_list_id: input.newListId,
+  });
+  Analytics.track("list_created", {
+    workspace_id: input.workspaceId,
+    list_id: input.newListId,
+    path: "repeat",
   });
 }
 

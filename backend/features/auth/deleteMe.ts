@@ -1,5 +1,6 @@
 import type { Prisma, WorkspaceMember, WorkspaceRole } from "@prisma/client";
 
+import { Analytics } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 
 type Tx = Prisma.TransactionClient;
@@ -83,10 +84,13 @@ async function transferWorkspaceAwayFromUser(
  * Purge app-domain data for a user. DB-only - no Clerk calls.
  * Idempotent: missing user / membership / workspace → no-op success.
  */
-export async function deleteMe(userId: string): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+export async function deleteMe(
+  userId: string,
+  now: Date = new Date(),
+): Promise<void> {
+  const deleted = await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId } });
-    if (!user) return;
+    if (!user) return null;
 
     const memberships = await tx.workspaceMember.findMany({
       where: { userId },
@@ -152,5 +156,22 @@ export async function deleteMe(userId: string): Promise<void> {
     }
 
     await tx.user.delete({ where: { id: userId } });
+    return { createdAt: user.createdAt };
   });
+
+  if (deleted) {
+    // The person is gone from our data; PostHog keeps the event without content.
+    Analytics.track(
+      "account_deleted",
+      {
+        account_age_days: Math.max(
+          0,
+          Math.floor((now.getTime() - deleted.createdAt.getTime()) / DAY_MS),
+        ),
+      },
+      userId,
+    );
+  }
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;

@@ -1,6 +1,6 @@
 import * as WebBrowser from "expo-web-browser";
 import { Link } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -13,6 +13,7 @@ import {
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { AuthBrandHero } from "@/features/auth/auth-brand-hero";
 import { LanguagePickerSheet } from "@/features/auth/language-picker-sheet";
+import { Analytics } from "@/lib/analytics";
 import {
   localeMeta,
   resolveAppLocale,
@@ -30,6 +31,11 @@ export function WelcomeScreen() {
   const [languageOpen, setLanguageOpen] = useState(false);
   const currentLocale = resolveAppLocale(i18n.language);
   const currentMeta = localeMeta(currentLocale);
+
+  useEffect(() => {
+    // The welcome screen forgets a pending invitation (app/(auth)/index.tsx).
+    Analytics.track("auth_screen_viewed", { screen: "welcome", invite: false });
+  }, []);
 
   const pillPrimary = {
     ...primaryButtonStyle(theme),

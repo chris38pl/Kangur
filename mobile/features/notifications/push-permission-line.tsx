@@ -60,7 +60,7 @@ export function PushPermissionLine({
         return;
       }
       setAsking(true);
-      await askSystemForPush(queryClient);
+      await askSystemForPush(queryClient, "settings");
     } catch (error) {
       reportPushFailure(describePushFailure("permission", error));
     } finally {

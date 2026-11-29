@@ -1,5 +1,6 @@
 import type { User } from "@prisma/client";
 
+import { Analytics } from "@/lib/analytics";
 import { notFound } from "@/lib/auth/errors";
 import { prisma } from "@/lib/prisma";
 
@@ -45,7 +46,7 @@ export async function leaveWorkspace(
   });
   if (blocker) throw removalBlockerError(blocker, "leave");
 
-  await prisma.$transaction(async (tx) => {
+  const remainingCount = await prisma.$transaction(async (tx) => {
     const current = await tx.workspaceMember.findUnique({
       where: { workspaceId_userId: { workspaceId, userId: user.id } },
     });
@@ -61,6 +62,7 @@ export async function leaveWorkspace(
     if (again) throw removalBlockerError(again, "leave");
 
     await tx.workspaceMember.delete({ where: { id: current.id } });
+    return tx.workspaceMember.count({ where: { workspaceId } });
   });
 
   console.info("[workspace]", "WORKSPACE_LEFT", {
@@ -68,6 +70,15 @@ export async function leaveWorkspace(
     userId: user.id,
     role: membership.role,
   });
+  Analytics.track(
+    "workspace_left",
+    {
+      workspace_id: workspaceId,
+      role: membership.role,
+      remaining_count: remainingCount,
+    },
+    user.id,
+  );
 
   await ensureDefaultWorkspace(user);
 }

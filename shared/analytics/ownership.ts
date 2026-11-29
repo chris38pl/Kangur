@@ -1,16 +1,24 @@
 /**
  * Event ownership matrix (M13.11).
- * Every new event MUST be added here before implementation.
- * Same name must not fire from both sides on the happy path.
+ * Every event of the catalogue has an owner here: `satisfies` below fails the
+ * build when one is missing. Same name must not fire from both sides on the happy path.
  */
+
+import type { EventName } from "./events";
 
 export type EventEmitter = "mobile" | "backend" | "mobile_or_backend_failure";
 
 /** Ownership SoT — see roadmap M13.11 / implementation plan. */
 export const EVENT_OWNERSHIP = {
   account_created: "backend",
+  app_opened: "mobile",
+  auth_screen_viewed: "mobile",
+  sign_up_started: "mobile",
+  sign_up_failed: "mobile",
   workspace_created: "backend",
   first_list_created: "mobile",
+  list_created: "mobile",
+  item_added: "mobile",
   first_shopping_session: "mobile",
   first_ai_import: "mobile",
   shopping_started: "mobile",
@@ -27,6 +35,11 @@ export const EVENT_OWNERSHIP = {
   history_merge_cancelled: "backend",
   invitation_sent: "backend",
   invitation_accepted: "backend",
+  invite_link_opened: "backend",
+  invitation_cancelled: "backend",
+  workspace_left: "backend",
+  member_removed: "backend",
+  workspace_deleted: "backend",
   invite_link_created: "backend",
   invite_link_joined: "backend",
   invite_joined_other_email: "backend",
@@ -38,6 +51,18 @@ export const EVENT_OWNERSHIP = {
   subscription_activated: "backend",
   subscription_cancelled: "backend",
   subscription_expired: "backend",
+  subscription_converted: "backend",
+  subscription_renewed: "backend",
+  billing_portal_opened: "backend",
+  billing_provider_resolved: "mobile",
+  billing_products_loaded: "mobile",
+  billing_purchase_started: "mobile",
+  billing_purchase_cancelled: "mobile",
+  billing_purchase_verified: "mobile",
+  billing_purchase_failed: "mobile",
+  billing_restore: "mobile",
+  billing_restore_failed: "mobile",
+  billing_apply_completed: "backend",
   history_opened: "mobile",
   history_search: "mobile",
   history_repeat: "mobile",
@@ -46,6 +71,11 @@ export const EVENT_OWNERSHIP = {
   meal_proposal_generated: "backend",
   meal_proposal_accepted: "mobile",
   meal_proposal_failed: "mobile_or_backend_failure",
+  forgot_password_started: "mobile",
+  forgot_password_code_sent: "mobile",
+  forgot_password_verified: "mobile",
+  forgot_password_completed: "mobile",
+  forgot_password_failed: "mobile",
   install_attributed: "mobile",
   premium_offer_shown: "mobile",
   premium_offer_accepted: "mobile",
@@ -54,6 +84,12 @@ export const EVENT_OWNERSHIP = {
   invite_prompt_accepted: "mobile",
   invite_prompt_dismissed: "mobile",
   review_prompt_requested: "mobile",
+  push_permission_result: "mobile",
+  push_registered: "mobile",
+  push_opened: "mobile",
+  notification_preferences_changed: "backend",
+  feedback_sent: "backend",
+  account_deleted: "backend",
   // Future placeholders (emit later)
   recipe_discovery_opened: "mobile",
   recipe_card_liked: "mobile",
@@ -62,4 +98,4 @@ export const EVENT_OWNERSHIP = {
   store_recommendation_shown: "mobile",
   store_recommendation_selected: "mobile",
   ai_model_completed: "backend",
-} as const satisfies Record<string, EventEmitter>;
+} as const satisfies Record<EventName, EventEmitter>;

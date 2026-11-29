@@ -71,7 +71,7 @@ export function PushPromptCard({
     if (asking) return;
     setAsking(true);
     try {
-      const permission = await askSystemForPush(queryClient);
+      const permission = await askSystemForPush(queryClient, "home_card");
       // A "no" in the system dialog is a "Not now" too.
       if (permission.status !== "granted") await decline();
     } catch (error) {

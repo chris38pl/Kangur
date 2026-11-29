@@ -824,6 +824,7 @@ export function HistoryScreen() {
         historyRepeatCompleted({
           sourceListId: list.id,
           newListId: created.id,
+          workspaceId: created.workspaceId,
         });
         router.push(`/list/${created.id}` as never);
       },

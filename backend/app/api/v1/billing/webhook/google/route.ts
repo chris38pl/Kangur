@@ -11,7 +11,7 @@ import {
 } from "@/lib/billing/monitoring";
 import { processProviderWebhook } from "@/lib/billing/processWebhook";
 import { ApiError } from "@/lib/auth/errors";
-import { Analytics } from "@/lib/analytics";
+import { trackBillingApply } from "@/lib/billing/billingAnalytics";
 
 export const runtime = "nodejs";
 
@@ -122,16 +122,13 @@ export async function POST(request: Request) {
           checkProviderMismatch: true,
         });
 
-        Analytics.track(
-          "billing_apply_completed",
-          {
-            workspace_id: workspaceId,
-            provider: "google",
-            product_id: applied.productId,
-            status: applied.status,
-          },
+        trackBillingApply({
+          provider: "google",
           workspaceId,
-        );
+          userId,
+          result: applied,
+          hint: { revoked: Boolean(decoded?.voidedPurchaseNotification) },
+        });
       },
     });
     return NextResponse.json(result);

@@ -13,43 +13,138 @@ export type InviteLinkChannel = "code" | "share";
 /** Where the app asked for a name: the invite sheet, the join screen, the members banner, Profile. */
 export type NamePromptPlace = "invite" | "join" | "members" | "profile";
 
+/** The screens before an account: the welcome screen, sign-in, sign-up. */
+export type AuthScreen = "welcome" | "sign_in" | "sign_up";
+
+/** How someone signs up: e-mail and password, Google or Apple. */
+export type AuthMethod = "email" | "google" | "apple";
+
+/** The step of the sign-up that failed: the form, the e-mail code, Google or Apple. */
+export type SignUpStep = "create" | "verify" | "oauth";
+
+/**
+ * Where a new list came from. `camera` is a photo taken now, `gallery` a picture
+ * picked from the phone (mostly screenshots), `text` the "describe" field,
+ * `history` the list built from earlier lists, `repeat` a repeated list from History.
+ */
+export type ListCreatedPath =
+  | "empty"
+  | "camera"
+  | "gallery"
+  | "clipboard"
+  | "text"
+  | "recipe"
+  | "history"
+  | "repeat";
+
+/** An AI import into a list with no products yet (`new`) or one that has some (`existing`). */
+export type AiImportTarget = "new" | "existing";
+
+/**
+ * Where the system dialog for notifications was opened from: the Home card, or
+ * the line in the notification panel and in Profile's notification settings.
+ */
+export type PushPermissionPlace = "home_card" | "settings";
+
+/** What kind of push notification someone tapped. */
+export type PushOpenedKind =
+  | "shopping_started"
+  | "shopping_finished"
+  | "list_created"
+  | "list_deleted"
+  | "invitation"
+  | "member_joined"
+  | "other";
+
+/** Where an invitation was opened: before sign-in (`peek`) or on the join screen (`preview`). */
+export type InviteOpenedStep = "peek" | "preview";
+
 type WorkspaceIdProps = { workspace_id: string };
 type ListIdProps = { list_id: string };
 type RequestIdProps = { request_id?: string };
+type PhonePlatformProps = { platform: "ios" | "android" };
+/** Which import this was: a new or a filled list, typed or dictated text. */
+type AiImportContextProps = { target?: AiImportTarget; dictated?: boolean };
+/** A subscription change seen by the purchase verifier or a store webhook. */
+type SubscriptionChangeProps = WorkspaceIdProps & {
+  provider: string;
+  product_id: string;
+  status: string;
+};
 
 export type EventPropsMap = {
   account_created: { auth_provider?: string };
+  /**
+   * The app came to the front: at start (`cold_start`) or back from the background.
+   * `first_open` is the first start on this phone; `updated_from` the app version
+   * of the previous start when it was another one.
+   */
+  app_opened: {
+    cold_start: boolean;
+    first_open: boolean;
+    updated_from?: string;
+  };
+  /** A screen before the account: welcome, sign-in, sign-up. `invite`: on the way to an invitation. */
+  auth_screen_viewed: { screen: AuthScreen; invite: boolean };
+  /** Sign-up form sent, or Google / Apple tapped (on sign-in too: it creates new accounts). */
+  sign_up_started: { method: AuthMethod; screen: AuthScreen; invite: boolean };
+  /**
+   * `code` is Clerk's error code, `oauth_no_session` when the Google / Apple window
+   * closed without an account, or `incomplete` when Clerk wanted another step.
+   */
+  sign_up_failed: {
+    method: AuthMethod;
+    screen: AuthScreen;
+    step: SignUpStep;
+    code: string;
+  };
   workspace_created: { is_default_home: boolean } & WorkspaceIdProps;
   first_list_created: WorkspaceIdProps & ListIdProps;
+  /** Every new list, with the way it was made. */
+  list_created: WorkspaceIdProps & ListIdProps & { path: ListCreatedPath };
+  /**
+   * A product added by hand in the list's form. `from_catalog`: picked from the
+   * suggestions. Dictation fills the AI text field, so it is `dictated` on `ai_import_*`.
+   */
+  item_added: WorkspaceIdProps &
+    ListIdProps & { source: "manual"; from_catalog: boolean };
   first_shopping_session: WorkspaceIdProps & ListIdProps;
   first_ai_import: WorkspaceIdProps & { source: AiImportSource };
   shopping_started: WorkspaceIdProps &
     ListIdProps & { item_count: number; request_id?: string };
+  /** `checked_count`: products bought on this trip; `unavailable_count`: marked missing. */
   shopping_finished: WorkspaceIdProps &
     ListIdProps & {
       item_count: number;
+      checked_count: number;
+      unavailable_count: number;
       duration_sec?: number;
     };
   shopping_cancelled: WorkspaceIdProps & ListIdProps & { item_count: number };
   ai_import_started: WorkspaceIdProps &
     ListIdProps &
-    RequestIdProps & { source: AiImportSource };
+    RequestIdProps &
+    AiImportContextProps & { source: AiImportSource };
   ai_import_edited: WorkspaceIdProps &
     ListIdProps &
-    RequestIdProps & { edited_count: number };
+    RequestIdProps &
+    AiImportContextProps & { edited_count: number };
   ai_import_accepted: WorkspaceIdProps &
     ListIdProps &
-    RequestIdProps & {
+    RequestIdProps &
+    AiImportContextProps & {
       source: AiImportSource;
       proposal_item_count: number;
       credit_cost?: number;
     };
   ai_import_rejected: WorkspaceIdProps &
     ListIdProps &
-    RequestIdProps & { source: AiImportSource };
+    RequestIdProps &
+    AiImportContextProps & { source: AiImportSource };
   ai_import_failed: WorkspaceIdProps &
     ListIdProps &
-    RequestIdProps & {
+    RequestIdProps &
+    AiImportContextProps & {
       source?: AiImportSource;
       code?: string;
     };
@@ -62,6 +157,35 @@ export type EventPropsMap = {
   history_merge_cancelled: WorkspaceIdProps & { run_id: string };
   invitation_sent: WorkspaceIdProps;
   invitation_accepted: WorkspaceIdProps;
+  /**
+   * An invitation opened: before sign-in (`peek`, distinct id = workspace) or on the
+   * join screen (`preview`, distinct id = the person). `had_account`: the account is
+   * older than the invitation. Count people with unique `invitation_id`.
+   */
+  invite_link_opened: WorkspaceIdProps & {
+    invitation_id: string;
+    kind: "email" | "link";
+    step: InviteOpenedStep;
+    signed_in: boolean;
+    had_account?: boolean;
+    already_member?: boolean;
+  };
+  /** A pending invitation withdrawn by an owner or admin. */
+  invitation_cancelled: WorkspaceIdProps & { kind: "email" | "link" };
+  /** Someone left a shared workspace; `remaining_count` members stay. */
+  workspace_left: WorkspaceIdProps & { role: string; remaining_count: number };
+  /** An owner or admin removed someone; `remaining_count` members stay. */
+  member_removed: WorkspaceIdProps & {
+    role: string;
+    by_role: string;
+    remaining_count: number;
+  };
+  /** The owner deleted a workspace with its lists and members. */
+  workspace_deleted: WorkspaceIdProps & {
+    member_count: number;
+    list_count: number;
+    had_subscription: boolean;
+  };
   /** A one-time link without an address, for a code on the screen or the share sheet. */
   invite_link_created: WorkspaceIdProps & { channel: InviteLinkChannel };
   invite_link_joined: WorkspaceIdProps;
@@ -83,8 +207,22 @@ export type EventPropsMap = {
     product_id?: string;
     status?: string;
   };
-  subscription_cancelled: WorkspaceIdProps;
-  subscription_expired: WorkspaceIdProps;
+  /**
+   * Renewal switched off (Premium lasts to the end of the period), seen once by the
+   * verifier or a store webhook, with the buyer as distinct id. `in_trial`: during the trial.
+   */
+  subscription_cancelled: SubscriptionChangeProps & { in_trial: boolean };
+  /** Premium ended. `revoked`: refunded or revoked by the store. */
+  subscription_expired: SubscriptionChangeProps & {
+    was_trial: boolean;
+    revoked: boolean;
+  };
+  /** The free trial became the first paid period. */
+  subscription_converted: SubscriptionChangeProps;
+  /** A paid period renewed into the next one. */
+  subscription_renewed: SubscriptionChangeProps;
+  /** Stripe's customer portal opened (App Store and Google Play manage it in the store). */
+  billing_portal_opened: WorkspaceIdProps & { provider: "stripe" };
   billing_provider_resolved: {
     provider: string;
     platform: string;
@@ -181,6 +319,39 @@ export type EventPropsMap = {
   invite_prompt_dismissed: WorkspaceIdProps;
   /** System store review sheet requested (the OS decides whether it shows). */
   review_prompt_requested: { finished_count: number; bought_count: number };
+  /** The answer to the system dialog for notifications. */
+  push_permission_result: PhonePlatformProps & {
+    status: "granted" | "denied" | "undetermined";
+    can_ask_again: boolean;
+    place: PushPermissionPlace;
+  };
+  /**
+   * This phone's push registration, once per app run and outcome. On failure
+   * `stage` and `code` (push-error.ts) say where; never the token.
+   */
+  push_registered: PhonePlatformProps & {
+    ok: boolean;
+    stage?: string;
+    code?: string;
+  };
+  /** A push notification tapped. */
+  push_opened: PhonePlatformProps & { kind: PushOpenedKind };
+  /**
+   * Notification settings changed: the switches turned off and on (names of the
+   * switches, e.g. `shopping_started`, `silent_mode`), never any notification text.
+   */
+  notification_preferences_changed: {
+    turned_off: string[];
+    turned_on: string[];
+    silent_mode: boolean;
+  };
+  /** Feedback sent from the app: its type and whether it has a picture, never its text. */
+  feedback_sent: {
+    type: "bug" | "feature_request";
+    has_attachment: boolean;
+  } & Partial<WorkspaceIdProps>;
+  /** The account deleted from the app (sent just before the data goes). */
+  account_deleted: { account_age_days: number };
   // Future (M20–M22) — names reserved; do not emit until owned in matrix + UI
   recipe_discovery_opened: Record<string, never>;
   recipe_card_liked: { card_index: number };

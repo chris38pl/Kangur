@@ -1,3 +1,4 @@
+import { Analytics } from "@/lib/analytics";
 import { forbidden, notFound, validationError } from "@/lib/auth/errors";
 import { authorize, requireRole } from "@/lib/authorize";
 import { prisma } from "@/lib/prisma";
@@ -47,6 +48,18 @@ export async function removeMember(
     targetUserId,
     actorUserId,
   });
+  Analytics.track(
+    "member_removed",
+    {
+      workspace_id: workspaceId,
+      role: target.role,
+      by_role: actor.role,
+      remaining_count: await prisma.workspaceMember.count({
+        where: { workspaceId },
+      }),
+    },
+    actorUserId,
+  );
 }
 
 export async function updateMemberRole(

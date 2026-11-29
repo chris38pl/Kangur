@@ -43,6 +43,7 @@ import { useActiveWorkspace } from "@/features/workspace/useActiveWorkspace";
 import { useWorkspaces } from "@/features/workspace/useWorkspaces";
 import { Analytics } from "@/lib/analytics";
 import { oncePerUser } from "@/lib/analytics/once";
+import { listCreatedPath } from "@/lib/analytics/product-events";
 import { openDetails } from "@/lib/navigation";
 import {
   isHistorySuggestionsEnabled,
@@ -239,6 +240,14 @@ export function CreateListProvider({ children }: { children: ReactNode }) {
             list_id: list.id,
           });
         });
+        const createdPath = listCreatedPath(path, options?.imageSource);
+        if (createdPath) {
+          Analytics.track("list_created", {
+            workspace_id: activeWorkspace.id,
+            list_id: list.id,
+            path: createdPath,
+          });
+        }
 
         setPendingCreateDraft({ focus, aiText });
         setPendingListFocus(list.id, focus);
