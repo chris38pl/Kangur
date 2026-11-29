@@ -1,14 +1,16 @@
 id: oil-false-positives
 scenarioVersion: 1
-name: Non-oils must not be forced to other
+name: Non-oils must not be forced to pantry
 adapter: shopping-categories
 description: >
   Guard against contains()-style overmatching (olejek, butter, olives).
 input:
   locale: pl
   categoryCases:
-    - { name: "Olejek waniliowy", aiCategory: pantry, expectedCategory: pantry }
+    - { name: "Olejek waniliowy", aiCategory: spices, expectedCategory: spices }
     - { name: "Olejek eteryczny", aiCategory: other, expectedCategory: other }
+    - { name: "Olejek do kąpieli", aiCategory: cosmetics, expectedCategory: cosmetics }
+    - { name: "Olej silnikowy", aiCategory: other, expectedCategory: other }
     - { name: "Masło", aiCategory: dairy, expectedCategory: dairy }
     - { name: "Butter", aiCategory: dairy, expectedCategory: dairy }
     - { name: "Oliwki czarne", aiCategory: vegetables, expectedCategory: vegetables }

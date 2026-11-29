@@ -48,7 +48,7 @@
 | `spices` | przyprawy | sól, pieprz, oregano, suszone zioła… | **Tak** |
 | `sauces` | sosy / słoiki | pesto, passata, sos pomidorowy, sojowy, musztarda… | **Tak** |
 | `oils` | za mało SKU | — | **Nie** |
-| olej/oliwa → `other` | decyzja UX | via CategoryCorrections | **Locked** |
+| olej/oliwa → `pantry` (do 1.0.9: `other`) | decyzja UX, jak w sklepie i na stronie (obok mąki) | via CategoryCorrections | **Locked** |
 
 Szacunek staging: `other` z ~30% → ~5–6% item rows (w tym świadomie oleje).
 
@@ -111,7 +111,7 @@ Reguły:
 
 | Cel biznesowy | Podejście | Korekta |
 | --- | --- | --- |
-| Olej / oliwa zawsze `other` | Mały **zamknięty** zestaw synonymów oleju we wspieranych językach outputu (jedyny dozwolony mini-słownik — wyjątek produktowy, nie „AI fix catalog”) | → `other` |
+| Olej / oliwa zawsze `pantry` (do 1.0.9: `other`) | Mały **zamknięty** zestaw synonymów oleju we wspieranych językach outputu (jedyny dozwolony mini-słownik — wyjątek produktowy, nie „AI fix catalog”) | → `pantry` |
 
 Reszta jakości: **prompt + Shopping Categories Eval**.
 

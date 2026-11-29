@@ -113,7 +113,7 @@ Równolegle founder traktuje Kangura jako **pierwszy pełny produkt RN SaaS** (a
 3. **Sync: polling za abstrakcją RealtimeProvider** — nie WebSockets/Ably w MVP; decyzja kosztowa i złożonościowa.
 4. **Billing Platform multi-provider** — Stripe działa; Google/Apple jako stuby w katalogu/providers, pełne IAP później.
 5. **AI Credits: rezerwacja przy ingest (nie przy apply)** — pivot bezpieczeństwa/biznesu względem wcześniejszego „debit on apply” (security.md, release 1.0.1).
-6. **Kategorie = alejki sklepu** — po analizie danych dodano `pantry`, `spices`, `sauces`; oleje celowo → `other` przez CategoryCorrections.
+6. **Kategorie = alejki sklepu** — po analizie danych dodano `pantry`, `spices`, `sauces`; oleje celowo → `other` przez CategoryCorrections (od 1.0.9 → `pantry`, obok mąki, jak na stronie).
 7. **Meal Proposal (M21) wdrożony wcześniej niż roadmap „vision”** — kod i evals istnieją; roadmap nadal oznacza M21 jako post-release vision (**KONFLIKT** / lag dokumentacji).
 8. **i18n: z PL+EN do 10 locale** — `pl, en, de, fr, es, it, cs, ru, uk, be` jako SSOT w `shared/locales.ts`.
 9. **Local-first Shopping Sync** — własna mutacja optymistyczna; remote przez eventy; settled reconcile; klucz React Query `["shopping-items", listId, "active"]`.
@@ -566,7 +566,7 @@ Trigger → AuthZ (+ Premium jeśli trzeba) → Reserve AI Credits
 - Ekstrakcja produktów ze zrzutów i tekstu wieloliniowego.
 - Normalizacja nazw, merge duplicates, confidence, ambiguity flags.
 - Kategoryzacja do zamkniętego enum (aisle thinking).
-- CategoryCorrections post-process (wyjątki biznesowe, np. oleje → `other`).
+- CategoryCorrections post-process (wyjątki biznesowe, np. oleje → `pantry`; do 1.0.9 → `other`).
 - History-merge (v7: deterministic; amounts/notes null; curated aliases).
 - Meal proposal: danie → składniki → lista.
 - Offline eval harness: `history-suggest`, `meal-proposal`, `shopping-categories`, `text-ingest`.

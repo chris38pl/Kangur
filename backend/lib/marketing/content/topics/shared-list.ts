@@ -34,7 +34,7 @@ const copy: TopicCopy = {
         },
         {
           title: "Zaproś domowników",
-          body: "W zakładce „Przestrzeń”, pod „Zaproś do listy”, wpisz e-mail i stuknij „Wyślij zaproszenie”. Robi to właściciel przestrzeni albo admin. Druga osoba najpierw instaluje Kangura i zakłada konto na ten sam e-mail, bo zaproszenie otwiera się w aplikacji. Jest ważne 7 dni i tylko dla tego adresu.",
+          body: "W zakładce „Przestrzeń”, pod „Zaproś do listy”, wpisz e-mail i stuknij „Wyślij zaproszenie”. Robi to właściciel przestrzeni albo admin. Zaproszenie otwiera się w aplikacji, więc druga osoba najpierw instaluje Kangura. Potem loguje się dowolnym kontem. Nie musi to być adres, na który przyszło zaproszenie. Link z zaproszenia działa raz i jest ważny 7 dni.",
         },
         {
           title: "Dopisujcie po swojemu",
@@ -115,7 +115,7 @@ const copy: TopicCopy = {
         },
         {
           q: "Czy druga osoba musi zakładać konto?",
-          a: "Tak, na adres, na który przyszło zaproszenie, i potrzebuje aplikacji. Dzięki temu lista nie trafi do kogoś przypadkiem. Gdy ktoś idzie za Ciebie tylko raz, wyślij mu listę zwykłą wiadomością, z naszego [[aisleTool|narzędzia do alejek]].",
+          a: "Tak, i potrzebuje aplikacji. Wystarczy dowolne konto: e-mail, Google albo Apple. Nie musi to być adres, na który przyszło zaproszenie. Gdy ktoś idzie za Ciebie tylko raz, wyślij mu listę zwykłą wiadomością, z naszego [[aisleTool|narzędzia do alejek]].",
         },
         {
           q: "Ile osób można zaprosić?",

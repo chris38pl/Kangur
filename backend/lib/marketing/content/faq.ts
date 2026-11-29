@@ -68,7 +68,7 @@ const COPY: Record<"pl" | "en", FaqPageCopy> = {
         items: [
           {
             q: "Jak dodać drugą osobę do listy?",
-            a: "Właściciel przestrzeni zaprasza ją e-mailem. Zaproszenie jest ważne 7 dni i działa dla adresu, na który zostało wysłane. Druga osoba najpierw instaluje Kangura i zakłada konto na ten sam adres, bo zaproszenie otwiera się w aplikacji.",
+            a: "Właściciel przestrzeni zaprasza ją e-mailem. Zaproszenie otwiera się w aplikacji, więc druga osoba najpierw instaluje Kangura. Potem loguje się dowolnym kontem: e-mailem, przez Google albo Apple. Nie musi to być adres, na który przyszło zaproszenie. Link z zaproszenia działa raz i jest ważny 7 dni.",
           },
           {
             q: "Ile osób może korzystać z jednej listy?",
@@ -166,7 +166,7 @@ const COPY: Record<"pl" | "en", FaqPageCopy> = {
       {
         title: "Shared lists",
         items: [
-          { q: "How do I add another person?", a: "The owner of the space invites them by email. The invitation is valid for 7 days and works for the address it was sent to. The other person installs Kangur first and signs up with that address, because the invitation opens in the app." },
+          { q: "How do I add another person?", a: "The owner of the space invites them by email. The invitation opens in the app, so the other person installs Kangur first. Then they sign in with any account: email, Google or Apple. It does not have to be the address the invitation came to. The invitation works once and is valid for 7 days." },
           { q: "How many people can use one list?", a: "As many as you like, with or without Premium." },
           { q: "When does the other person see a change?", a: "A moment later, if they have that list open. If the app is closed, the change shows when it is opened." },
           { q: "What does Kangur notify me about?", a: "Invitations, and somebody starting or finishing shopping. You can add new and deleted lists. Each kind can be switched off in the settings." },

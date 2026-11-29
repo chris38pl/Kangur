@@ -9,6 +9,7 @@ import { NameBanner } from "./name-banner";
 import { RemoveMemberSheet } from "./remove-member-sheet";
 import type { WorkspaceMember } from "./schemas";
 import { useRemoveMember } from "./useWorkspaceInvites";
+import { saveFailureKey } from "./workspace-edit";
 
 const AVATAR_PALETTE = [
   { background: "#FDECEC", text: "#C45C5C" },
@@ -63,6 +64,11 @@ export function WorkspaceMembersList({
   const [removeTarget, setRemoveTarget] = useState<WorkspaceMember | null>(
     null,
   );
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const openRemove = (member: WorkspaceMember) => {
+    setRemoveError(null);
+    setRemoveTarget(member);
+  };
   const me = members.find((member) => member.userId === currentUserId);
   const askForName = members.length > 1 && me?.hasName === false;
 
@@ -152,7 +158,7 @@ export function WorkspaceMembersList({
                 {showRemove ? (
                   <Pressable
                     hitSlop={10}
-                    onPress={() => setRemoveTarget(member)}
+                    onPress={() => openRemove(member)}
                     accessibilityRole="button"
                     accessibilityLabel={t("workspace.removeMember")}
                     style={{
@@ -187,6 +193,7 @@ export function WorkspaceMembersList({
         visible={removeTarget != null}
         name={removeTarget?.displayName ?? ""}
         busy={removeMutation.isPending}
+        error={removeError}
         onCancel={() => {
           if (removeMutation.isPending) return;
           setRemoveTarget(null);
@@ -194,8 +201,11 @@ export function WorkspaceMembersList({
         onConfirm={() => {
           if (!removeTarget) return;
           const userId = removeTarget.userId;
+          setRemoveError(null);
           removeMutation.mutate(userId, {
             onSuccess: () => setRemoveTarget(null),
+            onError: (error) =>
+              setRemoveError(t(saveFailureKey(error, "removeMember"))),
           });
         }}
       />
