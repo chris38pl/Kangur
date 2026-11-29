@@ -1314,8 +1314,6 @@
     "preview": "Tak zobaczą Cię domownicy: {{name}}",
     "notEmail": "Wpisz imię, nie adres",
     "tooLong": "Imię może mieć najwyżej 30 znaków",
-    "fieldLabelInvite": "Twoje imię w zaproszeniu",
-    "fieldLabelJoin": "Jak mają Cię widzieć domownicy?",
     "fieldLabelProfile": "Imię",
     "inviteAs": "Zaprosisz jako {{name}}",
     "joinAs": "Dołączysz jako {{name}}",
@@ -1328,6 +1326,23 @@
     "sheetBody": "Domownicy zobaczą je na liście osób i w powiadomieniach.",
     "profileHint": "Tak widzą Cię domownicy",
     "saveFailed": "Nie udało się zapisać imienia. Spróbuj jeszcze raz.",
-    "bannerText": "Domownicy widzą Cię jako „{{name}}”."
+    "bannerText": "Domownicy widzą Cię jako „{{name}}”.",
+    "askTitle": "Jak mają Cię widzieć domownicy?",
+    "askBodyInvite": "Twoje imię zobaczą w zaproszeniu, na liście osób i w powiadomieniach. Bez imienia jesteś dla nich „{{fallback}}”.",
+    "yourName": "Twoje imię",
+    "fromGoogle": "Wpisane z konta Google. Możesz zmienić.",
+    "fromApple": "Wpisane z konta Apple. Możesz zmienić.",
+    "fromAccount": "Wpisane z Twojego konta. Możesz zmienić.",
+    "previewInviteLabel": "Tak zobaczy to zaproszona osoba",
+    "badgeYou": "Ty",
+    "badgeInvitee": "Zaproszona osoba",
+    "next": "Dalej",
+    "inviteWithoutName": "Zaprosisz bez imienia",
+    "welcomeTitle": "Jak ma Cię widzieć {{name}}?",
+    "welcomeBody": "{{name}} widzi Cię teraz jako „{{fallback}}”. Wpisz imię, żeby na liście i w powiadomieniach było wiadomo, kto jest kim.",
+    "welcomeBodyNoName": "Domownicy widzą Cię teraz jako „{{fallback}}”. Wpisz imię, żeby na liście i w powiadomieniach było wiadomo, kto jest kim.",
+    "joinedChip": "Jesteś w przestrzeni {{workspace}}",
+    "saveAndOpen": "Zapisz i otwórz listy",
+    "later": "Później"
   }
 }

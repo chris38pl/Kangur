@@ -19,7 +19,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { brandAssets } from "@/design-system/brand-assets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
-import { useMe } from "@/features/auth/useMe";
+import { useMe, type MeUser } from "@/features/auth/useMe";
 import { formatNotificationTime } from "@/features/notifications/format-time";
 import {
   listNotifications,
@@ -28,8 +28,11 @@ import {
 import { clearLocalUserData } from "@/features/profile/clearLocalUserData";
 import { nameProblem, normalizeNameInput } from "@/features/profile/display-name";
 import { NameAsLine } from "@/features/profile/name-as-line";
-import { NameField } from "@/features/profile/name-field";
+import { NameSheet } from "@/features/profile/name-sheet";
+import { NameStep } from "@/features/profile/name-step";
+import { useSuggestedName } from "@/features/profile/useSuggestedName";
 import { useUpdateDisplayName } from "@/features/profile/useUpdateDisplayName";
+import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import {
   acceptInvitation,
   previewInvitation,
@@ -62,6 +65,8 @@ type ViewState =
   | { kind: "preview"; preview: InvitationPreview }
   | { kind: "already"; workspace: WorkspaceRef }
   | { kind: "success"; workspace: WorkspaceRef }
+  /** Joined without a name: one step asks for it before the lists open. */
+  | { kind: "name"; workspace: WorkspaceRef; inviter: string | null }
   | { kind: "error"; message: string }
   | { kind: "joining"; preview: InvitationPreview };
 
@@ -155,11 +160,18 @@ export function InviteAcceptScreen() {
   const me = useMe(Boolean(isSignedIn));
   const nameMutation = useUpdateDisplayName("join");
 
+  const suggested = useSuggestedName();
+
   const [state, setState] = useState<ViewState>({ kind: "loading" });
-  const [nameDraft, setNameDraft] = useState("");
-  const [editingName, setEditingName] = useState(false);
+  /** Null until typed: the field shows the name from the account, if it has one. */
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [nameSheetOpen, setNameSheetOpen] = useState(false);
+  const [opening, setOpening] = useState(false);
   const skippedName = useRef(false);
+  const keyboardHeight = useKeyboardHeight(state.kind === "name");
+  const draft = nameDraft ?? suggested.name ?? "";
+  const liveName = normalizeNameInput(draft);
 
   const authRedirectPath =
     inviteCapability && "invitationId" in inviteCapability
@@ -217,10 +229,10 @@ export function InviteAcceptScreen() {
   }, [inviteToken, invitationId, isLoaded, isSignedIn]);
 
   const myName = me.data?.displayName ?? null;
-  const askForName = state.kind === "preview" && me.isSuccess && !myName;
+  const askingForName = state.kind === "name";
   useEffect(() => {
-    if (askForName) Analytics.track("name_prompt_shown", { place: "join" });
-  }, [askForName]);
+    if (askingForName) Analytics.track("name_prompt_shown", { place: "join" });
+  }, [askingForName]);
 
   const reloadPreview = useCallback(() => {
     setState({ kind: "loading" });
@@ -316,41 +328,44 @@ export function InviteAcceptScreen() {
     dismissInviteTask();
   }, [markInviteNotificationRead]);
 
-  /** A name typed on this screen is saved first; false keeps the person here to fix it. */
-  const saveTypedName = async (): Promise<boolean> => {
-    const showsField = !myName || editingName;
-    if (!showsField) return true;
-    const draft = normalizeNameInput(nameDraft);
-    if (!draft) {
-      if (!myName && !skippedName.current) {
-        skippedName.current = true;
-        Analytics.track("name_skipped", { place: "join" });
-      }
-      return true;
+  const openAfterNameStep = async (workspaceId: string) => {
+    setOpening(true);
+    try {
+      await openWorkspace(workspaceId);
+    } finally {
+      setOpening(false);
     }
-    const problem = nameProblem(draft);
+  };
+
+  /** "Later" on the name step: the lists open, and the members banner can ask again. */
+  const skipNameAndOpen = async (workspaceId: string) => {
+    if (!skippedName.current) {
+      skippedName.current = true;
+      Analytics.track("name_skipped", { place: "join" });
+    }
+    await openAfterNameStep(workspaceId);
+  };
+
+  /** "Save and open lists": a typed name is saved first; an empty field simply goes on. */
+  const saveNameAndOpen = async (workspaceId: string) => {
+    if (!liveName) return skipNameAndOpen(workspaceId);
+    const problem = nameProblem(liveName);
     if (problem) {
       setNameError(problem === "email" ? t("name.notEmail") : t("name.tooLong"));
-      return false;
+      return;
     }
-    if (draft === myName) return true;
     try {
-      await nameMutation.mutateAsync(draft);
-      setEditingName(false);
-      return true;
+      await nameMutation.mutateAsync(liveName);
     } catch (failure) {
       const reason = failure instanceof ApiClientError ? failure.details?.reason : null;
       setNameError(reason === "name_email" ? t("name.notEmail") : t("name.saveFailed"));
-      return false;
+      return;
     }
+    await openAfterNameStep(workspaceId);
   };
 
   const onJoin = async (preview: InvitationPreview) => {
     setState({ kind: "joining", preview });
-    if (!(await saveTypedName())) {
-      setState({ kind: "preview", preview });
-      return;
-    }
     try {
       const token = await getToken();
       if (!token) {
@@ -365,8 +380,17 @@ export function InviteAcceptScreen() {
       void queryClient.invalidateQueries({ queryKey: ["workspaces"] });
       void queryClient.invalidateQueries({ queryKey: ["workspace-members"] });
       void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      // Read now, not from this render: /me may have arrived while joining.
+      const meNow = queryClient.getQueryData<MeUser>(["me"]);
       if (result.alreadyMember) {
         setState({ kind: "already", workspace: result.workspace });
+      } else if (meNow && !meNow.displayName) {
+        // Without a name the household sees "Domownik": ask right after joining.
+        setState({
+          kind: "name",
+          workspace: result.workspace,
+          inviter: preview.inviterHasName ? preview.inviterDisplayName : null,
+        });
       } else {
         setState({ kind: "success", workspace: result.workspace });
       }
@@ -431,7 +455,14 @@ export function InviteAcceptScreen() {
     state.kind === "preview" ||
     state.kind === "joining" ||
     state.kind === "success" ||
+    state.kind === "name" ||
     state.kind === "already";
+
+  // After joining, "back" is "later": the lists of the new space open.
+  const goBack =
+    state.kind === "name"
+      ? () => void skipNameAndOpen(state.workspace.id)
+      : dismissWithoutAccept;
 
   return (
     <Screen style={{ backgroundColor: theme.bg }}>
@@ -444,10 +475,11 @@ export function InviteAcceptScreen() {
         }}
       >
         <Pressable
-          onPress={dismissWithoutAccept}
+          onPress={goBack}
+          disabled={opening}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel={t("invite.goHome")}
+          accessibilityLabel={state.kind === "name" ? t("name.later") : t("invite.goHome")}
           style={{
             width: HEADER_SIDE,
             height: HEADER_SIDE,
@@ -553,9 +585,11 @@ export function InviteAcceptScreen() {
       (state.kind === "preview" ||
         state.kind === "joining" ||
         state.kind === "success" ||
+        state.kind === "name" ||
         state.kind === "already") ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
           contentContainerStyle={{
             paddingHorizontal: spacing[6],
             paddingBottom: spacing[6] + insets.bottom,
@@ -572,38 +606,53 @@ export function InviteAcceptScreen() {
               onDecline={dismissWithoutAccept}
               onSwitchAccount={() => void switchAccount()}
               nameBlock={
-                me.isSuccess ? (
+                me.isSuccess && myName ? (
                   <View style={{ alignSelf: "stretch", marginTop: spacing[5] }}>
-                    {!myName || editingName ? (
-                      <>
-                        <NameField
-                          label={t("name.fieldLabelJoin")}
-                          value={nameDraft}
-                          onChangeText={(value) => {
-                            setNameDraft(value);
-                            setNameError(null);
-                          }}
-                        />
-                        {nameError ? (
-                          <Text style={{ ...typography.caption, color: theme.danger }}>
-                            {nameError}
-                          </Text>
-                        ) : null}
-                      </>
-                    ) : (
-                      <NameAsLine
-                        text={t("name.joinAs", { name: myName })}
-                        onChange={() => {
-                          setNameDraft(myName);
-                          setEditingName(true);
-                        }}
-                      />
-                    )}
+                    <NameAsLine
+                      text={t("name.joinAs", { name: myName })}
+                      onChange={() => setNameSheetOpen(true)}
+                    />
                   </View>
                 ) : null
               }
             />
           )}
+
+          {state.kind === "name" ? (
+            <View style={{ alignSelf: "stretch", marginTop: spacing[2] }}>
+              <NameStep
+                chip={t("name.joinedChip", { workspace: state.workspace.name })}
+                badges={{
+                  left: state.inviter ?? t("name.fallback"),
+                  right: liveName || t("name.fallback"),
+                  you: "right",
+                }}
+                title={
+                  state.inviter
+                    ? t("name.welcomeTitle", { name: state.inviter })
+                    : t("name.askTitle")
+                }
+                body={
+                  state.inviter
+                    ? t("name.welcomeBody", { name: state.inviter, fallback: t("name.fallback") })
+                    : t("name.welcomeBodyNoName", { fallback: t("name.fallback") })
+                }
+                value={draft}
+                onChangeText={(value) => {
+                  setNameDraft(value);
+                  setNameError(null);
+                }}
+                hint={suggested.name && liveName === suggested.name ? suggested.hint : null}
+                error={nameError}
+                primaryLabel={t("name.saveAndOpen")}
+                onPrimary={() => void saveNameAndOpen(state.workspace.id)}
+                secondaryLabel={t("name.later")}
+                onSecondary={() => void skipNameAndOpen(state.workspace.id)}
+                busy={nameMutation.isPending || opening}
+                compact={keyboardHeight > 0}
+              />
+            </View>
+          ) : null}
 
           {state.kind === "success" ? (
             <View style={{ alignItems: "center", marginTop: spacing[8] }}>
@@ -694,6 +743,13 @@ export function InviteAcceptScreen() {
           ) : null}
         </ScrollView>
       ) : null}
+
+      <NameSheet
+        visible={nameSheetOpen}
+        place="join"
+        currentName={myName}
+        onClose={() => setNameSheetOpen(false)}
+      />
     </Screen>
   );
 }

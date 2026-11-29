@@ -20,7 +20,8 @@ import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { useMe } from "@/features/auth/useMe";
 import { nameProblem, normalizeNameInput } from "@/features/profile/display-name";
 import { NameAsLine } from "@/features/profile/name-as-line";
-import { NameField } from "@/features/profile/name-field";
+import { NameStep } from "@/features/profile/name-step";
+import { useSuggestedName } from "@/features/profile/useSuggestedName";
 import { useUpdateDisplayName } from "@/features/profile/useUpdateDisplayName";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { useOpenSession } from "@/hooks/useOpenSession";
@@ -35,7 +36,7 @@ import {
   useWorkspaceInvitations,
 } from "./useWorkspaceInvites";
 
-type Step = "menu" | "code" | "email" | "sent";
+type Step = "name" | "menu" | "code" | "email" | "sent";
 
 type CodeLink = { url: string; id: string; expiresAt: string };
 
@@ -56,7 +57,9 @@ type Props = {
 /**
  * "Invite", from the simplest way: a code the other phone scans, a link for the share
  * sheet, or an e-mail. Code and link are one-time keys (7 days); nobody types an address,
- * a nickname or a name. Someone without a name gets one field for the invitation.
+ * a nickname or a name. Someone without a name first sees one step that asks for it, filled
+ * in from their Google or Apple account and always skippable: the name goes into the
+ * e-mail and onto the screen of the invited person.
  */
 export function InviteSheet(props: Props) {
   const session = useOpenSession(props.visible);
@@ -77,10 +80,14 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
   const keyboardHeight = useKeyboardHeight(visible);
   const me = useMe(visible);
   const myName = me.data?.displayName ?? null;
+  const nameless = me.isSuccess && !myName;
+  const suggested = useSuggestedName();
 
   const [step, setStep] = useState<Step>("menu");
-  const [nameDraft, setNameDraft] = useState("");
-  const [editingName, setEditingName] = useState(false);
+  /** The name step was answered in this opening: saved or skipped. */
+  const [nameAnswered, setNameAnswered] = useState(false);
+  /** Null until typed: the field shows the name now, else the one from the account. */
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState<CodeLink | null>(null);
@@ -96,12 +103,15 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
   const invitations = useWorkspaceInvitations(workspace.id, visible);
   const busy = nameMutation.isPending || linkMutation.isPending || emailMutation.isPending;
 
-  const nameless = me.isSuccess && !myName;
-  useEffect(() => {
-    if (visible && nameless) Analytics.track("name_prompt_shown", { place: "invite" });
-  }, [visible, nameless]);
+  // Someone without a name starts on the name step, also when /me arrives after opening.
+  const current: Step = step === "menu" && nameless && !nameAnswered ? "name" : step;
+  const draft = nameDraft ?? myName ?? suggested.name ?? "";
+  const liveName = normalizeNameInput(draft);
 
-  const showNameField = nameless || editingName;
+  const askingForName = visible && current === "name" && nameless;
+  useEffect(() => {
+    if (askingForName) Analytics.track("name_prompt_shown", { place: "invite" });
+  }, [askingForName]);
 
   const close = () => {
     if (busy) return;
@@ -109,37 +119,42 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
     onClose();
   };
 
-  /** Saves a name typed in the sheet. False when it cannot be used, and the action waits. */
-  const commitName = async (): Promise<boolean> => {
-    if (!showNameField) return true;
-    const draft = normalizeNameInput(nameDraft);
-    if (!draft) {
-      if (!myName && !skippedName.current) {
-        skippedName.current = true;
-        Analytics.track("name_skipped", { place: "invite" });
-      }
-      setEditingName(false);
-      return true;
+  const skipName = () => {
+    if (!myName && !skippedName.current) {
+      skippedName.current = true;
+      Analytics.track("name_skipped", { place: "invite" });
     }
-    const problem = nameProblem(draft);
+    setNameAnswered(true);
+    setNameError(null);
+    setStep("menu");
+  };
+
+  /** "Next" on the name step: saves a typed name; an empty field simply goes on. */
+  const saveName = async () => {
+    if (!liveName) return skipName();
+    const problem = nameProblem(liveName);
     if (problem) {
       setNameError(problem === "email" ? t("name.notEmail") : t("name.tooLong"));
-      return false;
+      return;
     }
-    if (draft === myName) {
-      setEditingName(false);
-      return true;
+    if (liveName !== myName) {
+      try {
+        await nameMutation.mutateAsync(liveName);
+      } catch (failure) {
+        const reason = failure instanceof ApiClientError ? failure.details?.reason : null;
+        setNameError(reason === "name_email" ? t("name.notEmail") : t("name.saveFailed"));
+        return;
+      }
     }
-    try {
-      await nameMutation.mutateAsync(draft);
-      setEditingName(false);
-      setNameError(null);
-      return true;
-    } catch (failure) {
-      const reason = failure instanceof ApiClientError ? failure.details?.reason : null;
-      setNameError(reason === "name_email" ? t("name.notEmail") : t("name.saveFailed"));
-      return false;
-    }
+    setNameAnswered(true);
+    setNameError(null);
+    setStep("menu");
+  };
+
+  const editName = () => {
+    setNameDraft(null);
+    setNameError(null);
+    setStep("name");
   };
 
   const linkError = (failure: unknown) =>
@@ -151,7 +166,6 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
 
   const showCode = async () => {
     setError(null);
-    if (!(await commitName())) return;
     const shown = shownCodes.get(workspace.id);
     if (shown) {
       // Fresh list: a code someone already used must not be shown again.
@@ -179,7 +193,6 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
 
   const shareLink = async () => {
     setError(null);
-    if (!(await commitName())) return;
     linkMutation.mutate("share", {
       onSuccess: async (result) => {
         const text = t("workspace.inviteShareText", { workspace: workspace.name });
@@ -205,7 +218,6 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
       setError(t("workspace.inviteInvalidEmail"));
       return;
     }
-    if (!(await commitName())) return;
     emailMutation.mutate(trimmed, {
       onSuccess: (result) => {
         Keyboard.dismiss();
@@ -272,31 +284,17 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
     </Pressable>
   );
 
-  const nameBlock = (
-    <View style={{ marginTop: spacing[4] }}>
-      {showNameField ? (
-        <>
-          <NameField
-            label={t("name.fieldLabelInvite")}
-            value={nameDraft}
-            onChangeText={(value) => {
-              setNameDraft(value);
-              setNameError(null);
-            }}
-          />
-          {nameError ? (
-            <Text style={{ ...typography.caption, color: theme.danger }}>{nameError}</Text>
-          ) : null}
-        </>
-      ) : myName ? (
+  const nameLine = (
+    <View style={{ marginTop: spacing[3] }}>
+      {myName ? (
+        <NameAsLine text={t("name.inviteAs", { name: myName })} onChange={editName} />
+      ) : (
         <NameAsLine
-          text={t("name.inviteAs", { name: myName })}
-          onChange={() => {
-            setNameDraft(myName);
-            setEditingName(true);
-          }}
+          text={t("name.inviteWithoutName")}
+          actionLabel={t("name.add")}
+          onChange={editName}
         />
-      ) : null}
+      )}
     </View>
   );
 
@@ -376,6 +374,9 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
             borderTopLeftRadius: radius.xl,
             borderTopRightRadius: radius.xl,
             maxHeight: "92%",
+            // Above the keyboard the sheet gets shorter and scrolls, never past the top.
+            flexShrink: 1,
+            marginTop: insets.top + spacing[2],
             paddingTop: spacing[6],
             paddingHorizontal: spacing[6],
             paddingBottom: bottomPad,
@@ -388,12 +389,43 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
             showsVerticalScrollIndicator={false}
             bounces={false}
           >
-            {step === "menu" ? (
+            {current === "name" ? (
+              <NameStep
+                badges={{
+                  left: liveName || t("name.badgeYou"),
+                  right: t("name.badgeInvitee"),
+                  you: "left",
+                }}
+                title={t("name.askTitle")}
+                body={t("name.askBodyInvite", { fallback: t("name.fallback") })}
+                value={draft}
+                onChangeText={(value) => {
+                  setNameDraft(value);
+                  setNameError(null);
+                }}
+                hint={suggested.name && liveName === suggested.name ? suggested.hint : null}
+                error={nameError}
+                preview={{
+                  label: t("name.previewInviteLabel"),
+                  text: liveName
+                    ? t("invite.headline", { name: liveName, workspace: workspace.name })
+                    : t("invite.headlineNoName", { workspace: workspace.name }),
+                }}
+                primaryLabel={t("name.next")}
+                onPrimary={() => void saveName()}
+                secondaryLabel={myName ? t("workspace.cancel") : t("name.skip")}
+                onSecondary={myName ? () => setStep("menu") : skipName}
+                busy={nameMutation.isPending}
+                compact={keyboardHeight > 0}
+              />
+            ) : null}
+
+            {current === "menu" ? (
               <>
                 <Text style={{ ...typography.title, color: theme.text }}>
                   {t("workspace.inviteSheetTitle", { workspace: workspace.name })}
                 </Text>
-                {nameBlock}
+                {me.isSuccess ? nameLine : null}
                 {option({
                   icon: <QrGlyph color={theme.primary} />,
                   title: t("workspace.inviteShowCode"),
@@ -473,7 +505,6 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
                 <Text style={{ ...typography.title, color: theme.text }}>
                   {t("workspace.inviteByEmail")}
                 </Text>
-                {nameBlock}
                 <TextInput
                   value={email}
                   onChangeText={(value) => {

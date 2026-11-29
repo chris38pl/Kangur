@@ -1264,8 +1264,6 @@
     "preview": "Your household will see: {{name}}",
     "notEmail": "Type a name, not an address",
     "tooLong": "A name can have up to 30 characters",
-    "fieldLabelInvite": "Your name in the invitation",
-    "fieldLabelJoin": "How should your household see you?",
     "fieldLabelProfile": "Name",
     "inviteAs": "You invite as {{name}}",
     "joinAs": "You join as {{name}}",
@@ -1278,6 +1276,23 @@
     "sheetBody": "Your household sees it in the members list and in notifications.",
     "profileHint": "This is how your household sees you",
     "saveFailed": "Could not save the name. Try again.",
-    "bannerText": "Your household sees you as “{{name}}”."
+    "bannerText": "Your household sees you as “{{name}}”.",
+    "askTitle": "How should your household see you?",
+    "askBodyInvite": "They will see your name in the invitation, in the members list and in notifications. Without a name, you show up as “{{fallback}}”.",
+    "yourName": "Your name",
+    "fromGoogle": "Filled in from your Google account. You can change it.",
+    "fromApple": "Filled in from your Apple account. You can change it.",
+    "fromAccount": "Filled in from your account. You can change it.",
+    "previewInviteLabel": "This is what the invited person will see",
+    "badgeYou": "You",
+    "badgeInvitee": "Invited person",
+    "next": "Next",
+    "inviteWithoutName": "You invite without a name",
+    "welcomeTitle": "How should {{name}} see you?",
+    "welcomeBody": "Right now {{name}} sees you as “{{fallback}}”. Add your name so you can tell each other apart in the list and in notifications.",
+    "welcomeBodyNoName": "Right now your household sees you as “{{fallback}}”. Add your name so you can tell each other apart in the list and in notifications.",
+    "joinedChip": "You are in {{workspace}}",
+    "saveAndOpen": "Save and open lists",
+    "later": "Later"
   }
 }
