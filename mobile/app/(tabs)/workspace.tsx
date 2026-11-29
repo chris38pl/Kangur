@@ -1,11 +1,13 @@
 import { useAuth } from "@clerk/clerk-expo";
 import { getWorkspaceIconEmoji } from "@shared/workspace-icons";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Image,
   Pressable,
+  RefreshControl,
   ScrollView,
   Text,
   View,
@@ -20,6 +22,7 @@ import { BackIcon } from "@/features/auth/auth-icons";
 import { useMe } from "@/features/auth/useMe";
 import { CreateWorkspaceSheet } from "@/features/workspace/create-workspace-sheet";
 import { EditWorkspaceSheet } from "@/features/workspace/edit-workspace-sheet";
+import { refreshAiCredits } from "@/features/billing/ai-credits-query";
 import { openSubscriptionManagement } from "@/features/billing/open-subscription-management";
 import { PremiumUpgradeBanner } from "@/features/billing/premium-upgrade-banner";
 import { RemoveWorkspaceSheet } from "@/features/workspace/remove-workspace-sheet";
@@ -39,6 +42,11 @@ import {
 } from "@/features/workspace/workspace-removal";
 import { useWorkspaceMembers } from "@/features/workspace/useWorkspaceMembers";
 import { useWorkspaces } from "@/features/workspace/useWorkspaces";
+import {
+  canEditWorkspace,
+  refreshSpaceScreen,
+  saveFailureKey,
+} from "@/features/workspace/workspace-edit";
 import { WorkspaceInviteSection } from "@/features/workspace/workspace-invite-section";
 import { WorkspaceMembersList } from "@/features/workspace/workspace-members-list";
 import { WorkspaceSummaryCard } from "@/features/workspace/workspace-summary-card";
@@ -68,8 +76,26 @@ export default function WorkspaceScreen() {
   const removeWorkspaceMutation = useRemoveWorkspace({ setActiveId });
   const { getToken } = useAuth();
   const { browsingId } = useAdminBrowsingWorkspaceId();
+  const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  /** Why the last rename failed, shown in the edit sheet. */
+  const [editError, setEditError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const activeWorkspaceId = activeWorkspace?.id ?? null;
+
+  const onPullRefresh = useCallback(async () => {
+    if (!activeWorkspaceId) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        refreshSpaceScreen(queryClient, activeWorkspaceId),
+        refreshAiCredits(queryClient, activeWorkspaceId),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [queryClient, activeWorkspaceId]);
   // Snapshot at open: the active workspace changes as soon as removal succeeds.
   const [removal, setRemoval] = useState<RemovalTarget | null>(null);
   const [removalFailure, setRemovalFailure] =
@@ -153,7 +179,8 @@ export default function WorkspaceScreen() {
     );
   }
 
-  if (workspacesQuery.isError || !activeWorkspace) {
+  // A failed refresh (pull down while offline) keeps the space on the screen.
+  if ((workspacesQuery.isError && !workspacesQuery.data) || !activeWorkspace) {
     return (
       <Screen edges={["top"]} style={{ backgroundColor: theme.bg }}>
         <View style={{ flex: 1, padding: spacing[6], paddingBottom: tabClearance }}>
@@ -189,6 +216,12 @@ export default function WorkspaceScreen() {
   }
 
   const emoji = getWorkspaceIconEmoji(activeWorkspace.icon) ?? "🏠";
+  // The server lets only the owner and admins rename a space (403 for members).
+  const canEdit = canEditWorkspace(activeWorkspace.role);
+  const openEdit = () => {
+    setEditError(null);
+    setEditOpen(true);
+  };
 
   return (
     <Screen edges={["top"]} style={{ backgroundColor: theme.bg }}>
@@ -258,11 +291,19 @@ export default function WorkspaceScreen() {
         }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void onPullRefresh()}
+            tintColor={theme.primary}
+            colors={[theme.primary]}
+          />
+        }
       >
         <WorkspaceSummaryCard
           workspace={activeWorkspace}
           emoji={emoji}
-          onMenuPress={() => setEditOpen(true)}
+          onMenuPress={canEdit ? openEdit : undefined}
         />
 
         <View
@@ -375,8 +416,10 @@ export default function WorkspaceScreen() {
         visible={editOpen}
         workspace={activeWorkspace}
         busy={updateWorkspaceMutation.isPending}
+        error={editError}
         onClose={() => setEditOpen(false)}
         onSave={(input) => {
+          setEditError(null);
           updateWorkspaceMutation.mutate(
             {
               workspaceId: activeWorkspace.id,
@@ -385,6 +428,7 @@ export default function WorkspaceScreen() {
             },
             {
               onSuccess: () => setEditOpen(false),
+              onError: (error) => setEditError(t(saveFailureKey(error, "edit"))),
             },
           );
         }}

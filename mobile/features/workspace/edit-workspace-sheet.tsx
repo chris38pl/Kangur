@@ -27,6 +27,8 @@ type Props = {
   visible: boolean;
   workspace: Workspace | null;
   busy?: boolean;
+  /** Why the last save failed; the sheet stays open and says it. */
+  error?: string | null;
   onClose: () => void;
   onSave: (input: { name: string; icon: WorkspaceIconId }) => void;
 };
@@ -35,6 +37,7 @@ export function EditWorkspaceSheet({
   visible,
   workspace,
   busy = false,
+  error = null,
   onClose,
   onSave,
 }: Props) {
@@ -173,11 +176,24 @@ export function EditWorkspaceSheet({
               })}
             </View>
 
+            {error ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={{
+                  ...typography.caption,
+                  color: theme.danger,
+                  marginTop: spacing[4],
+                }}
+              >
+                {error}
+              </Text>
+            ) : null}
+
             <Pressable
               disabled={!canSave}
               onPress={submit}
               style={{
-                marginTop: spacing[6],
+                marginTop: error ? spacing[3] : spacing[6],
                 backgroundColor: theme.primary,
                 borderRadius: radius.md,
                 paddingVertical: spacing[4],

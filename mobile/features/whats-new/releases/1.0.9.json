@@ -38,6 +38,13 @@
     {
       "type": "improvement",
       "text": {
+        "pl": "Lista osób w przestrzeni odświeża się sama, gdy ktoś dołączy. Cały ekran Przestrzeń odświeżysz, przeciągając go w dół.",
+        "en": "The member list of a space refreshes on its own when someone joins. Pull down the Spaces screen to refresh all of it."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
         "pl": "W panelu powiadomień każdy rodzaj powiadomienia ma swoją ikonkę z Kangurem.",
         "en": "In the notification panel, each kind of notification has its own Kangur icon."
       }
