@@ -320,52 +320,52 @@ const PAGE_META: Record<
     pl: {
       title: "Zaproszenie do wspólnej listy zakupów w Kangurze",
       description:
-        "Ktoś zaprasza Cię do wspólnej listy zakupów w Kangurze. Zainstaluj aplikację, zaloguj się adresem z zaproszenia i dołącz w ciągu 7 dni.",
+        "Ktoś zaprasza Cię do wspólnej listy zakupów w Kangurze. Zainstaluj aplikację i zaloguj się dowolnym kontem. Link działa raz i jest ważny 7 dni.",
     },
     en: {
       title: "Invitation to a shared grocery list in Kangur",
       description:
-        "Someone invites you to a shared grocery list in Kangur. Install the app, sign in with the invited email and join within 7 days.",
+        "Someone invites you to a shared grocery list in Kangur. Install the app and sign in with any account. The link works once and is valid for 7 days.",
     },
     de: {
       title: "Einladung zur gemeinsamen Einkaufsliste in Kangur",
       description:
-        "Jemand lädt dich zur gemeinsamen Einkaufsliste in Kangur ein. Installiere die App, melde dich mit der eingeladenen E-Mail an und tritt in 7 Tagen bei.",
+        "Jemand lädt dich zur gemeinsamen Einkaufsliste in Kangur ein. Installiere die App, melde dich mit jedem Konto an. Der Link funktioniert einmal und gilt 7 Tage.",
     },
     fr: {
       title: "Invitation à une liste de courses partagée dans Kangur",
       description:
-        "Quelqu’un vous invite à une liste de courses partagée dans Kangur. Installez l’appli, connectez-vous avec l’e-mail invité et rejoignez-la sous 7 jours.",
+        "On vous invite à une liste de courses partagée dans Kangur. Installez l’appli et connectez-vous avec un compte au choix. Lien à usage unique, valable 7 jours.",
     },
     es: {
       title: "Invitación a una lista de la compra compartida en Kangur",
       description:
-        "Alguien te invita a una lista de la compra compartida en Kangur. Instala la app, inicia sesión con el correo invitado y únete en un plazo de 7 días.",
+        "Alguien te invita a una lista de la compra compartida en Kangur. Instala la app e inicia sesión con cualquier cuenta. El enlace funciona una vez y vale 7 días.",
     },
     it: {
       title: "Invito a una lista della spesa condivisa in Kangur",
       description:
-        "Qualcuno ti invita a una lista della spesa condivisa in Kangur. Installa l’app, accedi con l’email invitata e unisciti entro 7 giorni.",
+        "Qualcuno ti invita a una lista della spesa condivisa in Kangur. Installa l’app e accedi con qualsiasi account. Il link funziona una volta e vale 7 giorni.",
     },
     cs: {
       title: "Pozvánka do sdíleného nákupního seznamu v Kangurovi",
       description:
-        "Někdo tě zve do sdíleného nákupního seznamu v Kangurovi. Nainstaluj si aplikaci, přihlas se pozvaným e-mailem a připoj se do 7 dní.",
+        "Někdo tě zve do sdíleného nákupního seznamu v Kangurovi. Nainstaluj si aplikaci a přihlas se jakýmkoli účtem. Odkaz funguje jednou a platí 7 dní.",
     },
     ru: {
       title: "Приглашение в общий список покупок в Kangur",
       description:
-        "Вас приглашают в общий список покупок в Kangur. Установите приложение, войдите с приглашённой почтой и присоединитесь в течение 7 дней.",
+        "Вас приглашают в общий список покупок в Kangur. Установите приложение и войдите в любой аккаунт. Ссылка срабатывает один раз и действует 7 дней.",
     },
     uk: {
       title: "Запрошення до спільного списку покупок у Kangur",
       description:
-        "Вас запрошують до спільного списку покупок у Kangur. Установіть застосунок, увійдіть із запрошеною поштою та приєднайтеся протягом 7 днів.",
+        "Вас запрошують до спільного списку покупок у Kangur. Установіть застосунок та увійдіть у будь-який акаунт. Посилання спрацьовує один раз і дійсне 7 днів.",
     },
     be: {
       title: "Запрашэнне ў агульны спіс пакупак у Kangur",
       description:
-        "Вас запрашаюць у агульны спіс пакупак у Kangur. Усталюйце праграму, увайдзіце з запрошанай поштай і далучыцеся на працягу 7 дзён.",
+        "Вас запрашаюць у агульны спіс пакупак у Kangur. Усталюйце праграму і ўвайдзіце ў любы акаўнт. Спасылка спрацоўвае адзін раз і дзейнічае 7 дзён.",
     },
   },
 };
