@@ -14,9 +14,9 @@ const TOKEN = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde";
 
 type IntentData = { scheme?: string; host?: string; path?: string; pathPattern?: string };
 
-function storeConfig() {
+function configFor(env: "development" | "preview" | "production") {
   const before = process.env.EXPO_PUBLIC_APP_ENV;
-  process.env.EXPO_PUBLIC_APP_ENV = "production";
+  process.env.EXPO_PUBLIC_APP_ENV = env;
   try {
     return appConfig({ config: {} } as never);
   } finally {
@@ -25,7 +25,17 @@ function storeConfig() {
   }
 }
 
+const storeConfig = () => configFor("production");
+
 describe("app links", () => {
+  it("only the store app claims the site's links: Kangur TEST and Kangur DEV leave them to it", () => {
+    for (const env of ["preview", "development"] as const) {
+      const config = configFor(env);
+      assert.deepEqual(config.ios?.associatedDomains ?? [], [], env);
+      assert.deepEqual(config.android?.intentFilters ?? [], [], env);
+    }
+  });
+
   it("Android catches every path of apple-app-site-association", () => {
     const config = storeConfig();
     const data = (config.android?.intentFilters ?? []).flatMap(
