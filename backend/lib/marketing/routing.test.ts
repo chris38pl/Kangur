@@ -139,6 +139,25 @@ test("an explicit Polish link always ends in Polish", () => {
   }
 });
 
+test("the app's links to the privacy policy and terms keep the app's language", () => {
+  // mobile/lib/site-links.ts opens /<language>/privacy and /<language>/terms: the app has its
+  // own language setting, so the phone's language must not win.
+  for (const locale of APP_LOCALE_IDS) {
+    for (const page of ["privacy", "terms"]) {
+      for (const visitor of [
+        {},
+        { acceptLanguage: CHROME_PL },
+        { acceptLanguage: CHROME_EN },
+        { acceptLanguage: CHROME_DE },
+        { acceptLanguage: CHROME_PL, cookieLocale: "en" },
+      ]) {
+        const path = `/${locale}/${page}`;
+        assert.equal(languageOf(path, visitor), locale, path + " " + JSON.stringify(visitor));
+      }
+    }
+  }
+});
+
 test("links clicked on the site are never second-guessed", () => {
   // Polski in the switcher, also in a new tab and with cookies off.
   const visitor = { acceptLanguage: CHROME_EN, sameOrigin: true };

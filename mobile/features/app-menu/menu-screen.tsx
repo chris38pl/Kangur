@@ -1,4 +1,5 @@
 import { useAuth } from "@clerk/clerk-expo";
+import * as WebBrowser from "expo-web-browser";
 import { useRouter, type Href } from "expo-router";
 import { useState, type ReactNode } from "react";
 import {
@@ -29,6 +30,7 @@ import {
   ProfileIconShield,
 } from "@/features/profile/profile-icons";
 import { useTabBarClearance } from "@/hooks/useSafeAreaLayout";
+import { legalPageUrl } from "@/lib/site-links";
 
 import {
   visibleMenuSections,
@@ -160,7 +162,7 @@ function itemIcon(id: AppMenuItemId, color: string) {
 }
 
 export function MenuScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const tabClearance = useTabBarClearance();
@@ -178,6 +180,12 @@ export function MenuScreen() {
   const navigate = (item: AppMenuItem) => {
     if (item.stub) {
       setComingSoonOpen(true);
+      return;
+    }
+    if (item.sitePage) {
+      void WebBrowser.openBrowserAsync(
+        legalPageUrl(item.sitePage, i18n.language),
+      );
       return;
     }
     if (item.href) {

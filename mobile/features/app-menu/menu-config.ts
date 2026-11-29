@@ -1,5 +1,6 @@
 import type { Href } from "expo-router";
 import { premiumHref } from "@/features/billing/premium-source";
+import type { LegalPage } from "@/lib/site-links";
 
 export type PlatformRole = "USER" | "ADMIN";
 
@@ -26,6 +27,8 @@ export type AppMenuItem = {
   id: AppMenuItemId;
   labelKey: string;
   href?: Href;
+  /** A page of the site, opened in the in-app browser in the app's language. */
+  sitePage?: LegalPage;
   /** Placeholder until destination exists */
   stub?: boolean;
   visible: (ctx: AppMenuVisibilityContext) => boolean;
@@ -110,13 +113,13 @@ export const APP_MENU_SECTIONS: AppMenuSection[] = [
       {
         id: "privacy",
         labelKey: "appMenu.privacy",
-        stub: true,
+        sitePage: "privacy",
         visible: everyone,
       },
       {
         id: "terms",
         labelKey: "appMenu.terms",
-        stub: true,
+        sitePage: "terms",
         visible: everyone,
       },
       {
