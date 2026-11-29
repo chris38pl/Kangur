@@ -19,9 +19,10 @@
     },
     "preview": {
       "environment": "preview",
+      "distribution": "internal",
       "autoIncrement": true,
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "apk"
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "preview",

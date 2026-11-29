@@ -48,6 +48,28 @@
           "other_platform_oauth_client": []
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:710503036077:android:1e8d0476f2cde901030224",
+        "android_client_info": {
+          "package_name": "app.kangur.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBZV7FdzM7SOoBWx2HeO3Y_wiFGCzxFA8"
+        },
+        {
+          "current_key": "AIzaSyAVo1l34Odg3fXy7CaRdz9mw9lTMM29S2I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ],
   "configuration_version": "1"

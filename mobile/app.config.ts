@@ -28,7 +28,9 @@ function shortCommit(): string | undefined {
   return raw.slice(0, 7);
 }
 
-function appEnv(): "development" | "preview" | "production" {
+type AppEnv = "development" | "preview" | "production";
+
+function appEnv(): AppEnv {
   const raw = process.env.EXPO_PUBLIC_APP_ENV?.trim();
   if (raw === "preview" || raw === "production" || raw === "development") {
     return raw;
@@ -40,58 +42,103 @@ function appEnv(): "development" | "preview" | "production" {
  * Invitation links of the site open the app right away (Universal Links, App Links), when
  * the site vouches for it: backend/app/.well-known. Only the www host, which every link we
  * make uses: the bare domain redirects, and neither Apple nor Android follow a redirect
- * there. The development build keeps the browser, so a store app on the same phone wins.
+ * there. Only the store app claims them: Kangur DEV and Kangur TEST keep the browser, so
+ * the store app on the same phone wins.
  */
 const SITE_HOST = "www.getkangur.com";
+
+/**
+ * Three apps that sit side by side on one phone, each with its own id, name, link scheme
+ * and icon, so none of them replaces another:
+ * - development: "Kangur DEV", a dev client for Metro;
+ * - preview: "Kangur TEST", installed from an EAS link against staging (EAS environment
+ *   preview), to test a release before it goes to the stores;
+ * - production: "Kangur", the store app.
+ */
+const VARIANTS: Record<
+  AppEnv,
+  {
+    name: string;
+    id: string;
+    scheme: string;
+    icon: string;
+    iosIcon: string;
+    androidForeground: string;
+    androidMonochrome: string;
+  }
+> = {
+  development: {
+    name: "Kangur DEV",
+    id: "app.kangur.dev",
+    scheme: "kangur-dev",
+    icon: "./assets/images/icon-dev.png",
+    iosIcon: "./assets/images/icon-dev.png",
+    androidForeground: "./assets/images/android-icon-foreground-dev.png",
+    androidMonochrome: "./assets/images/android-icon-monochrome.png",
+  },
+  preview: {
+    name: "Kangur TEST",
+    id: "app.kangur.test",
+    scheme: "kangur-test",
+    icon: "./assets/images/icon-test.png",
+    iosIcon: "./assets/images/icon-ios-test.png",
+    androidForeground: "./assets/images/android-icon-foreground-test.png",
+    androidMonochrome: "./assets/images/android-icon-monochrome-test.png",
+  },
+  production: {
+    name: "Kangur",
+    id: "app.kangur",
+    scheme: "kangur",
+    icon: "./assets/images/icon.png",
+    iosIcon: "./assets/images/icon-ios.png",
+    androidForeground: "./assets/images/android-icon-foreground.png",
+    androidMonochrome: "./assets/images/android-icon-monochrome.png",
+  },
+};
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const env = appEnv();
   const isDevApp = env === "development";
+  const isStoreApp = env === "production";
+  const variant = VARIANTS[env];
 
   return {
     ...config,
-    name: isDevApp ? "Kangur DEV" : "Kangur",
+    name: variant.name,
     slug: "kangur",
     owner: "chris38pl",
     // The server tells app versions apart by this (X-Kangur-App-Version).
     version: "1.0.9",
     orientation: "portrait",
-    icon: isDevApp
-      ? "./assets/images/icon-dev.png"
-      : "./assets/images/icon.png",
-    scheme: isDevApp ? "kangur-dev" : "kangur",
+    icon: variant.icon,
+    scheme: variant.scheme,
     userInterfaceStyle: "light",
     ios: {
       supportsTablet: false,
-      icon: isDevApp
-        ? "./assets/images/icon-dev.png"
-        : "./assets/images/icon-ios.png",
-      bundleIdentifier: isDevApp ? "app.kangur.dev" : "app.kangur",
+      icon: variant.iosIcon,
+      bundleIdentifier: variant.id,
       usesAppleSignIn: true,
-      associatedDomains: isDevApp ? [] : [`applinks:${SITE_HOST}`],
+      associatedDomains: isStoreApp ? [`applinks:${SITE_HOST}`] : [],
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
       },
     },
     locales: IOS_LOCALIZED_STRINGS,
     android: {
-      package: isDevApp ? "app.kangur.dev" : "app.kangur",
+      package: variant.id,
       googleServicesFile: "./google-services.json",
       // Expo Config types lag behind; required for LAN HTTP in development APKs.
       // @ts-expect-error Android.usesCleartextTraffic not in ExpoConfig typings yet
       usesCleartextTraffic: isDevApp,
       adaptiveIcon: {
         backgroundColor: "#DFF5EF",
-        foregroundImage: isDevApp
-          ? "./assets/images/android-icon-foreground-dev.png"
-          : "./assets/images/android-icon-foreground.png",
+        foregroundImage: variant.androidForeground,
         backgroundImage: "./assets/images/android-icon-background.png",
-        monochromeImage: "./assets/images/android-icon-monochrome.png",
+        monochromeImage: variant.androidMonochrome,
       },
       predictiveBackGestureEnabled: false,
-      intentFilters: isDevApp
-        ? []
-        : [
+      intentFilters: isStoreApp
+        ? [
             {
               action: "VIEW",
               autoVerify: true,
@@ -104,7 +151,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
               ],
               category: ["BROWSABLE", "DEFAULT"],
             },
-          ],
+          ]
+        : [],
       permissions: ["android.permission.RECORD_AUDIO"],
       // The Expo template asks to draw over other apps for the developer overlay. Released
       // builds do not need it, and in Poland it is known as a permission scammers ask for.
