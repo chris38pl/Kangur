@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { Analytics } from "@/lib/analytics";
 import { VerificationException } from "@apple/app-store-server-library";
 import { ApiError } from "@/lib/auth/errors";
 import { applyPurchase, BillingRegistry } from "@/lib/billing";
 import { verifyAppleNotification } from "@/lib/billing/apple/api";
+import { trackBillingApply } from "@/lib/billing/billingAnalytics";
 import {
   recordUnknownPurchaseToken,
   recordWebhookFailure,
@@ -120,16 +120,19 @@ export async function POST(request: Request) {
           checkProviderMismatch: true,
         });
 
-        Analytics.track(
-          "billing_apply_completed",
-          {
-            workspace_id: workspaceId,
-            provider: "apple",
-            product_id: applied.productId,
-            status: applied.status,
-          },
+        trackBillingApply({
+          provider: "apple",
           workspaceId,
-        );
+          userId,
+          result: applied,
+          hint: {
+            // Apple keeps the status active until the period ends.
+            renewalTurnedOff:
+              notificationType === "DID_CHANGE_RENEWAL_STATUS" &&
+              subtype === "AUTO_RENEW_DISABLED",
+            revoked: forceExpired,
+          },
+        });
       },
     });
 

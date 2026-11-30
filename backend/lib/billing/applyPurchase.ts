@@ -13,6 +13,7 @@ import { conflict } from "@/lib/auth/errors";
 import { prisma } from "@/lib/prisma";
 
 import { isStoreSubscriptionLinkedElsewhere } from "./linkedWorkspace";
+import { purchaseInTrial, type PurchaseState } from "./subscriptionChange";
 
 import {
   recordDuplicatePurchase,
@@ -56,11 +57,18 @@ export type ApplyPurchaseResult = {
   status: BillingPurchaseStatus;
   expiresAt: Date | null;
   entitlementStatus: SubscriptionStatus;
+  /**
+   * This purchase before the write (null when it is new) and the state the write
+   * kept, for analytics after the commit (lib/billing/subscriptionChange.ts).
+   */
+  previous: PurchaseState | null;
+  next: PurchaseState;
 };
 
 /**
  * Single write entrypoint for BillingPurchase + entitlement.
- * Deterministic: same snapshot → same DB state. No emails / analytics / push.
+ * Deterministic: same snapshot → same DB state. No emails / analytics / push
+ * (callers send analytics with trackBillingApply after the commit).
  * Transactional: purchase + subscription commit together.
  */
 export async function applyPurchase(
@@ -226,6 +234,26 @@ export async function applyPurchase(
       status,
       expiresAt,
       entitlementStatus,
+      previous: existing
+        ? {
+            status: existing.status,
+            expiresAt: existing.expiresAt,
+            inTrial: purchaseInTrial({
+              providerId: existing.providerId,
+              status: existing.status,
+              payload: existing.payload,
+            }),
+          }
+        : null,
+      next: {
+        status,
+        expiresAt,
+        inTrial: purchaseInTrial({
+          providerId: snapshot.providerId,
+          status,
+          payload: snapshot.providerMetadata,
+        }),
+      },
     };
   });
 }

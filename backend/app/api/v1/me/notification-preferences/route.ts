@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import {
   getOrCreateNotificationPreferences,
+  updateNotificationPreferences,
 } from "@/features/notifications/preferences";
 import {
   NotificationPreferencesSchema,
@@ -9,7 +10,6 @@ import {
 } from "@/features/notifications/schemas";
 import { ApiError, validationError } from "@/lib/auth/errors";
 import { requireUser } from "@/lib/auth/requireUser";
-import { prisma } from "@/lib/prisma";
 
 function toDto(row: {
   silentMode?: boolean;
@@ -63,12 +63,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    await getOrCreateNotificationPreferences(user.id);
-    const updated = await prisma.userNotificationPreferences.update({
-      where: { userId: user.id },
-      data: parsed.data,
-    });
-
+    const updated = await updateNotificationPreferences(user.id, parsed.data);
     return NextResponse.json(toDto(updated));
   } catch (error) {
     if (error instanceof ApiError) {

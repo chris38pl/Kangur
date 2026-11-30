@@ -1,5 +1,6 @@
 import type { User } from "@prisma/client";
 
+import { Analytics } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 
 import type { CreateFeedbackBody, FeedbackDTO } from "./schemas";
@@ -47,6 +48,15 @@ export async function createFeedback(
     type: row.type,
     userId: user.id,
   });
+  Analytics.track(
+    "feedback_sent",
+    {
+      type: row.type === "BUG" ? "bug" : "feature_request",
+      has_attachment: Boolean(row.attachmentKey),
+      ...(row.workspaceId ? { workspace_id: row.workspaceId } : {}),
+    },
+    user.id,
+  );
 
   return toFeedbackDto(row);
 }

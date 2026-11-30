@@ -58,6 +58,8 @@ export function getPostHog(): PostHogLike | null {
     const info = getAppBuildInfo();
     client = new PostHog(apiKey, {
       host,
+      // Off on purpose: "Application Opened" carries the link that opened the app
+      // (an invitation's secret token). lib/analytics/app-open.ts sends app_opened.
       captureAppLifecycleEvents: false,
       // MVP: product events + flags only (no Session Replay / Surveys UI)
       disable_surveys: true,

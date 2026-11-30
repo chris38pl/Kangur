@@ -9,7 +9,7 @@ import {
 } from "@/lib/billing";
 import { getWorkspaceEntitlement } from "@/lib/premium";
 import { getStripe } from "@/lib/stripe";
-import { Analytics } from "@/lib/analytics";
+import { trackBillingApply } from "@/lib/billing/billingAnalytics";
 
 import { upsertSubscriptionFromStripe } from "./handleStripeWebhook";
 
@@ -73,16 +73,12 @@ async function refreshStoreSubscription(
     supersedePrevious: true,
     checkProviderMismatch: true,
   });
-  Analytics.track(
-    "billing_apply_completed",
-    {
-      workspace_id: input.workspaceId,
-      provider: providerId,
-      product_id: result.productId,
-      status: result.status,
-    },
-    input.workspaceId,
-  );
+  trackBillingApply({
+    provider: providerId,
+    workspaceId: input.workspaceId,
+    userId: input.userId,
+    result,
+  });
 }
 
 async function refreshStripeSubscription(workspaceId: string): Promise<{

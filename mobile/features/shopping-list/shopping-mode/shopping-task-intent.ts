@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { DataSyncEngine } from "@/features/data-sync-engine";
 import { ShoppingSession } from "@/features/shopping-list/session/shopping-session";
 import { Analytics } from "@/lib/analytics";
+import { shoppingFinishedProps } from "@/lib/analytics/product-events";
 import { finishTask } from "@/lib/navigation";
 
 import { recordFinishedTripAndMaybeAskForReview } from "./review-prompt";
@@ -38,12 +39,17 @@ export async function completeShoppingTask(args: CompleteArgs): Promise<void> {
   await ShoppingSession.finish(listId, { unavailableCount });
 
   if (workspaceId) {
-    Analytics.track("shopping_finished", {
-      workspace_id: workspaceId,
-      list_id: listId,
-      item_count: itemCount,
-      duration_sec: durationSec,
-    });
+    Analytics.track(
+      "shopping_finished",
+      shoppingFinishedProps({
+        workspaceId,
+        listId,
+        itemCount,
+        durationSec,
+        unavailableCount,
+        boughtCount: args.boughtCount,
+      }),
+    );
     queryClient.setQueryData(
       ["shopping-lists", workspaceId],
       (prev: { id: string }[] | undefined) =>

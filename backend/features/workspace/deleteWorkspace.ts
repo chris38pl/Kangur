@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+import { Analytics } from "@/lib/analytics";
 import { authorize, isPlatformAdminBypass } from "@/lib/authorize";
 import { prisma } from "@/lib/prisma";
 
@@ -85,4 +86,14 @@ export async function deleteWorkspace(
     listCount: counts.listCount,
     hadSubscription: renewal.stored != null,
   });
+  Analytics.track(
+    "workspace_deleted",
+    {
+      workspace_id: workspaceId,
+      member_count: counts.memberCount,
+      list_count: counts.listCount,
+      had_subscription: renewal.stored != null,
+    },
+    userId,
+  );
 }

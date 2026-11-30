@@ -22,6 +22,7 @@ import {
   getCreditShortage,
   isInsufficientCreditsError,
 } from "@/lib/ai/insufficientCredits";
+import { Analytics } from "@/lib/analytics";
 import { ApiClientError } from "@/lib/api/client";
 import { isHistorySuggestionsEnabled } from "@/lib/featureGates";
 import { finishTaskAndOpen } from "@/lib/navigation";
@@ -214,6 +215,11 @@ export function useSuggestFromHistory({
           ]);
           void refreshWorkspaceListIndex(queryClient, workspaceId);
         } else {
+          Analytics.track("list_created", {
+            workspace_id: workspaceId,
+            list_id: result.list.id,
+            path: "history",
+          });
           await Promise.all([
             queryClient.invalidateQueries({
               queryKey: ["shopping-lists", workspaceId],
