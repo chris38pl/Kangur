@@ -53,7 +53,11 @@ import { applyAi, ingestAi } from "@/features/ai/api";
 import { buildScreenshotIngestFormData } from "@/features/ai/buildScreenshotIngestFormData";
 import { MealProposalComposer } from "@/features/ai/meal-proposal-composer";
 import { MicIcon } from "@/features/ai/mic-icon";
-import type { ProposalOperation } from "@/features/ai/schemas";
+import type {
+  AiIngestResponse,
+  ProposalOperation,
+} from "@/features/ai/schemas";
+import { TextProposalReview } from "@/features/ai/text-proposal-review";
 import { useSpeechDictation } from "@/features/ai/use-speech-dictation";
 import { useSuggestFromHistory } from "@/features/ai/use-suggest-from-history";
 import { SuggestFromHistorySheet } from "@/features/ai/suggest-from-history-sheet";
@@ -288,6 +292,11 @@ export default function ShoppingListScreen() {
   });
   const [reviewRunId, setReviewRunId] = useState<string | null>(null);
   const [reviewOperations, setReviewOperations] = useState<ProposalOperation[]>([]);
+  /** Text import that found dishes or wishes, waiting for the user's review. */
+  const [textReview, setTextReview] = useState<{
+    runId: string;
+    proposal: AiIngestResponse["proposal"];
+  } | null>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
   const [manualAddOpen, setManualAddOpen] = useState(false);
@@ -931,6 +940,18 @@ export default function ShoppingListScreen() {
         ...op,
       }));
 
+      // Dishes or wishes found: the user reviews them before anything is
+      // added. A plain list of products is still added at once.
+      if (result.proposal.groups?.length) {
+        perfEnd("ai.ingest", {
+          id: typeof listId === "string" ? listId : undefined,
+          labels: { ok: true, review: true },
+        });
+        setAiPhase("idle");
+        setTextReview({ runId: result.runId, proposal: result.proposal });
+        return;
+      }
+
       if (isAiReviewEnabled()) {
         perfEnd("ai.ingest", {
           id: typeof listId === "string" ? listId : undefined,
@@ -1071,6 +1092,7 @@ export default function ShoppingListScreen() {
     const formData = new FormData();
     formData.append("source", "text");
     formData.append("text", aiText.trim());
+    formData.append("groups", "1");
     startAiIngest("text", formData);
   };
 
@@ -1081,6 +1103,7 @@ export default function ShoppingListScreen() {
     const formData = new FormData();
     formData.append("source", "clipboard");
     formData.append("text", text);
+    formData.append("groups", "1");
     setAiText(text);
     startAiIngest("clipboard", formData);
   };
@@ -3054,6 +3077,35 @@ export default function ShoppingListScreen() {
           onConfirm={(ids) => void historySuggest.confirm(ids)}
         />
       ) : null}
+
+      <TextProposalReview
+        visible={textReview !== null}
+        proposal={textReview?.proposal ?? null}
+        busy={applyMutation.isPending}
+        onCancel={() => {
+          const workspaceId = listQuery.data?.workspaceId;
+          if (workspaceId && typeof listId === "string") {
+            Analytics.track("ai_import_rejected", {
+              workspace_id: workspaceId,
+              list_id: listId,
+              request_id: aiRequestIdRef.current ?? undefined,
+              ...aiImportContext(),
+              source: aiSourceRef.current,
+            });
+          }
+          setSentryRequestId(null);
+          aiRequestIdRef.current = null;
+          aiOriginalOpsRef.current = [];
+          setTextReview(null);
+        }}
+        onConfirm={(operations) => {
+          if (!textReview) return;
+          applyMutation.mutate(
+            { runId: textReview.runId, operations },
+            { onSettled: () => setTextReview(null) },
+          );
+        }}
+      />
     </>
   );
 }
