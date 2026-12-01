@@ -1297,5 +1297,14 @@
     "joinedChip": "Vous êtes dans {{workspace}}",
     "saveAndOpen": "Enregistrer et ouvrir les listes",
     "later": "Plus tard"
+  },
+  "listLink": {
+    "loading": "Création de la liste depuis getkangur.com.",
+    "brokenTitle": "Ce lien est endommagé",
+    "broken": "Revenez sur la page et touchez à nouveau « Ouvrir dans Kangur ».",
+    "failedTitle": "Impossible de créer la liste",
+    "failed": "Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "back": "Retour à Kangur"
   }
 }
