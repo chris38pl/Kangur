@@ -216,6 +216,31 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           organization: process.env.SENTRY_ORG ?? undefined,
           project: process.env.SENTRY_PROJECT ?? undefined,
           // Source-map upload: SENTRY_ORG + SENTRY_PROJECT + SENTRY_AUTH_TOKEN on EAS.
+          // With R8 the Android stack traces are obfuscated: the Sentry Gradle
+          // plugin uploads mapping.txt with every release build (same token).
+          experimental_android: {
+            enableAndroidGradlePlugin: true,
+            includeProguardMapping: true,
+            autoUploadProguardMapping: true,
+          },
+        },
+      ],
+      [
+        "expo-build-properties",
+        {
+          android: {
+            // R8 shrinks and optimises the release code: Play Console flags
+            // DEX optimisation at 1% (Google's threshold 25%, deadline
+            // February 2027) and 1.0.9 downloads 32 MB against a 16 MB median.
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
+            // A class R8 strips here would break Premium only in release
+            // builds, so the purchase bridge stays whole.
+            extraProguardRules: [
+              "-keep class expo.modules.iap.** { *; }",
+              "-keep class dev.hyo.openiap.** { *; }",
+            ].join("\n"),
+          },
         },
       ],
     ],
