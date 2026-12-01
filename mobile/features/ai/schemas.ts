@@ -13,9 +13,21 @@ export const ProposalOperationSchema = z.object({
   category: z.enum(SHOPPING_CATEGORIES),
   confidence: z.number(),
   reason: z.string().nullable().optional(),
+  /** Text import with groups: the dish or wish this row belongs to. */
+  groupId: z.string().nullable().optional(),
 });
 
 export type ProposalOperation = z.infer<typeof ProposalOperationSchema>;
+
+/** A dish or wish from a text import; `alternative` replaces all its rows. */
+export const TextProposalGroupSchema = z.object({
+  groupId: z.string(),
+  kind: z.enum(["dish", "wish"]),
+  title: z.string(),
+  alternative: ProposalOperationSchema,
+});
+
+export type TextProposalGroup = z.infer<typeof TextProposalGroupSchema>;
 
 export const ShoppingContextSchema = z.object({
   title: z.string().min(1).max(32),
@@ -34,6 +46,8 @@ export const AiIngestResponseSchema = z.object({
   proposal: z.object({
     shoppingContext: ShoppingContextSchema.optional(),
     operations: z.array(ProposalOperationSchema),
+    /** Sent only when the ingest asked for groups (groups=1). */
+    groups: z.array(TextProposalGroupSchema).optional(),
   }),
   fastPath: z.boolean(),
 });

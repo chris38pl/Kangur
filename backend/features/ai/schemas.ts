@@ -30,15 +30,35 @@ export const ProposalOperationSchema = z
     category: z.enum(SHOPPING_CATEGORIES),
     confidence: z.number().min(0).max(1),
     reason: z.string().nullable().optional(),
+    /** Text import with groups: the dish or wish this row belongs to. */
+    groupId: z.string().nullable().optional(),
   })
   .openapi("AiProposalOperation");
 
 export type ProposalOperation = z.infer<typeof ProposalOperationSchema>;
 
+/**
+ * A dish ("składniki na rosół") or a wish ("coś na grilla") from a text
+ * import. Its rows are the operations with this groupId; `alternative` is the
+ * one row that replaces them all ("Rosół", "Coś na grilla").
+ */
+export const TextProposalGroupSchema = z
+  .object({
+    groupId: z.string().min(1),
+    kind: z.enum(["dish", "wish"]),
+    title: z.string().min(1).max(80),
+    alternative: ProposalOperationSchema,
+  })
+  .openapi("TextProposalGroup");
+
+export type TextProposalGroup = z.infer<typeof TextProposalGroupSchema>;
+
 export const AiProposalSchema = z
   .object({
     shoppingContext: ShoppingContextSchema,
     operations: z.array(ProposalOperationSchema),
+    /** Only when the app asked for groups (text import since 1.0.10). */
+    groups: z.array(TextProposalGroupSchema).optional(),
   })
   .openapi("AiProposal");
 
