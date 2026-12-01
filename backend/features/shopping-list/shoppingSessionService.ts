@@ -7,6 +7,8 @@ import { getMetrics } from "@/lib/metrics";
 import { prisma } from "@/lib/prisma";
 import { MetricNames } from "@shared/metrics/names";
 
+import { waitUntilNoPendingItems } from "./waitForTicks";
+
 export type StartSessionInput = {
   listId: string;
   actorUserId: string;
@@ -137,6 +139,15 @@ export async function notifyShoppingFinished(input: FinishSessionInput) {
     throw notFound("Shopping session not found.");
   }
 
+  // The button shows only when the phone has everything ticked: a pending
+  // item here is a tick still on its way (app 1.0.9 and older do not wait).
+  await waitUntilNoPendingItems({
+    countPending: () =>
+      prisma.shoppingItem.count({
+        where: { listId: list.id, status: "pending" },
+      }),
+  });
+
   await publishShoppingFinished({
     list,
     workspace,
@@ -184,7 +195,8 @@ export async function finishShoppingSession(input: FinishSessionInput) {
     };
   }
 
-  // Publish again is safe - notification handler dedups by sessionId.
+  // Publish again is safe - notification handler dedups by sessionId and
+  // corrects the counts of a notification sent before the last ticks.
   await publishShoppingFinished({
     list,
     workspace,
