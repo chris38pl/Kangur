@@ -1311,5 +1311,15 @@
     "joinedChip": "You are in {{workspace}}",
     "saveAndOpen": "Save and open lists",
     "later": "Later"
+  },
+  "listLink": {
+    "fromSite": "List from getkangur.com",
+    "brokenTitle": "This link is broken",
+    "broken": "Go back to the page and tap “Open in Kangur” again.",
+    "failedTitle": "Could not create the list",
+    "failed": "Check your connection and try again.",
+    "retry": "Try again",
+    "back": "Back to Kangur",
+    "target": "It goes to the space “{{name}}”. Want another one? Cancel, switch the space and tap the link again."
   }
 }

@@ -35,6 +35,7 @@ import {
   SuggestFromHistoryResponseSchema,
 } from "@/features/ai/schemas";
 import {
+  CreateListFromLinkBodySchema,
   CreateShoppingListBodySchema,
   HistoryListResponseSchema,
   ShoppingListDTOSchema,
@@ -1325,6 +1326,63 @@ registry.registerPath({
     },
     400: {
       description: "Validation error",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+    401: {
+      description: "Authentication failed",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+    404: {
+      description: "Not found or not a member",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/v1/workspaces/{workspaceId}/lists/from-link",
+  summary: "Create a shopping list from a getkangur.com list link",
+  description:
+    "\"Otwórz w Kangurze\" on a site tool: the app forwards the end of kangur://lista#l=…; " +
+    "the server unpacks it (shared/list-link.ts) and adds the products without AI.",
+  tags: ["Shopping Lists"],
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: z.object({
+      workspaceId: z.string(),
+    }),
+    body: {
+      content: {
+        "application/json": {
+          schema: CreateListFromLinkBodySchema,
+        },
+      },
+    },
+  },
+  responses: {
+    201: {
+      description: "Created shopping list with the products from the link",
+      content: {
+        "application/json": {
+          schema: ShoppingListDTOSchema,
+        },
+      },
+    },
+    400: {
+      description: "Invalid or broken link",
       content: {
         "application/json": {
           schema: ApiErrorSchema,

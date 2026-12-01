@@ -73,6 +73,26 @@ export async function createShoppingList(
   return ShoppingListSchema.parse(data);
 }
 
+/**
+ * "Otwórz w Kangurze" on getkangur.com: a new list with the products of the link, made by
+ * the server without AI. `link` is the end of kangur://lista#l=…, checked again there.
+ */
+export async function createListFromLink(
+  token: string,
+  workspaceId: string,
+  link: string,
+): Promise<ShoppingList> {
+  const data = await apiFetch<unknown>(
+    `/api/v1/workspaces/${workspaceId}/lists/from-link`,
+    {
+      token,
+      method: "POST",
+      body: { link },
+    },
+  );
+  return ShoppingListSchema.parse(data);
+}
+
 export async function updateShoppingList(
   token: string,
   listId: string,

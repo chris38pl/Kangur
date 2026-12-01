@@ -1361,5 +1361,15 @@
     "joinedChip": "Jsi v prostoru {{workspace}}",
     "saveAndOpen": "Uložit a otevřít seznamy",
     "later": "Později"
+  },
+  "listLink": {
+    "fromSite": "Seznam z getkangur.com",
+    "brokenTitle": "Odkaz je poškozený",
+    "broken": "Vrať se na stránku a klepni znovu na „Otevřít v Kangurovi“.",
+    "failedTitle": "Seznam se nepodařilo založit",
+    "failed": "Zkontroluj připojení a zkus to znovu.",
+    "retry": "Zkusit znovu",
+    "back": "Zpět do Kangura",
+    "target": "Přidá se do prostoru „{{name}}“. Chceš jiný? Zruš to, přepni prostor a klepni na odkaz znovu."
   }
 }

@@ -1311,5 +1311,15 @@
     "joinedChip": "Du bist in {{workspace}}",
     "saveAndOpen": "Speichern und Listen öffnen",
     "later": "Später"
+  },
+  "listLink": {
+    "fromSite": "Liste von getkangur.com",
+    "brokenTitle": "Der Link ist beschädigt",
+    "broken": "Geh zurück zur Seite und tippe noch einmal auf „In Kangur öffnen“.",
+    "failedTitle": "Die Liste konnte nicht angelegt werden",
+    "failed": "Prüfe deine Internetverbindung und versuch es noch einmal.",
+    "retry": "Noch einmal versuchen",
+    "back": "Zurück zu Kangur",
+    "target": "Sie kommt in den Bereich „{{name}}“. Lieber einen anderen? Abbrechen, Bereich wechseln und den Link noch einmal antippen."
   }
 }

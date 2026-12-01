@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { bootLog } from "@/lib/boot-diagnostics";
 import { pendingInvitePath } from "@/lib/invite/pending-invite";
+import { pendingListLinkPath } from "@/lib/list-link/list-link-route";
 
 export default function AuthLayout() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -20,8 +21,13 @@ export default function AuthLayout() {
   }
 
   if (isSignedIn) {
-    // Signed in on the way to an invitation: back to "Join", not to Home.
-    return <Redirect href={(pendingInvitePath() ?? "/(tabs)") as never} />;
+    // Signed in on the way to an invitation or a list from getkangur.com: back to it,
+    // not to Home.
+    return (
+      <Redirect
+        href={(pendingInvitePath() ?? pendingListLinkPath() ?? "/(tabs)") as never}
+      />
+    );
   }
 
   return (

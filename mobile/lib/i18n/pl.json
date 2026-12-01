@@ -1361,5 +1361,15 @@
     "joinedChip": "Jesteś w przestrzeni {{workspace}}",
     "saveAndOpen": "Zapisz i otwórz listy",
     "later": "Później"
+  },
+  "listLink": {
+    "fromSite": "Lista z getkangur.com",
+    "brokenTitle": "Link jest uszkodzony",
+    "broken": "Wróć na stronę i stuknij „Otwórz w Kangurze” jeszcze raz.",
+    "failedTitle": "Nie udało się założyć listy",
+    "failed": "Sprawdź internet i spróbuj jeszcze raz.",
+    "retry": "Spróbuj jeszcze raz",
+    "back": "Wróć do Kangura",
+    "target": "Trafi do przestrzeni „{{name}}”. Chcesz inną? Anuluj, zmień przestrzeń i stuknij link jeszcze raz."
   }
 }

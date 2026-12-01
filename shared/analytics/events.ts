@@ -35,7 +35,9 @@ export type ListCreatedPath =
   | "text"
   | "recipe"
   | "history"
-  | "repeat";
+  | "repeat"
+  /** "Otwórz w Kangurze" on a getkangur.com tool, without AI (1.0.10). */
+  | "link";
 
 /** An AI import into a list with no products yet (`new`) or one that has some (`existing`). */
 export type AiImportTarget = "new" | "existing";

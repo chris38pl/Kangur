@@ -86,6 +86,13 @@ export const CreateShoppingListBodySchema = z
   })
   .openapi("CreateShoppingListBody");
 
+/** The end of kangur://lista#l=…, packed by shared/list-link.ts on getkangur.com. */
+export const CreateListFromLinkBodySchema = z
+  .object({
+    link: z.string().min(4).max(30_000),
+  })
+  .openapi("CreateListFromLinkBody");
+
 export const UpdateShoppingListBodySchema = z
   .object({
     name: z.string().min(1).max(64).optional(),
