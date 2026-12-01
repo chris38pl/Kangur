@@ -7,6 +7,7 @@ import { HandoffQr } from "@/components/tools/HandoffQr";
 import { ShareButton } from "@/components/tools/ShareButton";
 import { HANDOFF } from "@/lib/marketing/content/topics/handoff";
 import { copyText } from "@/lib/marketing/copy-text";
+import { appListLink } from "@/lib/marketing/list-link";
 import { plural } from "@/lib/marketing/lists/format";
 import { QR_LIMIT, packList } from "@/lib/marketing/lists/handoff";
 import type { KangurPart } from "@/lib/marketing/lists/parts";
@@ -20,6 +21,8 @@ const END = "do-kangura";
 
 /** Rendered on the server: pictures and links do not have to travel with the scripts. */
 export type KangurSlots = {
+  /** "Otwórz w Kangurze" on phones: only once the stores have an app that opens it. */
+  openInKangur: boolean;
   kangur: ReactNode;
   /** Cut out of the real Start screen: "Szybkie akcje" and "Aktywna przestrzeń". */
   quick: ReactNode;
@@ -204,6 +207,7 @@ export function ToKangur({
               share={share}
               store={store}
               computer={computer}
+              openInApp={slots.openInKangur && !computer}
             />
           </div>
         </li>
@@ -249,6 +253,7 @@ function CopyParts({
   share,
   store,
   computer,
+  openInApp,
 }: {
   trips: readonly KangurPart[];
   whole?: KangurPart;
@@ -256,6 +261,8 @@ function CopyParts({
   share: { title: string; text: string; url: string };
   store: string;
   computer: boolean;
+  /** "Otwórz w Kangurze" next to "Kopiuj": on phones, once the stores have 1.0.10. */
+  openInApp: boolean;
 }) {
   // Taps before the page comes alive would be lost.
   const ready = useHydrated();
@@ -276,6 +283,12 @@ function CopyParts({
     setLast({ key: part.key, ok });
     if (ok) setCopied({ ...copied, [part.key]: fingerprint(part.text) });
   };
+  /**
+   * "Otwórz w Kangurze": the list rides in the link and Kangur makes it without AI. The host
+   * picks the store app or Kangur TEST, so the link waits for the page to come alive.
+   */
+  const openLink = (part: KangurPart) =>
+    ready ? appListLink(window.location.host, part) : undefined;
   /** The share sheet did not open, so the message is at least in the clipboard. */
   const takeMessage = async () => {
     const ok = await copyText(share.text);
@@ -310,30 +323,59 @@ function CopyParts({
                   <span>
                     <strong>{part.label}</strong> <small>{products(part.count)}</small>
                   </span>
-                  <button
-                    type="button"
-                    className={part === next ? `${styles.button} ${styles.primary}` : styles.button}
-                    aria-label={`${label}: ${part.label}`}
-                    disabled={!ready}
-                    onClick={() => void take(part)}
-                  >
-                    {label}
-                  </button>
+                  <span className={styles.actions}>
+                    {openInApp ? (
+                      <a
+                        className={`${styles.button} ${styles.primary} ${styles.compact}`}
+                        href={openLink(part)}
+                        aria-label={`${HANDOFF.copy.openShort}: ${part.label}`}
+                      >
+                        {HANDOFF.copy.openShort}
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      className={
+                        openInApp
+                          ? `${styles.button} ${styles.compact}`
+                          : part === next
+                            ? `${styles.button} ${styles.primary}`
+                            : styles.button
+                      }
+                      aria-label={`${label}: ${part.label}`}
+                      disabled={!ready}
+                      onClick={() => void take(part)}
+                    >
+                      {label}
+                    </button>
+                  </span>
                 </li>
               );
             })}
           </ul>
         </>
       ) : trips.length === 1 ? (
-        <button
-          type="button"
-          className={`${styles.button} ${styles.primary} ${styles.wide}`}
-          disabled={!ready}
-          onClick={() => void take(trips[0])}
-        >
-          {isCopied(trips[0]) ? `${HANDOFF.copy.done}: ${products(trips[0].count)}` : HANDOFF.copy.one}
-        </button>
+        <div className={styles.single}>
+          {openInApp ? (
+            <a className={`${styles.button} ${styles.primary} ${styles.wide}`} href={openLink(trips[0])}>
+              {HANDOFF.copy.open}
+            </a>
+          ) : null}
+          <button
+            type="button"
+            className={
+              openInApp
+                ? `${styles.button} ${styles.wide}`
+                : `${styles.button} ${styles.primary} ${styles.wide}`
+            }
+            disabled={!ready}
+            onClick={() => void take(trips[0])}
+          >
+            {isCopied(trips[0]) ? `${HANDOFF.copy.done}: ${products(trips[0].count)}` : HANDOFF.copy.one}
+          </button>
+        </div>
       ) : null}
+      {openInApp && trips.length > 0 ? <p className={styles.openHint}>{HANDOFF.copy.openHint}</p> : null}
 
       <div role="status">{message ? <p className={styles.message}>{message}</p> : null}</div>
       {manual !== null ? (

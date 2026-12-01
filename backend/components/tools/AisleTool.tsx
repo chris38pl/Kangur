@@ -227,7 +227,10 @@ export function AisleTool({
       lines: left > 0 ? products.filter((item) => !doneSet.has((item as Item).key)) : products,
     }))
     .filter(({ lines }) => lines.length > 0);
-  const toBuy = groupsToBuy.flatMap(({ lines }) => lines);
+  // Each product keeps its aisle, so "Otwórz w Kangurze" puts it in the same aisle there.
+  const toBuy = groupsToBuy.flatMap(({ aisle, lines }) =>
+    lines.map((line) => ({ ...line, aisle })),
+  );
   const movedHere = Object.fromEntries(
     toBuy.flatMap((item) => {
       const key = nameKey(item.name);
