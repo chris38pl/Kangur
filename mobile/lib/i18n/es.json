@@ -1299,12 +1299,13 @@
     "later": "Más tarde"
   },
   "listLink": {
-    "loading": "Creando la lista de getkangur.com.",
+    "fromSite": "Lista de getkangur.com",
     "brokenTitle": "El enlace está dañado",
     "broken": "Vuelve a la página y toca otra vez «Abrir en Kangur».",
     "failedTitle": "No se pudo crear la lista",
     "failed": "Comprueba tu conexión e inténtalo de nuevo.",
     "retry": "Intentar de nuevo",
-    "back": "Volver a Kangur"
+    "back": "Volver a Kangur",
+    "target": "Irá al espacio «{{name}}». ¿Prefieres otro? Cancela, cambia de espacio y vuelve a tocar el enlace."
   }
 }
