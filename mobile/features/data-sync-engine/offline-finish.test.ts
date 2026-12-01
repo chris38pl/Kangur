@@ -22,6 +22,7 @@ import type {
   ShoppingCategory,
   ShoppingItem,
 } from "../shopping-item/schemas.ts";
+import { notifyFinishedForActiveSession } from "../shopping-list/session/notify-finished.ts";
 import { ShoppingSession } from "../shopping-list/session/shopping-session.ts";
 import { DataSyncEngine } from "./engine.ts";
 import { compareReplayOrder } from "./replay.ts";
@@ -251,6 +252,22 @@ class FakeKangurApi {
       list.status = "deleted";
       this.events.push("ShoppingListDeleted");
       return new Response(null, { status: 204 });
+    }
+
+    // POST /api/v1/lists/:listId/sessions/:sessionId/notify-finished:
+    // the household notification counts what is bought on the server now.
+    if (
+      method === "POST" &&
+      parts[4] === "sessions" &&
+      parts[6] === "notify-finished"
+    ) {
+      this.authorizeList(listId);
+      const items = [...this.items.values()].filter(
+        (i) => i.listId === listId && i.status !== "removed",
+      );
+      const bought = items.filter((i) => i.status === "bought").length;
+      this.events.push(`ShoppingFinished ${bought} of ${items.length}`);
+      return json(200, { id: parts[5], listId, notified: true });
     }
 
     // POST /api/v1/lists/:listId/sessions/:sessionId/finish
@@ -600,6 +617,49 @@ describe("refresh while offline changes are still queued", () => {
     assert.ok(bread, "the added item is still on the list");
     assert.equal(bread.status, "bought");
     assert.equal(merged.find((i) => i.id === milk.id)?.status, "pending");
+  });
+});
+
+describe("telling the household the trip is finished", () => {
+  /** The 1 XII trip: the last items ticked just before "Finish shopping". */
+  async function tickAllStillQueued() {
+    const listId = newListId();
+    api.addList(listId);
+    const items = [
+      api.addItem(listId, "Pączek", "bakery"),
+      api.addItem(listId, "Chleb żytni", "bakery"),
+      api.addItem(listId, "Bułki", "bakery"),
+    ];
+    queryClient.setQueryData(shoppingItemsQueryKey(listId, "active"), items);
+    await ShoppingSession.start(listId, WORKSPACE_ID);
+    const sessionId = api.openSession(listId);
+    await ShoppingSession.setServerSessionId(listId, sessionId);
+    // Online, but the debounced replay has not run yet: the ticks wait.
+    for (const item of items) await tick(listId, item.id, "bought");
+    assert.ok((await DataSyncEngine.pendingCount()) > 0);
+    return listId;
+  }
+
+  it("sends the queued ticks before the household hears the count", async () => {
+    const listId = await tickAllStillQueued();
+
+    await notifyFinishedForActiveSession(listId, async () => TOKEN, 0);
+
+    assert.deepEqual(api.events, ["ShoppingFinished 3 of 3"]);
+    assert.equal(await DataSyncEngine.pendingCount(), 0);
+  });
+
+  it("leaves the notification to the finish when the ticks cannot be sent", async () => {
+    const listId = await tickAllStillQueued();
+    loseSignal();
+
+    await notifyFinishedForActiveSession(listId, async () => TOKEN, 0);
+
+    assert.deepEqual(api.events, []);
+    assert.ok(
+      !api.requests.some((r) => r.endsWith("/notify-finished")),
+      "no early notification with a wrong count",
+    );
   });
 });
 

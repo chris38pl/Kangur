@@ -94,6 +94,7 @@ export async function handleDomainEventForNotifications(
       await notifyWorkspaceMembers(event, {
         type: "SHOPPING_FINISHED",
         sourceId: event.sessionId,
+        refreshExisting: true,
         payloadType: "SHOPPING",
         payload: {
           listId: event.listId,
@@ -233,6 +234,12 @@ async function notifyWorkspaceMembers(
     payloadType: "LIST" | "SHOPPING" | "WORKSPACE";
     payload: Record<string, Prisma.InputJsonValue>;
     text: (locale: AppLocale, workspaceName: string, actor: string | null) => NotificationText;
+    /**
+     * A notification already sent for this source gets the new text and
+     * payload, without a second push. "Finished shopping" counts change when
+     * the last ticks arrive after the first notification.
+     */
+    refreshExisting?: boolean;
   },
 ): Promise<void> {
   const [people, workspace] = await Promise.all([
@@ -249,21 +256,51 @@ async function notifyWorkspaceMembers(
     if (member.userId === event.actorUserId) continue;
     const prefs = await getOrCreateNotificationPreferences(member.userId);
     if (!prefAllowsType(prefs, spec.type)) continue;
-    if (await alreadyNotified(member.userId, spec.type, spec.sourceId)) continue;
 
     const locale = resolveAppLocale(member.user.locale);
     const { labels, fallback } = labelsFor(locale);
     const actor = nameFor(people, event.actorUserId, labels);
+    const text = spec.text(locale, workspaceName, actor);
+    // App 1.0.8 screens print actorDisplayName as it is.
+    const payload = {
+      ...spec.payload,
+      actorDisplayName: actor ?? fallback,
+      actorHasName: actor !== null,
+    };
+
+    const existing = await prisma.notification.findFirst({
+      where: {
+        recipientUserId: member.userId,
+        type: spec.type,
+        sourceId: spec.sourceId,
+        archivedAt: null,
+      },
+      select: { id: true, title: true, body: true, payload: true },
+    });
+    if (existing) {
+      if (
+        spec.refreshExisting &&
+        (existing.body !== text.body ||
+          existing.title !== text.title ||
+          JSON.stringify(existing.payload) !== JSON.stringify(payload))
+      ) {
+        await prisma.notification.update({
+          where: { id: existing.id },
+          data: { title: text.title, body: text.body, payload },
+        });
+      }
+      continue;
+    }
+
     await saveAndPublish({
       recipientUserId: member.userId,
       actorUserId: event.actorUserId,
       workspaceId: event.workspaceId,
       type: spec.type,
-      ...spec.text(locale, workspaceName, actor),
+      ...text,
       sourceId: spec.sourceId,
       payloadType: spec.payloadType,
-      // App 1.0.8 screens print actorDisplayName as it is.
-      payload: { ...spec.payload, actorDisplayName: actor ?? fallback, actorHasName: actor !== null },
+      payload,
     });
   }
 }
