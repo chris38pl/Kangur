@@ -108,7 +108,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: "kangur",
     owner: "chris38pl",
     // The server tells app versions apart by this (X-Kangur-App-Version).
-    version: "1.0.9",
+    version: "1.0.10",
     orientation: "portrait",
     icon: variant.icon,
     scheme: variant.scheme,
