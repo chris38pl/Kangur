@@ -1,5 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as StoreReview from "expo-store-review";
 import { Platform } from "react-native";
 
 import { Analytics } from "@/lib/analytics";
@@ -31,7 +30,11 @@ export async function recordFinishedTripAndMaybeAskForReview(
       lastRequestedAtMs: last ? Number(last) : null,
       nowMs: Date.now(),
     });
-    if (!eligible || !(await StoreReview.isAvailableAsync())) return;
+    if (!eligible) return;
+    // Loaded only when needed: a build without the native module (Expo Go)
+    // must not crash at start because of a review prompt.
+    const StoreReview = await import("expo-store-review");
+    if (!(await StoreReview.isAvailableAsync())) return;
     await AsyncStorage.setItem(LAST_KEY, String(Date.now()));
     Analytics.track("review_prompt_requested", {
       finished_count: finishedCount,

@@ -49,6 +49,9 @@ export async function POST(request: Request, context: RouteContext) {
         userId: user.id,
         source,
         text: text.trim(),
+        // App 1.0.10+ sends groups=1 and shows dishes and wishes on a
+        // review screen; older apps apply every row as before.
+        groups: formData.get("groups") === "1",
       });
 
       return NextResponse.json(AiIngestResponseSchema.parse(result));
