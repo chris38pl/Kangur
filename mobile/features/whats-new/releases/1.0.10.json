@@ -1,0 +1,46 @@
+{
+  "version": "1.0.10",
+  "releaseDate": "2026-12-02",
+  "highlight": true,
+  "title": {
+    "pl": "Napisz, co chcesz kupić",
+    "en": "Write what you want to buy"
+  },
+  "changes": [
+    {
+      "type": "feature",
+      "text": {
+        "pl": "W „Napisz co kupić” wpisz produkty po przecinku albo zwykłe zdanie. Danie, na przykład „składniki na rosół”, Kangur rozpisze na składniki. Do „coś na grilla” podsunie produkty.",
+        "en": "In “Write what to buy”, type products separated by commas or a plain sentence. Kangur turns a dish, like “ingredients for chicken soup”, into ingredients, and suggests products for “something for the grill”."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Zanim dania i propozycje trafią na listę, sprawdzisz je. Odznaczysz to, co masz w domu, albo zamienisz całe danie na jedną pozycję.",
+        "en": "Before dishes and suggestions go on the list, you check them. Untick what you have at home, or replace a whole dish with one item."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Listę z narzędzi na getkangur.com, na przykład na Wigilię, wczytasz przyciskiem „Otwórz w Kangurze”. Bez kopiowania i bez użycia AI.",
+        "en": "Load a list from the tools on getkangur.com, for example for Christmas Eve, with the “Open in Kangur” button. No copying and no AI use."
+      }
+    },
+    {
+      "type": "fix",
+      "text": {
+        "pl": "Powiadomienie „zakupy zakończone” pokazuje dobrą liczbę kupionych produktów, także gdy ostatnie odhaczysz tuż przed zakończeniem.",
+        "en": "The “shopping finished” notification shows the right number of bought items, even when you tick the last ones just before you finish."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
+        "pl": "Aplikacja na Androidzie jest mniejsza do pobrania.",
+        "en": "The Android app is a smaller download."
+      }
+    }
+  ]
+}
