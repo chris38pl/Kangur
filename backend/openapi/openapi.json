@@ -1813,6 +1813,12 @@
             "items": {
               "$ref": "#/components/schemas/AiProposalOperation"
             }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextProposalGroup"
+            }
           }
         },
         "required": [
@@ -1939,6 +1945,12 @@
               "string",
               "null"
             ]
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1947,6 +1959,36 @@
           "name",
           "category",
           "confidence"
+        ]
+      },
+      "TextProposalGroup": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "dish",
+              "wish"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "alternative": {
+            "$ref": "#/components/schemas/AiProposalOperation"
+          }
+        },
+        "required": [
+          "groupId",
+          "kind",
+          "title",
+          "alternative"
         ]
       },
       "ApplyAiProposalResponse": {

@@ -87,6 +87,22 @@ export function noteForMeals(
   return `${forPrefix} ${titles.join(` ${andJoiner} `)}`;
 }
 
+/**
+ * "na rosół": the note on an ingredient of one dish from a text import, where
+ * it sits next to products the user typed. German keeps the capital letter
+ * (nouns), the other languages write the dish in lower case after "na".
+ */
+export function noteForOneMeal(
+  title: string,
+  language: AiOutputLanguage,
+): string | null {
+  const trimmed = title.trim().replace(/\s+/g, " ");
+  if (!trimmed) return null;
+  const chars = Array.from(trimmed);
+  if (language !== "de") chars[0] = chars[0]!.toLocaleLowerCase();
+  return `${MEAL_NOTE_LOCALE[language].for} ${chars.join("")}`;
+}
+
 function text(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;

@@ -174,13 +174,6 @@ export function CreateListSheet({
               onPress={() => select("photo")}
             />
             <CreateListOptionRow
-              icon="🛒"
-              title={t("home.createClipboard")}
-              subtitle={t("home.createClipboardHint")}
-              disabled={preparing}
-              onPress={() => select("clipboard")}
-            />
-            <CreateListOptionRow
               icon="✏️"
               title={t("home.createDescribe")}
               subtitle={t("home.createDescribeHint")}
@@ -196,6 +189,13 @@ export function CreateListSheet({
                 onPress={() => select("fromRecipe")}
               />
             ) : null}
+            <CreateListOptionRow
+              icon="🛒"
+              title={t("home.createClipboard")}
+              subtitle={t("home.createClipboardHint")}
+              disabled={preparing}
+              onPress={() => select("clipboard")}
+            />
             {showFromHistory ? (
               <CreateListOptionRow
                 icon="✨"
