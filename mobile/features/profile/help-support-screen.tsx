@@ -18,6 +18,9 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { brandAssets } from "@/design-system/brand-assets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
+import { REPLAYED_WITH_GUIDE } from "@/features/onboarding/seen-hints";
+import { requestHomeTourReplay } from "@/features/onboarding/tour-session";
+import { useSeenHints } from "@/features/onboarding/useSeenHints";
 import {
   ProfileIconBell,
   ProfileIconChevronRight,
@@ -156,6 +159,7 @@ export function HelpSupportScreen() {
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { markUnseen: markHintsUnseen } = useSeenHints();
   const [comingSoonOpen, setComingSoonOpen] = useState(false);
 
   const openDiscord = () => {
@@ -219,6 +223,19 @@ export function HelpSupportScreen() {
             overflow: "hidden",
           }}
         >
+          <HelpRow
+            icon={<Text style={{ fontSize: 20 }}>🦘</Text>}
+            title={t("helpSupport.showGuide")}
+            subtitle={t("helpSupport.showGuideSubtitle")}
+            showDivider
+            onPress={() => {
+              // Start plays the guide once more, and the two list tips (first
+              // product, "Zacznij zakupy") come back for the next time they fit.
+              markHintsUnseen(REPLAYED_WITH_GUIDE);
+              requestHomeTourReplay();
+              router.navigate("/(tabs)" as never);
+            }}
+          />
           <HelpRow
             icon={<ProfileIconHelp color={theme.primary} />}
             title={t("helpSupport.faq")}

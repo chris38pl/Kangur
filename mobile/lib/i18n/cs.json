@@ -14,7 +14,8 @@
     "continue": "Pokračovat",
     "back": "Zpět",
     "return": "Zpět",
-    "tryAgain": "Zkusit znovu"
+    "tryAgain": "Zkusit znovu",
+    "aiBadge": "AI"
   },
   "appUpdate": {
     "title": "Je k dispozici nová verze Kangura",
@@ -38,10 +39,10 @@
     "seeAll": "Zobrazit vše",
     "quickActions": "Rychlé akce",
     "quickClipboard": "Schránka",
-    "quickText": "Text",
+    "quickText": "Napsat",
     "quickHistory": "Historie",
-    "recentLists": "Nedávné seznamy",
-    "recentEmpty": "Nemáš žádné aktivní seznamy. Použij rychlé akce výše a vytvoř nákupní seznam",
+    "recentLists": "Otevřené seznamy",
+    "recentEmpty": "Nemáš žádné otevřené seznamy. Použij rychlé akce výše a vytvoř nákupní seznam.",
     "workspaceBannerA11y": "Prostor {{name}}. Otevřít prostory.",
     "activeWorkspace": "Aktivní prostor",
     "updatedPrefix": "Aktualizováno {{time}}",
@@ -67,7 +68,7 @@
     "onboardingCta": "Nový seznam",
     "onboardingAi": "Import s AI",
     "createSheetTitle": "Jak chceš vytvořit nákupní seznam?",
-    "createSheetSubtitle": "Ze screenshotu, lístku, názvu jídla nebo pár slov.",
+    "createSheetSubtitle": "Začni prázdným seznamem, nebo ho nech vyplnit AI.",
     "createAiSection": "Import s AI",
     "createImage": "Obrázek",
     "createImageHint": "Fotka nebo screenshot seznamu",
@@ -91,7 +92,7 @@
     "createFromHistoryHint": "Z tvých posledních nákupních seznamů",
     "createOr": "NEBO",
     "createEmpty": "Prázdný seznam",
-    "createEmptyHint": "Začni s novým prázdným seznamem",
+    "createEmptyHint": "Napiš produkty sám, bez AI",
     "createVoice": "Hlas (brzy)",
     "createVoiceHint": "Přidávej produkty mluvením",
     "comingSoon": "Již brzy",
@@ -185,7 +186,16 @@
     "categoryOrderDragHandle": "Změnit pořadí kategorie",
     "categoryOrderMoveUp": "Posunout kategorii nahoru",
     "categoryOrderMoveDown": "Posunout kategorii dolů",
-    "categoryOrderHintWeb": "Použij šipky k nastavení pořadí uliček v obchodě."
+    "categoryOrderHintWeb": "Použij šipky k nastavení pořadí uliček v obchodě.",
+    "composerTabManual": "Ručně",
+    "composerTabText": "Text, fotka",
+    "composerTabRecipe": "Recept",
+    "finishList": "Ukončit seznam",
+    "finishListHint": "Do Dokončených, bez nákupu",
+    "finishListTitle": "Ukončit seznam?",
+    "finishListBody": "„{{name}}“ se přesune do Dokončených. Později ho můžeš zopakovat nebo obnovit. Domácnost nedostane oznámení.",
+    "finishListConfirm": "Ukončit seznam",
+    "finishListFailed": "Seznam se nepodařilo ukončit. Zkus to znovu."
   },
   "catalogHold": {
     "hint": "Podrž pro doplnění množství nebo poznámky",
@@ -293,7 +303,7 @@
   "ai": {
     "title": "Import s AI",
     "quickAddTitle": "Vytvoř seznam s AI ✨",
-    "addWithAiTitle": "Přidat s AI ✨",
+    "addWithAiTitle": "Přidat z textu nebo obrázku",
     "quickAddSubtitle": "Napiš produkty oddělené čárkami nebo jídlo. Jídla rozepíšeme na suroviny.",
     "textPlaceholder": "např. mléko, vejce nebo suroviny na palačinky",
     "dictateStart": "Diktovat mikrofonem",
@@ -388,7 +398,7 @@
     "mealProposalCreditsError": "Vyčerpali jste všechna bezplatná použití AI. Premium odemyká neomezené návrhy jídel.",
     "mealProposalGenerating": "Generuji…",
     "mealProposalSectionTitle": "Vytvořit seznam z receptu s AI ✨",
-    "addFromRecipeTitle": "Přidat z receptu s AI ✨",
+    "addFromRecipeTitle": "Přidat z receptu",
     "insufficientCreditsAmount_few": "{{count}} použití",
     "insufficientCreditsAmount_many": "{{count}} použití",
     "suggestAccepted_few": "✓ Přidáno do seznamu ({{count}})",
@@ -417,7 +427,8 @@
     "textReviewRejectWish": "Zahodit návrhy",
     "textReviewRejected": "{{name}}: zahozeno",
     "textReviewRestore": "Obnovit",
-    "textReviewAddNothing": "Nic nepřidávat"
+    "textReviewAddNothing": "Nic nepřidávat",
+    "textReviewMoreBelow": "Posuň dolů, je toho víc"
   },
   "categories": {
     "fruit": "Ovoce",
@@ -1201,7 +1212,9 @@
     "reportBug": "Nahlásit chybu",
     "reportBugSubtitle": "Pomozte nám vylepšit aplikaci",
     "sendFeedback": "Poslat názor",
-    "sendFeedbackSubtitle": "Váš názor je pro nás důležitý"
+    "sendFeedbackSubtitle": "Váš názor je pro nás důležitý",
+    "showGuide": "Ukázat průvodce",
+    "showGuideSubtitle": "Krátký úvod do Kangura"
   },
   "workspaceBrowser": {
     "title": "Přehled prostorů",
@@ -1371,5 +1384,28 @@
     "retry": "Zkusit znovu",
     "back": "Zpět do Kangura",
     "target": "Přidá se do prostoru „{{name}}“. Chceš jiný? Zruš to, přepni prostor a klepni na odkaz znovu."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Tady vytvoříš seznam",
+      "fabBody": "Plus dole otevře nový nákupní seznam. Je na každé obrazovce.",
+      "emptyBody": "Produkty píšeš sám, jako na papír. Tahle možnost nepoužívá AI.",
+      "aiTitle": "AI vyplní seznam za tebe",
+      "aiBody": "Možnosti se štítkem AI udělají seznam z fotky lístku, screenshotu, pár slov nebo receptu.",
+      "householdTitle": "Nákupy s domácností",
+      "householdBodyInvite": "Pozvi domácnost do prostoru „{{name}}“. Všichni vidí stejný seznam a co už je koupené.",
+      "householdBodyShared": "Všichni v prostoru „{{name}}“ vidí stejný seznam a co už je koupené.",
+      "next": "Dál",
+      "skip": "Přeskočit",
+      "later": "Později",
+      "createFirstList": "Vytvořit první seznam",
+      "createList": "Vytvořit seznam",
+      "stepOf": "{{step}} z {{total}}"
+    },
+    "firstItemTip": "Napiš produkt a klepni na +. Kangur sám vybere oddělení, třeba {{fruit}} nebo {{dairy}}. Podrž produkt a přidáš množství nebo poznámku.",
+    "ok": "OK",
+    "startShoppingTitle": "Až budeš v obchodě",
+    "startShoppingBody": "Klepni na „{{start}}“. Produkty se seřadí podle oddělení a domácnost uvidí, co už je koupené.",
+    "gotIt": "Rozumím"
   }
 }

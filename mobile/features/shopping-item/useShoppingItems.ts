@@ -85,20 +85,60 @@ export function useCreateShoppingItem(listId: string | null) {
       }
       return createShoppingItem(token, listId, input);
     },
-    onMutate: () => {
+    onMutate: async (input) => {
       if (!listId) return undefined;
       const workspaceId = resolveWorkspaceIdForList(queryClient, listId);
       if (workspaceId) {
         patchShoppingListItemCount(queryClient, workspaceId, listId, 1);
       }
-      return { workspaceId, bumped: Boolean(workspaceId) };
+      // The product shows on the list at once, before the server answers
+      // (owner, 2 XII: adding looked like a reload of the whole list).
+      const itemsKey = shoppingItemsQueryKey(listId, "active");
+      await queryClient.cancelQueries({ queryKey: itemsKey });
+      const previousItems = queryClient.getQueryData<ShoppingItem[]>(itemsKey);
+      if (previousItems) {
+        const now = new Date().toISOString();
+        const sortOrder =
+          previousItems.reduce((max, item) => Math.max(max, item.sortOrder), 0) + 1;
+        const provisional: ShoppingItem = {
+          id: `local-${input.clientId}`,
+          clientId: input.clientId,
+          listId,
+          name: input.name,
+          normalizedName: null,
+          amount: input.amount ?? null,
+          note: input.note ?? null,
+          category: input.category,
+          status: "pending",
+          sortOrder,
+          addedByUserId: "",
+          updatedByUserId: "",
+          createdAt: now,
+          updatedAt: now,
+        };
+        queryClient.setQueryData<ShoppingItem[]>(itemsKey, [...previousItems, provisional]);
+      }
+      return { workspaceId, bumped: Boolean(workspaceId), previousItems };
     },
-    onError: (_error, _input, context) => {
-      if (!listId || !context?.bumped || !context.workspaceId) return;
+    onError: (_error, input, context) => {
+      if (!listId) return;
+      if (context?.previousItems) {
+        // Take out only this row: other products typed meanwhile stay.
+        queryClient.setQueryData<ShoppingItem[]>(
+          shoppingItemsQueryKey(listId, "active"),
+          (items) => items?.filter((row) => row.id !== `local-${input.clientId}`),
+        );
+      }
+      if (!context?.bumped || !context.workspaceId) return;
       patchShoppingListItemCount(queryClient, context.workspaceId, listId, -1);
     },
-    onSuccess: async (_item, _input, context) => {
+    onSuccess: async (item, input, context) => {
       if (!listId) return;
+      // Swap the provisional row for the saved one, then refresh quietly.
+      queryClient.setQueryData<ShoppingItem[]>(
+        shoppingItemsQueryKey(listId, "active"),
+        (items) => items?.map((row) => (row.id === `local-${input.clientId}` ? item : row)),
+      );
       await queryClient.invalidateQueries({
         queryKey: shoppingItemsQueryPrefix(listId),
       });

@@ -14,7 +14,8 @@
     "continue": "Weiter",
     "back": "Zurück",
     "return": "Zurück",
-    "tryAgain": "Erneut versuchen"
+    "tryAgain": "Erneut versuchen",
+    "aiBadge": "KI"
   },
   "appUpdate": {
     "title": "Eine neue Version von Kangur ist verfügbar",
@@ -38,10 +39,10 @@
     "seeAll": "Alle anzeigen",
     "quickActions": "Schnellaktionen",
     "quickClipboard": "Zwischenablage",
-    "quickText": "Text",
+    "quickText": "Schreiben",
     "quickHistory": "Verlauf",
-    "recentLists": "Letzte Listen",
-    "recentEmpty": "Du hast keine aktiven Listen. Nutze die Schnellaktionen oben, um eine Einkaufsliste zu erstellen",
+    "recentLists": "Offene Listen",
+    "recentEmpty": "Du hast keine offenen Listen. Nutze die Schnellaktionen oben, um eine Einkaufsliste zu erstellen.",
     "workspaceBannerA11y": "Bereich {{name}}. Bereiche öffnen.",
     "activeWorkspace": "Aktiver Bereich",
     "updatedPrefix": "Aktualisiert {{time}}",
@@ -59,7 +60,7 @@
     "onboardingCta": "Neue Liste",
     "onboardingAi": "Mit KI importieren",
     "createSheetTitle": "Wie möchtest du deine Einkaufsliste erstellen?",
-    "createSheetSubtitle": "Aus einem Screenshot, einem Zettel, einem Gericht oder ein paar Worten.",
+    "createSheetSubtitle": "Starte mit einer leeren Liste oder lass die KI sie füllen.",
     "createAiSection": "KI-Import",
     "createImage": "Bild",
     "createImageHint": "Foto oder Screenshot einer Liste",
@@ -83,7 +84,7 @@
     "createFromHistoryHint": "Aus deinen letzten Einkaufslisten",
     "createOr": "ODER",
     "createEmpty": "Leere Liste",
-    "createEmptyHint": "Mit einer neuen, leeren Liste starten",
+    "createEmptyHint": "Produkte selbst eintippen, ohne KI",
     "createVoice": "Sprache (bald)",
     "createVoiceHint": "Produkte per Sprache hinzufügen",
     "comingSoon": "Demnächst",
@@ -173,7 +174,16 @@
     "categoryOrderDragHandle": "Kategorie neu anordnen",
     "categoryOrderMoveUp": "Kategorie nach oben",
     "categoryOrderMoveDown": "Kategorie nach unten",
-    "categoryOrderHintWeb": "Mit den Pfeilen die Gangreihenfolge für den Laden festlegen."
+    "categoryOrderHintWeb": "Mit den Pfeilen die Gangreihenfolge für den Laden festlegen.",
+    "composerTabManual": "Manuell",
+    "composerTabText": "Text, Foto",
+    "composerTabRecipe": "Rezept",
+    "finishList": "Liste beenden",
+    "finishListHint": "Zu „Abgeschlossen“, ohne Einkauf",
+    "finishListTitle": "Liste beenden?",
+    "finishListBody": "„{{name}}“ kommt zu „Abgeschlossen“. Du kannst sie später wiederholen oder wiederherstellen. Dein Haushalt bekommt keine Benachrichtigung.",
+    "finishListConfirm": "Liste beenden",
+    "finishListFailed": "Die Liste konnte nicht beendet werden. Bitte versuche es erneut."
   },
   "catalogHold": {
     "hint": "Halte gedrückt, um Menge oder Notiz hinzuzufügen",
@@ -275,7 +285,7 @@
   "ai": {
     "title": "KI-Import",
     "quickAddTitle": "Liste mit KI erstellen ✨",
-    "addWithAiTitle": "Mit KI hinzufügen ✨",
+    "addWithAiTitle": "Aus Text oder Bild hinzufügen",
     "quickAddSubtitle": "Schreib Produkte mit Komma getrennt oder gib ein Gericht ein. Gerichte zerlegen wir in Zutaten.",
     "textPlaceholder": "z. B. Milch, Eier oder Zutaten für Pfannkuchen",
     "dictateStart": "Per Mikrofon diktieren",
@@ -368,7 +378,7 @@
     "mealProposalCreditsError": "Du hast alle kostenlosen KI-Nutzungen verbraucht. Premium schaltet unbegrenzte Mahlzeiten-Vorschläge frei.",
     "mealProposalGenerating": "Generieren…",
     "mealProposalSectionTitle": "Liste aus Rezept mit KI erstellen ✨",
-    "addFromRecipeTitle": "Aus einem Rezept mit KI hinzufügen ✨",
+    "addFromRecipeTitle": "Aus einem Rezept hinzufügen",
     "mealProposalUncheckHint": "Entferne die Markierung bei Zutaten, die du schon hast.",
     "textReviewTitle": "Vor dem Hinzufügen prüfen",
     "textReviewSubtitle": "Entferne die Markierung bei allem, was du nicht willst.",
@@ -383,7 +393,8 @@
     "textReviewRejectWish": "Vorschläge verwerfen",
     "textReviewRejected": "{{name}}: verworfen",
     "textReviewRestore": "Wiederherstellen",
-    "textReviewAddNothing": "Nichts hinzufügen"
+    "textReviewAddNothing": "Nichts hinzufügen",
+    "textReviewMoreBelow": "Scrollen, da kommt noch mehr"
   },
   "categories": {
     "fruit": "Obst",
@@ -1153,7 +1164,9 @@
     "reportBug": "Fehler melden",
     "reportBugSubtitle": "Hilf uns, die App zu verbessern",
     "sendFeedback": "Feedback senden",
-    "sendFeedbackSubtitle": "Deine Meinung ist uns wichtig"
+    "sendFeedbackSubtitle": "Deine Meinung ist uns wichtig",
+    "showGuide": "Einführung zeigen",
+    "showGuideSubtitle": "Eine kurze Einführung in Kangur"
   },
   "workspaceBrowser": {
     "title": "Workspace-Übersicht",
@@ -1321,5 +1334,28 @@
     "retry": "Noch einmal versuchen",
     "back": "Zurück zu Kangur",
     "target": "Sie kommt in den Bereich „{{name}}“. Lieber einen anderen? Abbrechen, Bereich wechseln und den Link noch einmal antippen."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Hier erstellst du eine Liste",
+      "fabBody": "Das Plus unten öffnet eine neue Einkaufsliste. Es ist auf jedem Bildschirm.",
+      "emptyBody": "Du tippst die Produkte selbst ein, wie auf einem Zettel. Diese Option nutzt keine KI.",
+      "aiTitle": "Die KI füllt die Liste für dich",
+      "aiBody": "Optionen mit dem KI-Abzeichen machen eine Liste aus einem Foto vom Zettel, einem Screenshot, ein paar Worten oder einem Rezept.",
+      "householdTitle": "Einkaufen mit deinem Haushalt",
+      "householdBodyInvite": "Lade deinen Haushalt in „{{name}}“ ein. Alle sehen dieselbe Liste und was schon gekauft ist.",
+      "householdBodyShared": "Alle in „{{name}}“ sehen dieselbe Liste und was schon gekauft ist.",
+      "next": "Weiter",
+      "skip": "Überspringen",
+      "later": "Später",
+      "createFirstList": "Erste Liste erstellen",
+      "createList": "Liste erstellen",
+      "stepOf": "{{step}} von {{total}}"
+    },
+    "firstItemTip": "Tippe ein Produkt ein und tippe auf +. Kangur wählt die Abteilung selbst, zum Beispiel {{fruit}} oder {{dairy}}. Halte ein Produkt gedrückt, um Menge oder Notiz hinzuzufügen.",
+    "ok": "OK",
+    "startShoppingTitle": "Wenn du im Laden bist",
+    "startShoppingBody": "Tippe auf „{{start}}“. Die Produkte ordnen sich nach Abteilungen, und dein Haushalt sieht, was schon gekauft ist.",
+    "gotIt": "Verstanden"
   }
 }

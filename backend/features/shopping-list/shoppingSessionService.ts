@@ -27,6 +27,8 @@ export type FinishListInput = {
   listId: string;
   actorUserId: string;
   unavailableCount: number;
+  /** Close the list without shopping: no "finished" notification. */
+  quiet?: boolean;
 };
 
 /**
@@ -253,6 +255,19 @@ export async function finishShoppingList(input: FinishListInput) {
 
   if (list.status === "archived") {
     return { listId: list.id, sessionId: null, alreadyFinished: true };
+  }
+
+  if (input.quiet) {
+    // Nobody shopped: every trip left open on the list ends without a
+    // "finished" push (it would say "0 z 11"), and the list moves to History.
+    await prisma.shoppingSession.updateMany({
+      where: { listId: list.id, finishedAt: null },
+      data: { finishedAt: new Date() },
+    });
+    await archiveShoppingList(list.id, input.actorUserId, {
+      outcome: "archived",
+    });
+    return { listId: list.id, sessionId: null, alreadyFinished: false };
   }
 
   const open = await prisma.shoppingSession.findFirst({

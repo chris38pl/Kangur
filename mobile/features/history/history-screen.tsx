@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { useAuth } from "@clerk/clerk-expo";
 import { MAX_PREFERRED_FOR_AI_LISTS } from "@shared/ai-history";
 import { getShoppingCategoryIcon } from "@shared/shopping-categories";
@@ -57,6 +58,7 @@ import { goRoot } from "@/lib/navigation";
 import { PremiumHintRow } from "@/features/billing/premium-hint-row";
 
 import { HistoryActionsSheet } from "./history-actions-sheet";
+import { useFinishListFlow } from "@/features/shopping-list/use-finish-list";
 import { HistoryPreviewSheet } from "./history-preview-sheet";
 import {
   PreferredForAiSheet,
@@ -308,6 +310,11 @@ function HistoryCard({
   onPress?: () => void;
   onTogglePreferred: () => void;
 }) {
+  // Holding a card opens the same menu as "…" (owner, 2 XII: finish or delete quickly).
+  const onLongPress = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onOpenMenu();
+  };
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -461,13 +468,17 @@ function HistoryCard({
 
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={cardStyle}>
+      <Pressable onPress={onPress} onLongPress={onLongPress} delayLongPress={350} style={cardStyle}>
         {content}
       </Pressable>
     );
   }
 
-  return <View style={cardStyle}>{content}</View>;
+  return (
+    <Pressable onLongPress={onLongPress} delayLongPress={350} style={cardStyle}>
+      {content}
+    </Pressable>
+  );
 }
 
 export function HistoryScreen() {
@@ -504,6 +515,8 @@ export function HistoryScreen() {
   );
   // Verified workspace only (admin overlay may briefly use browsing id).
   const workspaceId = queryWorkspaceId;
+  const { requestFinish: requestFinishList, finishDialog: finishListDialog } =
+    useFinishListFlow({ workspaceId: workspaceId ?? null, place: "history" });
   const queryClient = useQueryClient();
 
   // No mount refetch - keep cached rows on first paint. Focus uses a quiet refresh.
@@ -1186,6 +1199,12 @@ export function HistoryScreen() {
             );
           });
         }}
+        onFinish={() => {
+          if (!menuList) return;
+          const list = menuList;
+          setMenuList(null);
+          requestFinishList({ id: list.id, name: list.name });
+        }}
         onDelete={() => {
           if (!menuList) return;
           const list = menuList;
@@ -1193,6 +1212,8 @@ export function HistoryScreen() {
           setDeleteList(list);
         }}
       />
+
+      {finishListDialog}
 
       <HistoryPreviewSheet
         visible={previewList != null}

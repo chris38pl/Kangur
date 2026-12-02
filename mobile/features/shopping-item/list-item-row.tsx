@@ -15,6 +15,8 @@ type Props = {
   onMenuPress?: () => void;
   /** Whole-row tap (e.g. shopping list browse mode status cycle). */
   onPress?: () => void;
+  /** Hold the row (list screen: opens "Edytuj pozycję" for amount, note, aisle). */
+  onLongPress?: () => void;
 };
 
 function CheckMark({ color, size = 7 }: { color: string; size?: number }) {
@@ -113,6 +115,7 @@ export function ListItemRow({
   showDivider = true,
   onMenuPress,
   onPress,
+  onLongPress,
 }: Props) {
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
@@ -235,11 +238,17 @@ export function ListItemRow({
 
   return (
     <View>
-      {onPress ? (
+      {onPress || onLongPress ? (
         <Pressable
           onPress={onPress}
+          onLongPress={onLongPress}
+          delayLongPress={350}
           accessibilityRole="button"
           accessibilityLabel={item.name}
+          accessibilityActions={onLongPress ? [{ name: "longpress" }] : undefined}
+          onAccessibilityAction={(event) => {
+            if (event.nativeEvent.actionName === "longpress") onLongPress?.();
+          }}
         >
           {row}
         </Pressable>

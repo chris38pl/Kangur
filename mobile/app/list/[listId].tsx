@@ -26,6 +26,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -72,7 +73,6 @@ import { PremiumHintRow } from "@/features/billing/premium-hint-row";
 import { CategoryChips } from "@/features/shopping-item/category-chips";
 import { getCategoryBadgeColors } from "@/features/shopping-item/category-badge-colors";
 import {
-  detailFieldAfterPick,
   editNameAfterPick,
   pickCatalogProduct,
   type CatalogPick,
@@ -96,6 +96,7 @@ import {
 import { EditItemSheet } from "@/features/shopping-item/edit-item-sheet";
 import { RemoteChangeToast, useListRealtime } from "@/lib/realtime";
 import { ListItemRow } from "@/features/shopping-item/list-item-row";
+import { FreshRow } from "@/features/shopping-item/fresh-row";
 import { shoppingItemsQueryKey, shoppingItemsQueryPrefix } from "@/features/shopping-item/query-keys";
 import type {
   ShoppingCategory,
@@ -107,6 +108,8 @@ import {
   useUpdateShoppingItem,
 } from "@/features/shopping-item/useShoppingItems";
 import { getShoppingList } from "@/features/shopping-list/api";
+import { ComposerTabs, type ComposerTab } from "@/features/shopping-list/composer-tabs";
+import { useFinishListFlow } from "@/features/shopping-list/use-finish-list";
 import { CreateListOptionRow } from "@/features/shopping-list/create-list-option-row";
 import { DeleteListDialog } from "@/features/shopping-list/delete-list-dialog";
 import {
@@ -163,6 +166,11 @@ import { usePremiumOfferAfterWin } from "@/features/billing/use-premium-offer";
 import { ApiClientError } from "@/lib/api/client";
 import { goRoot, navigateBack, openTask } from "@/lib/navigation";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
+import { FirstItemTip } from "@/features/onboarding/first-item-tip";
+import { PulseRing } from "@/features/onboarding/pulse-ring";
+import { HINTS, shouldShowStartShoppingTip } from "@/features/onboarding/seen-hints";
+import { TIP_DIM, TipBubble } from "@/features/onboarding/tip-bubble";
+import { useSeenHints } from "@/features/onboarding/useSeenHints";
 import { setSentryRequestId } from "@/lib/sentry/init";
 import type { AiImportSource, AiImportTarget } from "@shared/analytics/events";
 import {
@@ -203,12 +211,26 @@ function buildApplyOperations(operations: ProposalOperation[]) {
   });
 }
 
+/**
+ * A row keeps its key from the moment it is typed (provisional, clientId) to
+ * the saved item, so its glow is not cut short by the swap.
+ */
+function rowKeyOf(item: ShoppingItem): string {
+  return item.clientId ?? item.id;
+}
+
+/** Rows added in several refreshes this close together count as one import. */
+const FRESH_COLLECT_MS = 3000;
+/** After an AI import starts glowing, later rows of it join for this long. */
+const FRESH_JOIN_MS = 2500;
+
 export default function ShoppingListScreen() {
   const { t, i18n } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
+  const { width: windowWidth } = useWindowDimensions();
   const router = useRouter();
   const navigation = useNavigation();
   const { showInsufficientCredits, showError } = useAppResult();
@@ -234,9 +256,6 @@ export default function ShoppingListScreen() {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [category, setCategory] = useState<ShoppingCategory>("other");
-  const [categoryChipsKey, setCategoryChipsKey] = useState(0);
-  const manualAmountInputRef = useRef<TextInput>(null);
-  const manualNoteInputRef = useRef<TextInput>(null);
   /** A held catalog suggestion waiting in the manual add form. */
   const catalogPickRef = useRef<CatalogPick | null>(null);
   type FooterToast =
@@ -275,10 +294,6 @@ export default function ShoppingListScreen() {
     setItemFooterToast({ kind: "sort", sortMode, nonce: Date.now() });
   }, []);
 
-  const showAiImportFooterToast = useCallback((count: number) => {
-    if (count < 1) return;
-    setItemFooterToast({ kind: "ai-import", count, nonce: Date.now() });
-  }, []);
   const [aiText, setAiText] = useState("");
   const {
     isAvailable: isDictateAvailable,
@@ -299,12 +314,19 @@ export default function ShoppingListScreen() {
   } | null>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
-  const [manualAddOpen, setManualAddOpen] = useState(false);
-  const [aiSectionOpen, setAiSectionOpen] = useState(false);
-  const [mealSectionOpen, setMealSectionOpen] = useState(false);
+  /**
+   * The visit right after the list was made (sheet, quick action, AI import):
+   * nobody wants to finish it then, so "Zakończ listę" waits for a later visit.
+   */
+  const [openedRightAfterCreate, setOpenedRightAfterCreate] = useState(false);
+  // Variant A (2 XII 2026): tabs instead of three folding sections.
+  const [composerTab, setComposerTab] = useState<ComposerTab>("manual");
   const [photoSourceOpen, setPhotoSourceOpen] = useState(false);
+  // Newest first: what was just added sits right under the tabs. Adding never
+  // changes the order the person chose; shopping mode goes by aisle anyway
+  // (owner, 2 XII 2026).
   const [itemsSortMode, setItemsSortMode] =
-    useState<ItemsSortMode>("category");
+    useState<ItemsSortMode>("date");
   const [nameFieldFocused, setNameFieldFocused] = useState(false);
   const nameBlurHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -322,9 +344,16 @@ export default function ShoppingListScreen() {
   >("idle");
   const [statusFilter, setStatusFilter] = useState<ListStatusFilter>("all");
   const entryFocusApplied = useRef(false);
+  /** The create flow already chose a tab; an empty list must not switch it to "Ręcznie". */
+  const entryTabChosenRef = useRef(false);
   const scrollRef = useRef<ScrollView>(null);
   const scrollYRef = useRef(0);
   const itemsSectionRef = useRef<View>(null);
+  /** Set below, once the fresh-row state exists (requestScrollToItems is defined earlier). */
+  const aiRowsAddedRef = useRef<(() => void) | null>(null);
+  /** The first row of an AI import, the scroll target (set by FreshRow). */
+  const firstFreshRowScrollRef = useRef<View | null>(null);
+  const aiImportReturnedRef = useRef<((count: number) => void) | null>(null);
   const aiSectionRef = useRef<View>(null);
   const mealSectionRef = useRef<View>(null);
   const manualAddSectionRef = useRef<View>(null);
@@ -465,13 +494,14 @@ export default function ShoppingListScreen() {
 
   const scrollItemsSectionToTop = useCallback(() => {
     const scroll = scrollRef.current;
-    const section = itemsSectionRef.current;
+    const firstFresh = firstFreshRowScrollRef.current;
+    const section = firstFresh ?? itemsSectionRef.current;
     if (!scroll || !section) return;
 
     void (async () => {
       const scrollTop = await measureViewY(scroll);
       const sectionTop = await measureViewY(section);
-      const delta = sectionTop - scrollTop;
+      const delta = sectionTop - scrollTop - (firstFresh ? 96 : 0);
       smoothScrollToY(Math.max(0, scrollYRef.current + delta), 700);
     })();
   }, [measureViewY, smoothScrollToY]);
@@ -514,7 +544,9 @@ export default function ShoppingListScreen() {
       composerFocusedRef.current = true;
       composerSectionRef.current = section;
       setComposerKeyboardOpen(true);
-      scheduleComposerScroll();
+      // Only the recipe tab is tall enough to need it; pinning the others made
+      // the screen jump and hid the tabs (owner, 2 XII).
+      if (section === "meal") scheduleComposerScroll();
     },
     [scheduleComposerScroll],
   );
@@ -531,14 +563,8 @@ export default function ShoppingListScreen() {
 
   /** Queue scroll; actual scroll waits until products are rendered. */
   const requestScrollToItems = useCallback(() => {
-    // AI-driven adds: keep aisle grouping as the default view.
-    setItemsSortMode("category");
     pendingScrollToItemsRef.current = true;
-  }, []);
-
-  const onManualItemAdded = useCallback(() => {
-    // Manual add: show newest activity first so the new row is on top.
-    setItemsSortMode("date");
+    aiRowsAddedRef.current?.();
   }, []);
 
   const onManualNameChange = useCallback(
@@ -553,11 +579,6 @@ export default function ShoppingListScreen() {
     [category],
   );
 
-  const onManualCategoryChange = useCallback((next: ShoppingCategory) => {
-    // A chip chosen by hand outlives the held product's category.
-    catalogPickRef.current = null;
-    setCategory(next);
-  }, []);
 
   const onItemsSortModeChange = useCallback(
     (mode: ItemsSortMode) => {
@@ -583,7 +604,7 @@ export default function ShoppingListScreen() {
       composerSectionRef.current = null;
       return;
     }
-    if (composerFocusedRef.current) {
+    if (composerFocusedRef.current && composerSectionRef.current === "meal") {
       scheduleComposerScroll();
     }
   }, [keyboardHeight, scheduleComposerScroll]);
@@ -610,21 +631,28 @@ export default function ShoppingListScreen() {
     workspaceId: listQuery.data?.workspaceId ?? null,
     appendToListId: typeof listId === "string" ? listId : undefined,
     onApplied: ({ applied }) => {
-      showAiImportFooterToast(applied);
       requestScrollToItems();
     },
   });
 
   const isFinishedList = listQuery.data?.status === "archived";
   const composerSectionsDisabled = isFinishedList;
+  const manualAddOpen = !composerSectionsDisabled && composerTab === "manual";
+  const aiSectionOpen = !composerSectionsDisabled && composerTab === "text";
+  const mealSectionOpen =
+    !composerSectionsDisabled && composerTab === "recipe" && isMealProposalEnabled();
+  const selectComposerTab = useCallback(
+    (tab: ComposerTab) => {
+      if (tab !== "text") stopDictate();
+      setComposerTab(tab);
+    },
+    [stopDictate],
+  );
 
   useEffect(() => {
     if (!composerSectionsDisabled) return;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
-      setAiSectionOpen(false);
-      setMealSectionOpen(false);
-      setManualAddOpen(false);
       stopDictate();
     });
   }, [composerSectionsDisabled, stopDictate]);
@@ -812,7 +840,6 @@ export default function ShoppingListScreen() {
         void refreshWorkspaceListIndex(queryClient, workspaceId);
       }
       if (result.applied >= 1) {
-        showAiImportFooterToast(result.applied);
         requestScrollToItems();
         offerPremium({
           workspaceId,
@@ -1227,12 +1254,14 @@ export default function ShoppingListScreen() {
     entryFocusApplied.current = true;
     const draft = takePendingCreateDraft();
     const focus = takePendingListFocus(listId) ?? draft?.focus ?? null;
+    if (focus) entryTabChosenRef.current = true;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
+      if (draft || focus) setOpenedRightAfterCreate(true);
       if (draft?.aiText) setAiText(draft.aiText);
-      if (focus === "ai") setAiSectionOpen(true);
-      if (focus === "meal") setMealSectionOpen(true);
-      if (focus === "manual") setManualAddOpen(true);
+      if (focus === "ai") setComposerTab("text");
+      if (focus === "meal") setComposerTab("recipe");
+      if (focus === "manual") setComposerTab("manual");
     });
   }, [listQuery.isSuccess, listId]);
 
@@ -1254,11 +1283,12 @@ export default function ShoppingListScreen() {
     if (importCount == null && !shouldScroll) return;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
-      if (importCount != null) {
-        showAiImportFooterToast(importCount);
-      }
+      if (importCount != null) setOpenedRightAfterCreate(true);
       if (shouldScroll) {
         requestScrollToItems();
+      }
+      if (importCount != null && importCount > 0) {
+        aiImportReturnedRef.current?.(importCount);
       }
     });
   }, [
@@ -1266,7 +1296,6 @@ export default function ShoppingListScreen() {
     listId,
     itemsQuery.isSuccess,
     requestScrollToItems,
-    showAiImportFooterToast,
   ]);
 
   const fastPathReady =
@@ -1283,14 +1312,10 @@ export default function ShoppingListScreen() {
     );
     return items.slice().sort((a, b) => {
       if (itemsSortMode === "date") {
-        const aTime = Math.max(
-          Date.parse(a.updatedAt) || 0,
-          Date.parse(a.createdAt) || 0,
-        );
-        const bTime = Math.max(
-          Date.parse(b.updatedAt) || 0,
-          Date.parse(b.createdAt) || 0,
-        );
+        // Newest added first (owner, 2 XII). Not the last change: an edit or a
+        // tick in the shop would move the row to the top.
+        const aTime = Date.parse(a.createdAt) || 0;
+        const bTime = Date.parse(b.createdAt) || 0;
         if (bTime !== aTime) return bTime - aTime;
         return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
       }
@@ -1304,6 +1329,101 @@ export default function ShoppingListScreen() {
     });
   }, [itemsQuery.data, categoryOrder, itemsSortMode]);
   const itemCount = activeItems.length;
+  /** Any product at all, also bought ones ("Usuń listę" waits for one). */
+  const hasAnyItems = (itemsQuery.data?.length ?? 0) > 0;
+  /** A typed product shown before the server saved it (id `local-…`). */
+  const hasUnsavedRows = (itemsQuery.data ?? []).some((item) => item.id.startsWith("local-"));
+
+  // Products that just arrived glow for a moment (owner, 2 XII): AI imports
+  // with a small bump, one row after another; a typed product only glows.
+  const freshPendingRef = useRef<"ai" | "manual" | null>(null);
+  const knownRowKeysRef = useRef<Set<string> | null>(null);
+  const lastAddedRef = useRef<{ keys: string[]; at: number } | null>(null);
+  const [freshRows, setFreshRows] = useState<{
+    keys: Set<string>;
+    kind: "ai" | "manual";
+    token: number;
+  } | null>(null);
+  /** Until then, rows that arrive join the AI rows already glowing. */
+  const freshWindowUntilRef = useRef(0);
+  const showFreshRows = useCallback((keys: string[], kind: "ai" | "manual") => {
+    if (keys.length === 0) return;
+    setFreshRows({ keys: new Set(keys), kind, token: Date.now() });
+    freshWindowUntilRef.current = kind === "ai" ? Date.now() + FRESH_JOIN_MS : 0;
+    if (kind === "ai") {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  }, []);
+  /** Rows from the same import that arrive a moment later get the same glow. */
+  const joinFreshRows = useCallback((keys: string[]) => {
+    if (keys.length === 0) return;
+    setFreshRows((current) =>
+      current
+        ? { ...current, keys: new Set([...current.keys, ...keys]) }
+        : { keys: new Set(keys), kind: "ai", token: Date.now() },
+    );
+  }, []);
+  /** AI imports report after the list may already have refreshed: use what just came in. */
+  const markAiRowsFresh = useCallback(() => {
+    const last = lastAddedRef.current;
+    if (last && Date.now() - last.at < FRESH_COLLECT_MS) {
+      lastAddedRef.current = null;
+      showFreshRows(last.keys, "ai");
+      return;
+    }
+    freshPendingRef.current = "ai";
+  }, [showFreshRows]);
+  useEffect(() => {
+    const items = itemsQuery.data;
+    if (!items) return;
+    const keys = items.map(rowKeyOf);
+    const known = knownRowKeysRef.current;
+    knownRowKeysRef.current = new Set(keys);
+    if (!known) return;
+    const added = keys.filter((key) => !known.has(key));
+    if (added.length === 0) return;
+    const now = Date.now();
+    const kind = freshPendingRef.current;
+    if (kind) {
+      freshPendingRef.current = null;
+      lastAddedRef.current = null;
+      queueMicrotask(() => showFreshRows(added, kind));
+      return;
+    }
+    // One import can land in several refreshes (dishes and loose products,
+    // 2 XII: only the last ones glowed). Rows that come right after join in.
+    if (now < freshWindowUntilRef.current) {
+      queueMicrotask(() => joinFreshRows(added));
+      return;
+    }
+    const last = lastAddedRef.current;
+    lastAddedRef.current =
+      last && now - last.at < FRESH_COLLECT_MS
+        ? { keys: [...last.keys, ...added], at: now }
+        : { keys: added, at: now };
+  }, [itemsQuery.data, showFreshRows, joinFreshRows]);
+  const markNewestRowsFresh = useCallback(
+    (count: number) => {
+      const items = itemsQuery.data ?? [];
+      const newest = [...items]
+        .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
+        .slice(0, count)
+        .map(rowKeyOf);
+      freshPendingRef.current = null;
+      lastAddedRef.current = null;
+      showFreshRows(newest, "ai");
+    },
+    [itemsQuery.data, showFreshRows],
+  );
+  useEffect(() => {
+    aiRowsAddedRef.current = markAiRowsFresh;
+    aiImportReturnedRef.current = markNewestRowsFresh;
+  }, [markAiRowsFresh, markNewestRowsFresh]);
+  useEffect(() => {
+    if (!freshRows) return;
+    const timer = setTimeout(() => setFreshRows(null), 4000);
+    return () => clearTimeout(timer);
+  }, [freshRows]);
 
   // Scroll only after products replaced the empty state (avoids scroll→empty→jump).
   useEffect(() => {
@@ -1322,6 +1442,77 @@ export default function ShoppingListScreen() {
       clearTimeout(timer);
     };
   }, [itemCount, itemsQuery.dataUpdatedAt, scrollItemsSectionToTop]);
+
+  // Easier start (1.0.10): a list that opens empty shows "Dodaj pozycję ręcznie"
+  // first and open, with tip 4.1 under it; tip 4.2 points at "Zacznij zakupy"
+  // after an added product makes three. Each tip once per account on this phone.
+  const { isSeen: isHintSeen, markSeen: markHintSeen } = useSeenHints();
+  const [openedEmpty, setOpenedEmpty] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (openedEmpty !== null || !itemsQuery.isSuccess) return;
+    const empty = (itemsQuery.data?.length ?? 0) === 0;
+    // Order is fixed when the list opens, so sections do not jump after the first product.
+    queueMicrotask(() => {
+      setOpenedEmpty(empty);
+      if (empty && !composerSectionsDisabled && !entryTabChosenRef.current) {
+        setComposerTab("manual");
+      }
+    });
+  }, [openedEmpty, itemsQuery.isSuccess, itemsQuery.data, composerSectionsDisabled]);
+  const manualFirst = openedEmpty === true;
+  const showFirstItemTip =
+    manualFirst &&
+    manualAddOpen &&
+    itemCount === 0 &&
+    !composerSectionsDisabled &&
+    !isHintSeen(HINTS.listFirstItem);
+  // On every list that opened empty the name field pulses until the person
+  // taps into it or types (owner, 2 XII: not only the first list).
+  const pulseNameField =
+    manualFirst &&
+    manualAddOpen &&
+    itemCount === 0 &&
+    !composerSectionsDisabled &&
+    !nameFieldFocused &&
+    name.length === 0;
+  useEffect(() => {
+    if (manualFirst && itemCount > 0 && !isHintSeen(HINTS.listFirstItem)) {
+      markHintSeen(HINTS.listFirstItem);
+    }
+  }, [manualFirst, itemCount, isHintSeen, markHintSeen]);
+
+  const previousItemCountRef = useRef<number | null>(null);
+  const [startTipPending, setStartTipPending] = useState(false);
+  const [startTipVisible, setStartTipVisible] = useState(false);
+  const [footerHeight, setFooterHeight] = useState(0);
+  useEffect(() => {
+    const previous = previousItemCountRef.current;
+    previousItemCountRef.current = itemsQuery.isSuccess ? itemCount : null;
+    const show = shouldShowStartShoppingTip({
+      previousCount: previous,
+      count: itemCount,
+      seen: isHintSeen(HINTS.listStartShopping),
+      canStartShopping: !isFinishedList,
+    });
+    if (show) queueMicrotask(() => setStartTipPending(true));
+  }, [itemCount, itemsQuery.isSuccess, isHintSeen, isFinishedList]);
+  useEffect(() => {
+    // Wait until the keyboard is down and the "Dodano" toast left the button.
+    // No measuring: the button slides with that toast, so the screen above the
+    // footer dims instead and the bubble sits right over it.
+    if (!startTipPending || startTipVisible) return;
+    if (keyboardHeight > 0 || itemFooterToastRendered != null) return;
+    const timer = setTimeout(() => {
+      setStartTipVisible(true);
+      Analytics.track("onboarding_hint_shown", { hint: "list_start_shopping" });
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [startTipPending, startTipVisible, keyboardHeight, itemFooterToastRendered]);
+  const closeStartShoppingTip = useCallback(() => {
+    markHintSeen(HINTS.listStartShopping);
+    setStartTipPending(false);
+    setStartTipVisible(false);
+  }, [markHintSeen]);
 
   const statusFilterCounts = useMemo(
     () => ({
@@ -1418,6 +1609,14 @@ export default function ShoppingListScreen() {
     setDeleteOpen(true);
   };
 
+  // "Zakończ listę" without shopping (owner, 2 XII): to History, no push.
+  const { requestFinish: requestFinishList, finishDialog: finishListDialog } =
+    useFinishListFlow({
+      workspaceId: listQuery.data?.workspaceId ?? null,
+      place: "list",
+      onFinished: () => goRoot(),
+    });
+
   const performDeleteList = () => {
     if (typeof listId !== "string") return;
     void archiveList.mutateAsync(listId).then(() => {
@@ -1428,6 +1627,8 @@ export default function ShoppingListScreen() {
   };
 
   const openItemMenu = (item: ShoppingItem) => {
+    // A product shown before the server saved it has no id to edit yet.
+    if (item.id.startsWith("local-")) return;
     setEditingItem(item);
   };
 
@@ -1483,6 +1684,213 @@ export default function ShoppingListScreen() {
     itemFooterToastRendered.kind !== "ai-import"
       ? itemFooterToastRendered
       : null;
+
+
+  /** Adds the typed product (plus button or the keyboard's done key); the keyboard stays up. */
+  const submitManualItem = () => {
+    const addedName = name.trim();
+    if (!addedName) return;
+    const addedAmount = amount.trim();
+    const addedNote = note.trim();
+    const addedCategory = category;
+    // A product held from the suggestions (onPick) and then added.
+    const fromCatalog = catalogPickRef.current != null;
+    // Clear at once: the row is already on the list, and the next name typed
+    // while this one saves must not be erased by it (review, 2 XII).
+    catalogPickRef.current = null;
+    setName("");
+    setAmount("");
+    setNote("");
+    setCategory("other");
+    freshPendingRef.current = "manual";
+    // mutateAsync: with several adds on the way, mutate()'s own callbacks
+    // would only run for the last one.
+    createItem
+      .mutateAsync({
+        clientId: createClientId(),
+        name: addedName,
+        ...(addedAmount ? { amount: addedAmount } : {}),
+        ...(addedNote ? { note: addedNote } : {}),
+        category: addedCategory,
+      })
+      .then(() => {
+        trackItemAdded(fromCatalog);
+        if (typeof listId === "string") {
+          clearListProvisional(listId);
+        }
+      })
+      // The row went away again: give the name back if the field is still empty.
+      .catch(() => setName((current) => (current ? current : addedName)));
+  };
+
+  // Body of the "Ręcznie" tab.
+  const manualAddSection = (
+              <View
+                ref={manualAddSectionRef}
+                collapsable={false}
+                style={{
+                  marginTop: manualAddOpen ? spacing[3] : 0,
+                  opacity: composerSectionsDisabled ? 0.45 : 1,
+                }}
+              >
+
+                {manualAddOpen && !composerSectionsDisabled ? (
+                  <View>
+                    <View style={{ flexDirection: "row", alignItems: "flex-start", gap: spacing[2] }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                    <ProductNameFieldWithClear
+                      query={name}
+                      focused={nameFieldFocused}
+                      onClear={() => onManualNameChange("")}
+                    >
+                      {(clearVisible) => (
+                        <PulseRing active={pulseNameField} radius={radius.md}>
+                        <TextInput
+                          value={name}
+                          onChangeText={onManualNameChange}
+                          onFocus={() => {
+                            if (nameBlurHideTimerRef.current) {
+                              clearTimeout(nameBlurHideTimerRef.current);
+                              nameBlurHideTimerRef.current = null;
+                            }
+                            setNameFieldFocused(true);
+                            onComposerFieldFocus("manual");
+                          }}
+                          onBlur={() => {
+                            onComposerFieldBlur();
+                            // Delay hide so suggestion / clear taps can complete.
+                            nameBlurHideTimerRef.current = setTimeout(() => {
+                              setNameFieldFocused(false);
+                              nameBlurHideTimerRef.current = null;
+                            }, 180);
+                          }}
+                          placeholder={t("list.namePlaceholder")}
+                          placeholderTextColor={theme.textMuted}
+                          returnKeyType="done"
+                          submitBehavior="submit"
+                          onSubmitEditing={() => submitManualItem()}
+                          style={{
+                            borderWidth: 1,
+                            borderColor: pulseNameField ? brand.primary : theme.border,
+                            backgroundColor: theme.surface,
+                            borderRadius: radius.md,
+                            padding: spacing[4],
+                            paddingRight: clearVisible
+                              ? spacing[4] + 36
+                              : spacing[4],
+                            color: theme.text,
+                          }}
+                        />
+                        </PulseRing>
+                      )}
+                    </ProductNameFieldWithClear>
+                    </View>
+                    <Pressable
+                      disabled={!name.trim()}
+                      onPress={() => submitManualItem()}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("list.addItem")}
+                      style={{
+                        width: 54,
+                        height: 54,
+                        borderRadius: radius.md,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: theme.primary,
+                        opacity: !name.trim() ? 0.5 : 1,
+                      }}
+                    >
+                      <Text style={{ color: theme.onPrimary, fontSize: 28, lineHeight: 30, fontWeight: "500" }}>
+                        +
+                      </Text>
+                    </Pressable>
+                    </View>
+
+                    <ProductNameSuggestions
+                      query={name}
+                      visible={nameFieldFocused && !createItem.isPending}
+                      onSelect={(product: CatalogProduct) => {
+                        if (nameBlurHideTimerRef.current) {
+                          clearTimeout(nameBlurHideTimerRef.current);
+                          nameBlurHideTimerRef.current = null;
+                        }
+                        catalogPickRef.current = null;
+                        const locale = resolveAppLocale(i18n.language);
+                        const addedName = resolveCatalogLabel(product, locale);
+                        const addedAmount = amount.trim();
+                        const addedNote = note.trim();
+                        const addedCategory = product.category as ShoppingCategory;
+                        setName("");
+                        setAmount("");
+                        setNote("");
+                        setCategory("other");
+                        freshPendingRef.current = "manual";
+                        createItem
+                          .mutateAsync({
+                            clientId: createClientId(),
+                            name: addedName,
+                            ...(addedAmount ? { amount: addedAmount } : {}),
+                            ...(addedNote ? { note: addedNote } : {}),
+                            category: addedCategory,
+                          })
+                          .then(() => {
+                            trackItemAdded(true);
+                            if (typeof listId === "string") {
+                              clearListProvisional(listId);
+                            }
+                          })
+                          .catch(() => undefined);
+                      }}
+                      onPick={(product: CatalogProduct) => {
+                        if (createItem.isPending) return;
+                        if (nameBlurHideTimerRef.current) {
+                          clearTimeout(nameBlurHideTimerRef.current);
+                          nameBlurHideTimerRef.current = null;
+                        }
+                        setNameFieldFocused(false);
+                        Keyboard.dismiss();
+                        const locale = resolveAppLocale(i18n.language);
+                        const picked = pickCatalogProduct(
+                          resolveCatalogLabel(product, locale),
+                          product.category as ShoppingCategory,
+                          category,
+                        );
+                        // Hold = add the product, then open "Edytuj pozycję" for the
+                        // amount, note and aisle (owner, 2 XII: no fields in the form).
+                        freshPendingRef.current = "manual";
+                        createItem.mutate(
+                          {
+                            clientId: createClientId(),
+                            name: picked.name,
+                            category: picked.category,
+                          },
+                          {
+                            onSuccess: (saved) => {
+                              trackItemAdded(true);
+                              catalogPickRef.current = null;
+                              setName("");
+                              setAmount("");
+                              setNote("");
+                              setCategory("other");
+                              if (typeof listId === "string") {
+                                clearListProvisional(listId);
+                              }
+                              setEditingItem(saved);
+                            },
+                          },
+                        );
+                      }}
+                    />
+
+                  </View>
+                ) : null}
+                {showFirstItemTip ? (
+                  <FirstItemTip onDismiss={() => markHintSeen(HINTS.listFirstItem)} />
+                ) : null}
+              </View>
+  );
+  /** Place of each new row among the new ones, top to bottom (stagger). */
+  let freshRowCounter = 0;
 
   return (
     <>
@@ -1630,73 +2038,27 @@ export default function ShoppingListScreen() {
           </View>
         ) : (
           <>
+            <ComposerTabs
+              value={composerTab}
+              onChange={selectComposerTab}
+              showRecipe={isMealProposalEnabled()}
+              disabled={composerSectionsDisabled}
+            />
+
+            {manualAddSection}
+
             <View
               ref={aiSectionRef}
               collapsable={false}
-              style={{ opacity: composerSectionsDisabled ? 0.45 : 1 }}
+              style={{
+                marginTop: aiSectionOpen ? spacing[3] : 0,
+                opacity: composerSectionsDisabled ? 0.45 : 1,
+              }}
             >
-              <Pressable
-                disabled={composerSectionsDisabled}
-                onPress={() => {
-                  if (composerSectionsDisabled) return;
-                  setAiSectionOpen((open) => {
-                    if (open) stopDictate();
-                    return !open;
-                  });
-                }}
-                accessibilityRole="button"
-                accessibilityState={{
-                  expanded: composerSectionsDisabled ? false : aiSectionOpen,
-                  disabled: composerSectionsDisabled,
-                }}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  minHeight: 44,
-                }}
-              >
-                <Text
-                  style={{
-                    ...typography.headline,
-                    color:
-                      composerSectionsDisabled || !aiSectionOpen
-                        ? theme.textMuted
-                        : theme.text,
-                    flex: 1,
-                    paddingRight: spacing[3],
-                  }}
-                >
-                  {t("ai.addWithAiTitle")}
-                </Text>
-                <Text
-                  style={{
-                    color:
-                      composerSectionsDisabled || !aiSectionOpen
-                        ? theme.textMuted
-                        : theme.text,
-                    fontSize: 22,
-                    lineHeight: 26,
-                    fontWeight: "600",
-                  }}
-                >
-                  {composerSectionsDisabled || !aiSectionOpen ? "▸" : "▾"}
-                </Text>
-              </Pressable>
 
               {aiSectionOpen && !composerSectionsDisabled ? (
                 <View>
-                  <Text
-                    style={{
-                      ...typography.body,
-                      color: theme.textBody,
-                      marginTop: spacing[2],
-                    }}
-                  >
-                    {t("ai.quickAddSubtitle")}
-                  </Text>
-
-                  <View style={{ marginTop: spacing[4], position: "relative" }}>
+                  <View style={{ position: "relative" }}>
                     <TextInput
                       value={aiText}
                       onChangeText={setAiText}
@@ -1709,7 +2071,7 @@ export default function ShoppingListScreen() {
                         !ingestMutation.isPending && !applyMutation.isPending
                       }
                       style={{
-                        minHeight: 96,
+                        minHeight: 80,
                         borderWidth: 1,
                         borderColor: isDictating
                           ? theme.primary
@@ -1717,9 +2079,9 @@ export default function ShoppingListScreen() {
                         backgroundColor: theme.surface,
                         borderRadius: radius.lg,
                         paddingTop: spacing[4],
-                        paddingBottom: spacing[4] + 36,
+                        paddingBottom: spacing[4],
                         paddingLeft: spacing[4],
-                        paddingRight: spacing[4] + 36,
+                        paddingRight: spacing[4] + 92,
                         color: theme.text,
                         textAlignVertical: "top",
                       }}
@@ -1738,7 +2100,7 @@ export default function ShoppingListScreen() {
                       hitSlop={8}
                       style={{
                         position: "absolute",
-                        right: spacing[2],
+                        right: spacing[2] + 48,
                         bottom: spacing[2],
                         width: 40,
                         height: 40,
@@ -1761,121 +2123,101 @@ export default function ShoppingListScreen() {
                         size={20}
                       />
                     </Pressable>
-                  </View>
-
-                  <Pressable
-                    disabled={
-                      ingestMutation.isPending ||
-                      applyMutation.isPending ||
-                      !aiText.trim()
-                    }
-                    onPress={startTextIngest}
-                    style={{
-                      marginTop: spacing[4],
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: spacing[2],
-                      backgroundColor: theme.primary,
-                      borderRadius: radius.lg,
-                      paddingVertical: spacing[4],
-                      opacity:
-                        ingestMutation.isPending ||
-                        applyMutation.isPending ||
-                        !aiText.trim()
-                          ? 0.6
-                          : 1,
-                    }}
-                  >
-                    {ingestMutation.isPending || applyMutation.isPending ? (
-                      <ActivityIndicator color={theme.onPrimary} />
-                    ) : (
-                      <>
-                        <Text style={{ fontSize: 14, color: theme.onPrimary }}>
-                          ✨
-                        </Text>
-                        <Text
-                          style={{
-                            ...typography.label,
-                            color: theme.onPrimary,
-                          }}
-                        >
-                          {t(
-                            itemCount > 0
-                              ? "ai.addToList"
-                              : "ai.createFromText",
-                          )}
-                        </Text>
-                      </>
-                    )}
-                  </Pressable>
-
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: spacing[3],
-                      marginVertical: spacing[5],
-                    }}
-                  >
-                    <View
-                      style={{
-                        flex: 1,
-                        height: 1,
-                        backgroundColor: theme.border,
-                      }}
-                    />
-                    <Text
-                      style={{
-                        ...typography.caption,
-                        color: theme.textMuted,
-                        fontWeight: "700",
-                        letterSpacing: 1,
-                      }}
-                    >
-                      {t("ai.orImport")}
-                    </Text>
-                    <View
-                      style={{
-                        flex: 1,
-                        height: 1,
-                        backgroundColor: theme.border,
-                      }}
-                    />
-                  </View>
-
-                  <CreateListOptionRow
-                    icon="📷"
-                    title={t("home.createImage")}
-                    subtitle={t("home.createImageHint")}
-                    disabled={
-                      ingestMutation.isPending || applyMutation.isPending
-                    }
-                    onPress={() => setPhotoSourceOpen(true)}
-                  />
-                  <CreateListOptionRow
-                    icon="🛒"
-                    title={t("home.createClipboard")}
-                    subtitle={t("home.createClipboardHint")}
-                    disabled={
-                      ingestMutation.isPending || applyMutation.isPending
-                    }
-                    onPress={() => void startClipboardIngest()}
-                  />
-                  {isHistorySuggestionsEnabled() ? (
-                    <CreateListOptionRow
-                      icon="✨"
-                      title={t("home.createFromHistory")}
-                      subtitle={t("home.createFromHistoryHint")}
+                    <Pressable
                       disabled={
                         ingestMutation.isPending ||
                         applyMutation.isPending ||
-                        historySuggest.loading ||
-                        historySuggest.busy
+                        !aiText.trim()
                       }
-                      onPress={() => void historySuggest.start()}
-                    />
-                  ) : null}
+                      onPress={startTextIngest}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(itemCount > 0 ? "ai.addToList" : "ai.createFromText")}
+                      style={{
+                        position: "absolute",
+                        right: spacing[2],
+                        bottom: spacing[2],
+                        width: 40,
+                        height: 40,
+                        borderRadius: radius.md,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: theme.primary,
+                        opacity:
+                          ingestMutation.isPending ||
+                          applyMutation.isPending ||
+                          !aiText.trim()
+                            ? 0.5
+                            : 1,
+                      }}
+                    >
+                      {ingestMutation.isPending || applyMutation.isPending ? (
+                        <ActivityIndicator color={theme.onPrimary} />
+                      ) : (
+                        <Text style={{ color: theme.onPrimary, fontSize: 20, lineHeight: 22, fontWeight: "700" }}>
+                          →
+                        </Text>
+                      )}
+                    </Pressable>
+                  </View>
+
+
+
+                  <View style={{ flexDirection: "row", gap: spacing[2], marginTop: spacing[3] }}>
+                    {[
+                      {
+                        key: "image",
+                        icon: "📷",
+                        label: t("home.createImage"),
+                        busy: false,
+                        onPress: () => setPhotoSourceOpen(true),
+                      },
+                      {
+                        key: "clipboard",
+                        icon: "🛒",
+                        label: t("home.quickClipboard"),
+                        busy: false,
+                        onPress: () => void startClipboardIngest(),
+                      },
+                      ...(isHistorySuggestionsEnabled()
+                        ? [
+                            {
+                              key: "history",
+                              icon: "🕒",
+                              label: t("home.quickHistory"),
+                              busy: historySuggest.loading || historySuggest.busy,
+                              onPress: () => void historySuggest.start(),
+                            },
+                          ]
+                        : []),
+                    ].map((option) => (
+                      <Pressable
+                        key={option.key}
+                        disabled={ingestMutation.isPending || applyMutation.isPending || option.busy}
+                        onPress={option.onPress}
+                        accessibilityRole="button"
+                        style={{
+                          flex: 1,
+                          minHeight: 44,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: spacing[1],
+                          paddingHorizontal: spacing[1],
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          borderRadius: radius.md,
+                          backgroundColor: theme.surface,
+                          opacity:
+                            ingestMutation.isPending || applyMutation.isPending || option.busy ? 0.5 : 1,
+                        }}
+                      >
+                        <Text style={{ fontSize: 16 }}>{option.icon}</Text>
+                        <Text numberOfLines={1} style={{ ...typography.caption, fontWeight: "600", color: theme.text }}>
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
 
                   {creditsQuery.data && !creditsQuery.data.unlimited ? (
                     <View style={{ marginTop: spacing[2] }}>
@@ -1898,55 +2240,10 @@ export default function ShoppingListScreen() {
                 ref={mealSectionRef}
                 collapsable={false}
                 style={{
-                  marginTop: spacing[6],
+                  marginTop: mealSectionOpen ? spacing[3] : 0,
                   opacity: composerSectionsDisabled ? 0.45 : 1,
                 }}
               >
-                <Pressable
-                  disabled={composerSectionsDisabled}
-                  onPress={() => {
-                    if (composerSectionsDisabled) return;
-                    setMealSectionOpen((open) => !open);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{
-                    expanded: composerSectionsDisabled ? false : mealSectionOpen,
-                    disabled: composerSectionsDisabled,
-                  }}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    minHeight: 44,
-                  }}
-                >
-                  <Text
-                    style={{
-                      ...typography.headline,
-                      color:
-                        composerSectionsDisabled || !mealSectionOpen
-                          ? theme.textMuted
-                          : theme.text,
-                      flex: 1,
-                      paddingRight: spacing[3],
-                    }}
-                  >
-                    {t("ai.addFromRecipeTitle")}
-                  </Text>
-                  <Text
-                    style={{
-                      color:
-                        composerSectionsDisabled || !mealSectionOpen
-                          ? theme.textMuted
-                          : theme.text,
-                      fontSize: 22,
-                      lineHeight: 26,
-                      fontWeight: "600",
-                    }}
-                  >
-                    {composerSectionsDisabled || !mealSectionOpen ? "▸" : "▾"}
-                  </Text>
-                </Pressable>
 
                 {mealSectionOpen &&
                 !composerSectionsDisabled &&
@@ -1964,302 +2261,6 @@ export default function ShoppingListScreen() {
               </View>
             ) : null}
 
-            <View
-              ref={manualAddSectionRef}
-              collapsable={false}
-              style={{
-                marginTop: spacing[6],
-                opacity: composerSectionsDisabled ? 0.45 : 1,
-              }}
-            >
-              <Pressable
-                disabled={composerSectionsDisabled}
-                onPress={() => {
-                  if (composerSectionsDisabled) return;
-                  setManualAddOpen((open) => !open);
-                }}
-                accessibilityRole="button"
-                accessibilityState={{
-                  expanded: composerSectionsDisabled ? false : manualAddOpen,
-                  disabled: composerSectionsDisabled,
-                }}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  minHeight: 44,
-                }}
-              >
-                <Text
-                  style={{
-                    ...typography.headline,
-                    color:
-                      composerSectionsDisabled || !manualAddOpen
-                        ? theme.textMuted
-                        : theme.text,
-                  }}
-                >
-                  {t("list.addLabel")}
-                </Text>
-                <Text
-                  style={{
-                    color:
-                      composerSectionsDisabled || !manualAddOpen
-                        ? theme.textMuted
-                        : theme.text,
-                    fontSize: 22,
-                    lineHeight: 26,
-                    fontWeight: "600",
-                  }}
-                >
-                  {composerSectionsDisabled || !manualAddOpen ? "▸" : "▾"}
-                </Text>
-              </Pressable>
-
-              {manualAddOpen && !composerSectionsDisabled ? (
-                <View>
-                  <ProductNameFieldWithClear
-                    query={name}
-                    focused={nameFieldFocused}
-                    onClear={() => onManualNameChange("")}
-                    style={{ marginTop: spacing[3] }}
-                  >
-                    {(clearVisible) => (
-                      <TextInput
-                        value={name}
-                        onChangeText={onManualNameChange}
-                        onFocus={() => {
-                          if (nameBlurHideTimerRef.current) {
-                            clearTimeout(nameBlurHideTimerRef.current);
-                            nameBlurHideTimerRef.current = null;
-                          }
-                          setNameFieldFocused(true);
-                          onComposerFieldFocus("manual");
-                        }}
-                        onBlur={() => {
-                          onComposerFieldBlur();
-                          // Delay hide so suggestion / clear taps can complete.
-                          nameBlurHideTimerRef.current = setTimeout(() => {
-                            setNameFieldFocused(false);
-                            nameBlurHideTimerRef.current = null;
-                          }, 180);
-                        }}
-                        placeholder={t("list.namePlaceholder")}
-                        placeholderTextColor={theme.textMuted}
-                        style={{
-                          borderWidth: 1,
-                          borderColor: theme.border,
-                          backgroundColor: theme.surface,
-                          borderRadius: radius.md,
-                          padding: spacing[4],
-                          paddingRight: clearVisible
-                            ? spacing[4] + 36
-                            : spacing[4],
-                          color: theme.text,
-                        }}
-                      />
-                    )}
-                  </ProductNameFieldWithClear>
-
-                  <ProductNameSuggestions
-                    query={name}
-                    visible={nameFieldFocused && !createItem.isPending}
-                    onSelect={(product: CatalogProduct) => {
-                      if (createItem.isPending) return;
-                      if (nameBlurHideTimerRef.current) {
-                        clearTimeout(nameBlurHideTimerRef.current);
-                        nameBlurHideTimerRef.current = null;
-                      }
-                      catalogPickRef.current = null;
-                      setNameFieldFocused(false);
-                      Keyboard.dismiss();
-                      const locale = resolveAppLocale(i18n.language);
-                      const addedName = resolveCatalogLabel(product, locale);
-                      const addedAmount = amount.trim();
-                      const addedNote = note.trim();
-                      const addedCategory = product.category as ShoppingCategory;
-                      setName(addedName);
-                      createItem.mutate(
-                        {
-                          clientId: createClientId(),
-                          name: addedName,
-                          ...(addedAmount ? { amount: addedAmount } : {}),
-                          ...(addedNote ? { note: addedNote } : {}),
-                          category: addedCategory,
-                        },
-                        {
-                          onSuccess: () => {
-                            onManualItemAdded();
-                            trackItemAdded(true);
-                            catalogPickRef.current = null;
-                            setName("");
-                            setAmount("");
-                            setNote("");
-                            setCategory("other");
-                            setCategoryChipsKey((key) => key + 1);
-                            showItemFooterToast({
-                              kind: "added",
-                              name: addedName,
-                              category: addedCategory,
-                              ...(addedAmount ? { amount: addedAmount } : {}),
-                              ...(addedNote ? { note: addedNote } : {}),
-                            });
-                            if (typeof listId === "string") {
-                              clearListProvisional(listId);
-                            }
-                          },
-                        },
-                      );
-                    }}
-                    onPick={(product: CatalogProduct) => {
-                      if (createItem.isPending) return;
-                      if (nameBlurHideTimerRef.current) {
-                        clearTimeout(nameBlurHideTimerRef.current);
-                        nameBlurHideTimerRef.current = null;
-                      }
-                      setNameFieldFocused(false);
-                      const locale = resolveAppLocale(i18n.language);
-                      const picked = pickCatalogProduct(
-                        resolveCatalogLabel(product, locale),
-                        product.category as ShoppingCategory,
-                        category,
-                      );
-                      catalogPickRef.current = picked.pick;
-                      setName(picked.name);
-                      setCategory(picked.category);
-                      const detailInputRef =
-                        detailFieldAfterPick(amount, note) === "note"
-                          ? manualNoteInputRef
-                          : manualAmountInputRef;
-                      // Next frame: the list is gone and the field sits right
-                      // under the name. The keyboard stays up.
-                      requestAnimationFrame(() =>
-                        detailInputRef.current?.focus(),
-                      );
-                    }}
-                  />
-
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "stretch",
-                      gap: spacing[2],
-                      marginTop: spacing[2],
-                    }}
-                  >
-                    <TextInput
-                      ref={manualAmountInputRef}
-                      value={amount}
-                      onChangeText={setAmount}
-                      onFocus={() => onComposerFieldFocus("manual")}
-                      onBlur={onComposerFieldBlur}
-                      placeholder={t("list.amountPlaceholderShort")}
-                      placeholderTextColor={theme.textMuted}
-                      style={{
-                        flexGrow: 35,
-                        flexShrink: 1,
-                        flexBasis: 0,
-                        // Web: an <input> does not shrink below its own width without it.
-                        minWidth: 0,
-                        borderWidth: 1,
-                        borderColor: theme.border,
-                        backgroundColor: theme.surface,
-                        borderRadius: radius.md,
-                        padding: spacing[4],
-                        color: theme.text,
-                      }}
-                    />
-                    <TextInput
-                      ref={manualNoteInputRef}
-                      value={note}
-                      onChangeText={setNote}
-                      onFocus={() => onComposerFieldFocus("manual")}
-                      onBlur={onComposerFieldBlur}
-                      placeholder={t("list.notePlaceholderShort")}
-                      placeholderTextColor={theme.textMuted}
-                      style={{
-                        flexGrow: 65,
-                        flexShrink: 1,
-                        flexBasis: 0,
-                        minWidth: 0,
-                        borderWidth: 1,
-                        borderColor: theme.border,
-                        backgroundColor: theme.surface,
-                        borderRadius: radius.md,
-                        padding: spacing[4],
-                        color: theme.text,
-                      }}
-                    />
-                  </View>
-
-                  <View style={{ marginTop: spacing[5] }}>
-                    <CategoryChips
-                      key={categoryChipsKey}
-                      value={category}
-                      onChange={onManualCategoryChange}
-                    />
-                  </View>
-
-                  <Pressable
-                    disabled={createItem.isPending || !name.trim()}
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      const addedName = name.trim();
-                      const addedAmount = amount.trim();
-                      const addedNote = note.trim();
-                      const addedCategory = category;
-                      // A product held from the suggestions (onPick) and then added.
-                      const fromCatalog = catalogPickRef.current != null;
-                      createItem.mutate(
-                        {
-                          clientId: createClientId(),
-                          name: addedName,
-                          ...(addedAmount ? { amount: addedAmount } : {}),
-                          ...(addedNote ? { note: addedNote } : {}),
-                          category: addedCategory,
-                        },
-                        {
-                          onSuccess: () => {
-                            onManualItemAdded();
-                            trackItemAdded(fromCatalog);
-                            catalogPickRef.current = null;
-                            setName("");
-                            setAmount("");
-                            setNote("");
-                            setCategory("other");
-                            setCategoryChipsKey((key) => key + 1);
-                            showItemFooterToast({
-                              kind: "added",
-                              name: addedName,
-                              category: addedCategory,
-                              ...(addedAmount ? { amount: addedAmount } : {}),
-                              ...(addedNote ? { note: addedNote } : {}),
-                            });
-                            if (typeof listId === "string") {
-                              clearListProvisional(listId);
-                            }
-                          },
-                        },
-                      );
-                    }}
-                    style={{
-                      marginTop: spacing[4],
-                      backgroundColor: theme.primary,
-                      borderRadius: radius.md,
-                      paddingVertical: spacing[4],
-                      alignItems: "center",
-                      opacity: createItem.isPending || !name.trim() ? 0.6 : 1,
-                    }}
-                  >
-                    <Text style={{ ...typography.label, color: "#fff" }}>
-                      {createItem.isPending
-                        ? t("list.addingItem")
-                        : t("list.addItem")}
-                    </Text>
-                  </Pressable>
-                </View>
-              ) : null}
-            </View>
 
             {isAiReviewEnabled() && reviewOperations.length ? (
               <View
@@ -2508,9 +2509,21 @@ export default function ShoppingListScreen() {
                   <View style={{ marginTop: spacing[3] }}>
                     {itemCount > 0 ? (
                       filteredItems.length > 0 ? (
-                        filteredItems.map((item, index) => (
+                        filteredItems.map((item, index) => {
+                          const key = rowKeyOf(item);
+                          const freshOrder =
+                            freshRows?.keys.has(key) ? freshRowCounter++ : -1;
+                          return (
+                          <FreshRow
+                            key={key}
+                            highlight={
+                              freshRows && freshOrder >= 0
+                                ? { token: freshRows.token, order: freshOrder, kind: freshRows.kind }
+                                : null
+                            }
+                            rowRef={freshOrder === 0 ? firstFreshRowScrollRef : undefined}
+                          >
                           <ListItemRow
-                            key={item.id}
                             item={item}
                             showDivider={index < filteredItems.length - 1}
                             onMenuPress={
@@ -2518,8 +2531,18 @@ export default function ShoppingListScreen() {
                                 ? undefined
                                 : () => openItemMenu(item)
                             }
+                            onLongPress={
+                              isFinishedList
+                                ? undefined
+                                : () => {
+                                    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                    openItemMenu(item);
+                                  }
+                            }
                           />
-                        ))
+                          </FreshRow>
+                          );
+                        })
                       ) : (
                         <Text
                           style={{
@@ -2586,19 +2609,37 @@ export default function ShoppingListScreen() {
               }}
             />
 
-            <View style={{ marginTop: spacing[8] }}>
-              <CreateListOptionRow
-                icon="🗑"
-                title={t("list.delete")}
-                subtitle={t("history.deleteHint")}
-                tone="danger"
-                disabled={
-                  archiveList.isPending ||
-                  restoreMutation.isPending ||
-                  repeatMutation.isPending
-                }
-                onPress={confirmDeleteList}
-              />
+            <View style={{ marginTop: isFinishedList || hasAnyItems ? spacing[8] : 0 }}>
+              {!isFinishedList &&
+              hasAnyItems &&
+              !openedRightAfterCreate &&
+              typeof listId === "string" ? (
+                <CreateListOptionRow
+                  icon="✕"
+                  iconColor="#1E7F6E"
+                  title={t("list.finishList")}
+                  subtitle={t("list.finishListHint")}
+                  disabled={archiveList.isPending}
+                  onPress={() =>
+                    requestFinishList({ id: listId, name: listQuery.data?.name ?? "" })
+                  }
+                />
+              ) : null}
+              {/* A new empty list needs no delete button (owner, 2 XII): it fits the screen. */}
+              {isFinishedList || hasAnyItems ? (
+                <CreateListOptionRow
+                  icon="🗑"
+                  title={t("list.delete")}
+                  subtitle={t("history.deleteHint")}
+                  tone="danger"
+                  disabled={
+                    archiveList.isPending ||
+                    restoreMutation.isPending ||
+                    repeatMutation.isPending
+                  }
+                  onPress={confirmDeleteList}
+                />
+              ) : null}
               {isFinishedList ? (
                 <>
                   <CreateListOptionRow
@@ -2631,8 +2672,44 @@ export default function ShoppingListScreen() {
         </LoadingTransition>
         </NestableScreenScroll>
 
+        {startTipVisible && !hideStickyForComposer && footerHeight > 0 ? (
+          <View
+            accessibilityViewIsModal
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: footerHeight,
+              backgroundColor: TIP_DIM,
+              zIndex: 20,
+            }}
+          >
+            <View
+              style={{
+                position: "absolute",
+                left: spacing[5],
+                right: spacing[5],
+                bottom: spacing[4],
+              }}
+            >
+              <TipBubble
+                title={t("onboarding.startShoppingTitle")}
+                body={t("onboarding.startShoppingBody", {
+                  start: t("shoppingMode.startShopping"),
+                })}
+                primaryLabel={t("onboarding.gotIt")}
+                onPrimary={closeStartShoppingTip}
+                arrow="down"
+                arrowLeft={(windowWidth - spacing[5] * 2) / 2 - 8}
+              />
+            </View>
+          </View>
+        ) : null}
+
         {!hideStickyForComposer ? (
         <View
+          onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
           style={{
             borderTopWidth: 1,
             borderTopColor: theme.border,
@@ -2670,7 +2747,8 @@ export default function ShoppingListScreen() {
             >
               <Pressable
                 onPress={() => {
-                  if (isFinishedList) return;
+                  if (startTipVisible) closeStartShoppingTip();
+                  if (isFinishedList || hasUnsavedRows) return;
                   if (typeof listId === "string" && itemCount > 0) {
                     openTask(`/list/${listId}/shop`);
                   }
@@ -2678,6 +2756,7 @@ export default function ShoppingListScreen() {
                 disabled={
                   isFinishedList ||
                   itemCount === 0 ||
+                  hasUnsavedRows ||
                   mealGenerating ||
                   ingestMutation.isPending ||
                   applyMutation.isPending
@@ -2687,6 +2766,7 @@ export default function ShoppingListScreen() {
                   disabled:
                     isFinishedList ||
                     itemCount === 0 ||
+                    hasUnsavedRows ||
                     mealGenerating ||
                     ingestMutation.isPending ||
                     applyMutation.isPending,
@@ -2802,11 +2882,13 @@ export default function ShoppingListScreen() {
                     height: 56,
                     maxHeight: 56,
                     backgroundColor: theme.surface,
-                    borderRadius: radius.xl,
+                    // Same pill as "Zacznij zakupy": the button turns into the
+                    // message and back (owner, 2 XII).
+                    borderRadius: radius.full,
                     borderWidth: 1,
                     borderColor: theme.border,
                     paddingVertical: spacing[2],
-                    paddingHorizontal: spacing[3],
+                    paddingHorizontal: spacing[5],
                     // No elevation/shadow here: parent uses overflow:"hidden" for the
                     // L→R slide, which clips shadows into harsh side bands on Android.
                   }}
@@ -2915,6 +2997,9 @@ export default function ShoppingListScreen() {
         </View>
         ) : null}
       </View>
+
+
+      {finishListDialog}
 
       <RenameListSheet
         key={renameOpen ? `rename-${listId}` : "rename-closed"}

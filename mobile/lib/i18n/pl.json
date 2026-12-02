@@ -14,7 +14,8 @@
     "continue": "Kontynuuj",
     "back": "Wstecz",
     "return": "Powrót",
-    "tryAgain": "Spróbuj ponownie"
+    "tryAgain": "Spróbuj ponownie",
+    "aiBadge": "AI"
   },
   "appUpdate": {
     "title": "Nowa wersja Kangura jest dostępna",
@@ -38,10 +39,10 @@
     "seeAll": "Zobacz wszystkie",
     "quickActions": "Szybkie akcje",
     "quickClipboard": "Schowek",
-    "quickText": "Tekst",
+    "quickText": "Napisz",
     "quickHistory": "Historia",
-    "recentLists": "Ostatnie listy",
-    "recentEmpty": "Nie masz aktywnych list. Użyj szybkich akcji powyżej aby stworzyć listę zakupów",
+    "recentLists": "Otwarte listy",
+    "recentEmpty": "Nie masz otwartych list. Utwórz listę szybkimi akcjami powyżej.",
     "workspaceBannerA11y": "Przestrzeń {{name}}. Otwórz przestrzenie.",
     "activeWorkspace": "Aktywna przestrzeń",
     "updatedPrefix": "Zaktualizowana {{time}}",
@@ -67,7 +68,7 @@
     "onboardingCta": "Nowa lista",
     "onboardingAi": "Import z AI",
     "createSheetTitle": "Jak chcesz utworzyć listę zakupów?",
-    "createSheetSubtitle": "Ze zrzutu, kartki, nazwy dania albo kilku słów.",
+    "createSheetSubtitle": "Zacznij od pustej listy albo pozwól AI ją wypełnić.",
     "createAiSection": "Import AI",
     "createImage": "Obraz",
     "createImageHint": "Zdjęcie lub zrzut ekranu listy",
@@ -91,7 +92,7 @@
     "createFromHistoryHint": "Z Twoich ostatnich list zakupów",
     "createOr": "LUB",
     "createEmpty": "Pusta lista",
-    "createEmptyHint": "Zacznij od nowej, pustej listy",
+    "createEmptyHint": "Wpisz produkty sam, bez AI",
     "createVoice": "Głos (wkrótce)",
     "createVoiceHint": "Dodawaj produkty mówiąc",
     "comingSoon": "Wkrótce",
@@ -185,7 +186,16 @@
     "categoryOrderDragHandle": "Zmień kolejność kategorii",
     "categoryOrderMoveUp": "Przenieś kategorię w górę",
     "categoryOrderMoveDown": "Przenieś kategorię w dół",
-    "categoryOrderHintWeb": "Użyj strzałek, żeby ustawić kolejność alejek w sklepie."
+    "categoryOrderHintWeb": "Użyj strzałek, żeby ustawić kolejność alejek w sklepie.",
+    "composerTabManual": "Ręcznie",
+    "composerTabText": "Tekst, zdjęcie",
+    "composerTabRecipe": "Przepis",
+    "finishList": "Zakończ listę",
+    "finishListHint": "Do Zakończonych, bez zakupów",
+    "finishListTitle": "Zakończyć listę?",
+    "finishListBody": "„{{name}}” trafi do Zakończonych. Możesz ją potem powtórzyć albo przywrócić. Domownicy nie dostaną powiadomienia.",
+    "finishListConfirm": "Zakończ listę",
+    "finishListFailed": "Nie udało się zakończyć listy. Spróbuj ponownie."
   },
   "catalogHold": {
     "hint": "Przytrzymaj, żeby dopisać ilość lub notatkę",
@@ -293,7 +303,7 @@
   "ai": {
     "title": "Import AI",
     "quickAddTitle": "Utwórz listę z AI ✨",
-    "addWithAiTitle": "Dodaj z AI ✨",
+    "addWithAiTitle": "Dodaj z tekstu lub obrazu",
     "quickAddSubtitle": "Zapisz produkty po przecinku albo wpisz gotowe danie. Dania rozpiszemy na składniki.",
     "textPlaceholder": "np. mleko, jajka albo składniki na pierogi",
     "dictateStart": "Dyktuj mikrofonem",
@@ -402,7 +412,7 @@
     "mealProposalMissing": "Nie znaleziono propozycji dania.",
     "mealProposalBackToList": "Wróć do listy",
     "mealProposalSectionTitle": "Utwórz listę z przepisu z AI ✨",
-    "addFromRecipeTitle": "Dodaj z przepisu z AI ✨",
+    "addFromRecipeTitle": "Dodaj z przepisu",
     "mealProposalUncheckHint": "Odznacz składniki, które już masz w domu.",
     "textReviewTitle": "Sprawdź przed dodaniem",
     "textReviewSubtitle": "Odznacz to, czego nie chcesz.",
@@ -417,7 +427,8 @@
     "textReviewRejectWish": "Odrzuć propozycje",
     "textReviewRejected": "{{name}}: odrzucone",
     "textReviewRestore": "Przywróć",
-    "textReviewAddNothing": "Nic nie dodawaj"
+    "textReviewAddNothing": "Nic nie dodawaj",
+    "textReviewMoreBelow": "Przewiń, jest więcej"
   },
   "categories": {
     "fruit": "Owoce",
@@ -1201,7 +1212,9 @@
     "reportBug": "Zgłoś błąd",
     "reportBugSubtitle": "Pomóż nam ulepszać aplikację",
     "sendFeedback": "Wyślij opinię",
-    "sendFeedbackSubtitle": "Twoje zdanie jest dla nas ważne"
+    "sendFeedbackSubtitle": "Twoje zdanie jest dla nas ważne",
+    "showGuide": "Pokaż przewodnik",
+    "showGuideSubtitle": "Krótkie wprowadzenie do Kangura"
   },
   "workspaceBrowser": {
     "title": "Przegląd przestrzeni",
@@ -1371,5 +1384,28 @@
     "retry": "Spróbuj jeszcze raz",
     "back": "Wróć do Kangura",
     "target": "Trafi do przestrzeni „{{name}}”. Chcesz inną? Anuluj, zmień przestrzeń i stuknij link jeszcze raz."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Tu tworzysz listę",
+      "fabBody": "Plus na dole otwiera nową listę zakupów. Jest na każdym ekranie.",
+      "emptyBody": "Wpisujesz produkty sam, jak na kartce. Ta opcja nie używa AI.",
+      "aiTitle": "AI wypełni listę za Ciebie",
+      "aiBody": "Opcje z plakietką AI zrobią listę ze zdjęcia kartki, zrzutu ekranu, kilku słów albo przepisu.",
+      "householdTitle": "Zakupy z domownikami",
+      "householdBodyInvite": "Zaproś domowników do przestrzeni „{{name}}”. Wszyscy widzą tę samą listę i to, co już kupione.",
+      "householdBodyShared": "Wszyscy w przestrzeni „{{name}}” widzą tę samą listę i to, co już kupione.",
+      "next": "Dalej",
+      "skip": "Pomiń",
+      "later": "Później",
+      "createFirstList": "Utwórz pierwszą listę",
+      "createList": "Utwórz listę",
+      "stepOf": "{{step}} z {{total}}"
+    },
+    "firstItemTip": "Wpisz produkt i stuknij +. Kangur sam przypisze dział, na przykład {{fruit}} albo {{dairy}}. Przytrzymaj produkt, aby dodać ilość albo notatkę.",
+    "ok": "OK",
+    "startShoppingTitle": "Gdy jesteś w sklepie",
+    "startShoppingBody": "Stuknij „{{start}}”. Produkty ułożą się według działów, a domownicy zobaczą, co już kupione.",
+    "gotIt": "Rozumiem"
   }
 }

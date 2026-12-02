@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -181,14 +181,23 @@ function OutlineButton({ label, onPress }: { label: string; onPress: () => void 
   );
 }
 
-function TextButton({ label, onPress }: { label: string; onPress: () => void }) {
+function TextButton({
+  label,
+  onPress,
+  color = CHECKED,
+}: {
+  label: string;
+  onPress: () => void;
+  /** Green for "Przywróć"; rejecting is not a go-ahead, so it is not green (2 XII). */
+  color?: string;
+}) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }}
     >
-      <Text style={{ ...typography.label, color: CHECKED }}>{label}</Text>
+      <Text style={{ ...typography.label, color }}>{label}</Text>
     </Pressable>
   );
 }
@@ -244,6 +253,20 @@ export function TextProposalReview({ visible, proposal, busy, onConfirm, onCance
     </Text>
   );
 
+  // Many dishes and ideas run past the footer: a pill says there is more
+  // below until the person gets there (owner, 2 XII).
+  const scrollRef = useRef<ScrollView>(null);
+  const metricsRef = useRef({ viewport: 0, content: 0, offset: 0, footer: 0 });
+  const [moreBelow, setMoreBelow] = useState(false);
+  const bottomPad = insets.bottom + 160;
+  const updateMoreBelow = () => {
+    const m = metricsRef.current;
+    const visibleBottom = m.offset + m.viewport - m.footer;
+    const hidden = m.content - bottomPad - visibleBottom;
+    const next = m.viewport > 0 && hidden > 24;
+    setMoreBelow((current) => (current === next ? current : next));
+  };
+
   const card = {
     borderWidth: 1,
     borderColor: theme.border,
@@ -287,9 +310,23 @@ export function TextProposalReview({ visible, proposal, busy, onConfirm, onCance
         </View>
 
         <ScrollView
+          ref={scrollRef}
+          scrollEventThrottle={64}
+          onLayout={(event) => {
+            metricsRef.current.viewport = event.nativeEvent.layout.height;
+            updateMoreBelow();
+          }}
+          onContentSizeChange={(_width, height) => {
+            metricsRef.current.content = height;
+            updateMoreBelow();
+          }}
+          onScroll={(event) => {
+            metricsRef.current.offset = event.nativeEvent.contentOffset.y;
+            updateMoreBelow();
+          }}
           contentContainerStyle={{
             paddingHorizontal: spacing[5],
-            paddingBottom: insets.bottom + 160,
+            paddingBottom: bottomPad,
           }}
         >
           {proposal?.shoppingContext?.title ? (
@@ -408,13 +445,54 @@ export function TextProposalReview({ visible, proposal, busy, onConfirm, onCance
                 <TextButton
                   label={isDish ? t("ai.mealProposalReject") : t("ai.textReviewRejectWish")}
                   onPress={() => toggleReject(group.groupId)}
+                  color={theme.danger}
                 />
               </View>
             );
           })}
         </ScrollView>
 
+        {moreBelow ? (
+          <Pressable
+            onPress={() => {
+              const m = metricsRef.current;
+              scrollRef.current?.scrollTo({
+                y: m.offset + Math.max(120, (m.viewport - m.footer) * 0.8),
+                animated: true,
+              });
+            }}
+            accessibilityRole="button"
+            style={{
+              position: "absolute",
+              alignSelf: "center",
+              bottom: metricsRef.current.footer + spacing[3],
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing[2],
+              minHeight: 40,
+              paddingHorizontal: spacing[4],
+              borderRadius: radius.full,
+              backgroundColor: theme.text,
+              shadowColor: "#08121C",
+              shadowOpacity: 0.2,
+              shadowRadius: 10,
+              shadowOffset: { width: 0, height: 4 },
+              elevation: 6,
+              zIndex: 5,
+            }}
+          >
+            <Text style={{ color: theme.bg, fontSize: 16, lineHeight: 18 }}>↓</Text>
+            <Text style={{ ...typography.caption, fontWeight: "600", color: theme.bg }}>
+              {t("ai.textReviewMoreBelow")}
+            </Text>
+          </Pressable>
+        ) : null}
+
         <View
+          onLayout={(event) => {
+            metricsRef.current.footer = event.nativeEvent.layout.height;
+            updateMoreBelow();
+          }}
           style={{
             position: "absolute",
             left: 0,

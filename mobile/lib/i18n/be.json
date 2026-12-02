@@ -14,7 +14,8 @@
     "continue": "Працягнуць",
     "back": "Назад",
     "return": "Назад",
-    "tryAgain": "Паспрабаваць зноў"
+    "tryAgain": "Паспрабаваць зноў",
+    "aiBadge": "AI"
   },
   "appUpdate": {
     "title": "Даступная новая версія Kangur",
@@ -38,10 +39,10 @@
     "seeAll": "Глядзець усё",
     "quickActions": "Хуткія дзеянні",
     "quickClipboard": "Буфер абмену",
-    "quickText": "Тэкст",
+    "quickText": "Напісаць",
     "quickHistory": "Гісторыя",
-    "recentLists": "Апошнія спісы",
-    "recentEmpty": "Няма актыўных спісаў. Скарыстайся хуткімі дзеяннямі вышэй, каб стварыць спіс пакупак",
+    "recentLists": "Адкрытыя спісы",
+    "recentEmpty": "Няма адкрытых спісаў. Скарыстайся хуткімі дзеяннямі вышэй, каб стварыць спіс пакупак.",
     "workspaceBannerA11y": "Прастора {{name}}. Адкрыць прасторы.",
     "activeWorkspace": "Актыўная прастора",
     "updatedPrefix": "Абноўлена {{time}}",
@@ -67,7 +68,7 @@
     "onboardingCta": "Новы спіс",
     "onboardingAi": "Імпарт з дапамогай AI",
     "createSheetTitle": "Як ты хочаш стварыць спіс пакупак?",
-    "createSheetSubtitle": "Са скрыншота, папяровага спіса, назвы стравы або пары слоў.",
+    "createSheetSubtitle": "Пачні з пустога спісу або дай AI яго запоўніць.",
     "createAiSection": "Імпарт з дапамогай AI",
     "createImage": "Выява",
     "createImageHint": "Фота або скрыншот спісу",
@@ -91,7 +92,7 @@
     "createFromHistoryHint": "З вашых нядаўніх спісаў пакупак",
     "createOr": "АБО",
     "createEmpty": "Пусты спіс",
-    "createEmptyHint": "Пачні з новага пустога спісу",
+    "createEmptyHint": "Упішы тавары сам, без AI",
     "createVoice": "Голас (хутка)",
     "createVoiceHint": "Дадавай тавары голасам",
     "comingSoon": "Хутка",
@@ -185,7 +186,16 @@
     "categoryOrderDragHandle": "Змяніць парадак катэгорыі",
     "categoryOrderMoveUp": "Перамясціць катэгорыю ўверх",
     "categoryOrderMoveDown": "Перамясціць катэгорыю ўніз",
-    "categoryOrderHintWeb": "Выкарыстоўвайце стрэлкі, каб задаць парадак радоў у краме."
+    "categoryOrderHintWeb": "Выкарыстоўвайце стрэлкі, каб задаць парадак радоў у краме.",
+    "composerTabManual": "Уручную",
+    "composerTabText": "Тэкст, фота",
+    "composerTabRecipe": "Рэцэпт",
+    "finishList": "Завяршыць спіс",
+    "finishListHint": "У завершаныя, без пакупак",
+    "finishListTitle": "Завяршыць спіс?",
+    "finishListBody": "«{{name}}» пяройдзе ў завершаныя. Яго можна потым паўтарыць або аднавіць. Хатнія не атрымаюць апавяшчэнне.",
+    "finishListConfirm": "Завяршыць спіс",
+    "finishListFailed": "Не ўдалося завяршыць спіс. Паспрабуй яшчэ раз."
   },
   "catalogHold": {
     "hint": "Утрымлівайце, каб дадаць колькасць або нататку",
@@ -293,7 +303,7 @@
   "ai": {
     "title": "Імпарт з дапамогай AI",
     "quickAddTitle": "Ствары спіс з дапамогай AI ✨",
-    "addWithAiTitle": "Дадаць з дапамогай AI ✨",
+    "addWithAiTitle": "Дадаць з тэксту або выявы",
     "quickAddSubtitle": "Напішы тавары праз коску або страву. Стравы распішам на інгрэдыенты.",
     "textPlaceholder": "напрыклад малако, яйкі або прадукты для бліноў",
     "dictateStart": "Дыктаваць у мікрафон",
@@ -388,7 +398,7 @@
     "mealProposalCreditsError": "Вы выкарысталі ўсе бясплатныя выкарыстанні AI. Premium адкрывае неабмежаваныя прапановы страў.",
     "mealProposalGenerating": "Генерацыя…",
     "mealProposalSectionTitle": "Стварыць спіс з рэцэпта з AI ✨",
-    "addFromRecipeTitle": "Дадаць з рэцэпта з AI ✨",
+    "addFromRecipeTitle": "Дадаць з рэцэпта",
     "insufficientCreditsAmount_few": "{{count}} выкарыстанні",
     "insufficientCreditsAmount_many": "{{count}} выкарыстанняў",
     "suggestAccepted_few": "✓ Дададзена ў спіс ({{count}})",
@@ -417,7 +427,8 @@
     "textReviewRejectWish": "Адхіліць прапановы",
     "textReviewRejected": "{{name}}: адхілена",
     "textReviewRestore": "Вярнуць",
-    "textReviewAddNothing": "Нічога не дадаваць"
+    "textReviewAddNothing": "Нічога не дадаваць",
+    "textReviewMoreBelow": "Пракруці, ёсць яшчэ"
   },
   "categories": {
     "fruit": "Садавіна",
@@ -1201,7 +1212,9 @@
     "reportBug": "Паведаміць пра памылку",
     "reportBugSubtitle": "Дапамажыце палепшыць праграму",
     "sendFeedback": "Адправіць водгук",
-    "sendFeedbackSubtitle": "Ваша думка для нас важная"
+    "sendFeedbackSubtitle": "Ваша думка для нас важная",
+    "showGuide": "Паказаць падказкі",
+    "showGuideSubtitle": "Кароткае знаёмства з Kangur"
   },
   "workspaceBrowser": {
     "title": "Агляд прастораў",
@@ -1371,5 +1384,28 @@
     "retry": "Паспрабаваць яшчэ раз",
     "back": "Вярнуцца ў Kangur",
     "target": "Ён трапіць у прастору «{{name}}». Трэба іншая? Скасуй, змяні прастору і зноў націсні спасылку."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Тут ствараецца спіс",
+      "fabBody": "Плюс унізе адкрывае новы спіс пакупак. Ён ёсць на кожным экране.",
+      "emptyBody": "Ты ўпісваеш тавары сам, як на паперы. Гэты варыянт не выкарыстоўвае AI.",
+      "aiTitle": "AI запоўніць спіс за цябе",
+      "aiBody": "Варыянты са значком AI зробяць спіс з фота запіскі, скрыншота, пары слоў або рэцэпта.",
+      "householdTitle": "Пакупкі разам з сям'ёй",
+      "householdBodyInvite": "Запрасі хатніх у «{{name}}». Усе бачаць той самы спіс і што ўжо куплена.",
+      "householdBodyShared": "Усе ў «{{name}}» бачаць той самы спіс і што ўжо куплена.",
+      "next": "Далей",
+      "skip": "Прапусціць",
+      "later": "Пазней",
+      "createFirstList": "Стварыць першы спіс",
+      "createList": "Стварыць спіс",
+      "stepOf": "{{step}} з {{total}}"
+    },
+    "firstItemTip": "Упішы тавар і націсні +. Kangur сам выбера аддзел, напрыклад {{fruit}} або {{dairy}}. Утрымлівай тавар, каб дадаць колькасць або нататку.",
+    "ok": "OK",
+    "startShoppingTitle": "Калі ты ў краме",
+    "startShoppingBody": "Націсні «{{start}}». Тавары выбудуюцца па аддзелах, а хатнія ўбачаць, што ўжо куплена.",
+    "gotIt": "Зразумела"
   }
 }

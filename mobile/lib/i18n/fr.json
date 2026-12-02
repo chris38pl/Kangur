@@ -14,7 +14,8 @@
     "continue": "Continuer",
     "back": "Retour",
     "return": "Retour",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "aiBadge": "IA"
   },
   "appUpdate": {
     "title": "Une nouvelle version de Kangur est disponible",
@@ -38,10 +39,10 @@
     "seeAll": "Tout voir",
     "quickActions": "Actions rapides",
     "quickClipboard": "Presse-papiers",
-    "quickText": "Texte",
+    "quickText": "Écrire",
     "quickHistory": "Historique",
-    "recentLists": "Listes récentes",
-    "recentEmpty": "Vous n'avez aucune liste active. Utilisez les actions rapides ci-dessus pour créer une liste de courses",
+    "recentLists": "Listes ouvertes",
+    "recentEmpty": "Vous n'avez aucune liste ouverte. Utilisez les actions rapides ci-dessus pour créer une liste de courses.",
     "workspaceBannerA11y": "Espace {{name}}. Ouvrir les espaces.",
     "activeWorkspace": "Espace actif",
     "updatedPrefix": "Mis à jour {{time}}",
@@ -59,7 +60,7 @@
     "onboardingCta": "Nouvelle liste",
     "onboardingAi": "Importer avec l'IA",
     "createSheetTitle": "Comment souhaitez-vous créer votre liste de courses ?",
-    "createSheetSubtitle": "À partir d’une capture, d’un papier, d’un plat ou de quelques mots.",
+    "createSheetSubtitle": "Commencez par une liste vide ou laissez l’IA la remplir.",
     "createAiSection": "Import IA",
     "createImage": "Image",
     "createImageHint": "Photo ou capture d'écran d'une liste",
@@ -83,7 +84,7 @@
     "createFromHistoryHint": "À partir de vos listes récentes",
     "createOr": "OU",
     "createEmpty": "Liste vide",
-    "createEmptyHint": "Commencer avec une nouvelle liste vide",
+    "createEmptyHint": "Saisissez les produits vous-même, sans IA",
     "createVoice": "Voix (bientôt)",
     "createVoiceHint": "Ajouter des produits en parlant",
     "comingSoon": "Bientôt disponible",
@@ -173,7 +174,16 @@
     "categoryOrderDragHandle": "Réordonner la catégorie",
     "categoryOrderMoveUp": "Monter la catégorie",
     "categoryOrderMoveDown": "Descendre la catégorie",
-    "categoryOrderHintWeb": "Utilisez les flèches pour définir l'ordre des rayons en magasin."
+    "categoryOrderHintWeb": "Utilisez les flèches pour définir l'ordre des rayons en magasin.",
+    "composerTabManual": "Manuel",
+    "composerTabText": "Texte, photo",
+    "composerTabRecipe": "Recette",
+    "finishList": "Terminer la liste",
+    "finishListHint": "Vers Terminées, sans courses",
+    "finishListTitle": "Terminer la liste ?",
+    "finishListBody": "« {{name}} » passe dans Terminées. Vous pourrez la refaire ou la restaurer. Votre foyer ne reçoit pas de notification.",
+    "finishListConfirm": "Terminer la liste",
+    "finishListFailed": "Impossible de terminer la liste. Réessayez."
   },
   "catalogHold": {
     "hint": "Maintenez appuyé pour ajouter une quantité ou une note",
@@ -275,7 +285,7 @@
   "ai": {
     "title": "Import IA",
     "quickAddTitle": "Créer une liste avec l'IA ✨",
-    "addWithAiTitle": "Ajouter avec l'IA ✨",
+    "addWithAiTitle": "Ajouter depuis un texte ou une image",
     "quickAddSubtitle": "Saisissez des produits séparés par des virgules ou un plat. Nous transformons les plats en ingrédients.",
     "textPlaceholder": "ex. lait, œufs ou ingrédients pour des crêpes",
     "dictateStart": "Dicter au micro",
@@ -368,7 +378,7 @@
     "mealProposalCreditsError": "Vous avez utilisé tous les usages IA gratuits. Premium débloque les propositions de repas illimitées.",
     "mealProposalGenerating": "Génération…",
     "mealProposalSectionTitle": "Créer une liste à partir d’une recette avec l’IA ✨",
-    "addFromRecipeTitle": "Ajouter depuis une recette avec l'IA ✨",
+    "addFromRecipeTitle": "Ajouter depuis une recette",
     "mealProposalUncheckHint": "Décochez les ingrédients que vous avez déjà chez vous.",
     "textReviewTitle": "Vérifiez avant d'ajouter",
     "textReviewSubtitle": "Décochez ce que vous ne voulez pas.",
@@ -383,7 +393,8 @@
     "textReviewRejectWish": "Rejeter les suggestions",
     "textReviewRejected": "{{name}} : rejeté",
     "textReviewRestore": "Restaurer",
-    "textReviewAddNothing": "Ne rien ajouter"
+    "textReviewAddNothing": "Ne rien ajouter",
+    "textReviewMoreBelow": "Faites défiler, il y a plus"
   },
   "categories": {
     "fruit": "Fruits",
@@ -1153,7 +1164,9 @@
     "reportBug": "Signaler un bug",
     "reportBugSubtitle": "Aidez-nous à améliorer l’app",
     "sendFeedback": "Envoyer un avis",
-    "sendFeedbackSubtitle": "Votre avis compte pour nous"
+    "sendFeedbackSubtitle": "Votre avis compte pour nous",
+    "showGuide": "Afficher le guide",
+    "showGuideSubtitle": "Une courte présentation de Kangur"
   },
   "workspaceBrowser": {
     "title": "Aperçu des espaces",
@@ -1321,5 +1334,28 @@
     "retry": "Réessayer",
     "back": "Retour à Kangur",
     "target": "Elle ira dans l'espace « {{name}} ». Vous en voulez un autre ? Annulez, changez d'espace et touchez à nouveau le lien."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Créez une liste ici",
+      "fabBody": "Le plus en bas ouvre une nouvelle liste de courses. Il est sur chaque écran.",
+      "emptyBody": "Vous saisissez les produits vous-même, comme sur papier. Cette option n’utilise pas l’IA.",
+      "aiTitle": "L’IA remplit la liste pour vous",
+      "aiBody": "Les options avec le badge IA créent une liste à partir d’une photo de papier, d’une capture d’écran, de quelques mots ou d’une recette.",
+      "householdTitle": "Les courses en famille",
+      "householdBodyInvite": "Invitez votre foyer dans « {{name}} ». Tout le monde voit la même liste et ce qui est déjà acheté.",
+      "householdBodyShared": "Tout le monde dans « {{name}} » voit la même liste et ce qui est déjà acheté.",
+      "next": "Suivant",
+      "skip": "Passer",
+      "later": "Plus tard",
+      "createFirstList": "Créer ma première liste",
+      "createList": "Créer une liste",
+      "stepOf": "{{step}} sur {{total}}"
+    },
+    "firstItemTip": "Saisissez un produit et touchez +. Kangur choisit le rayon pour vous, par exemple {{fruit}} ou {{dairy}}. Maintenez un produit pour ajouter une quantité ou une note.",
+    "ok": "OK",
+    "startShoppingTitle": "Quand vous êtes au magasin",
+    "startShoppingBody": "Touchez « {{start}} ». Les produits se rangent par rayon, et votre foyer voit ce qui est déjà acheté.",
+    "gotIt": "Compris"
   }
 }

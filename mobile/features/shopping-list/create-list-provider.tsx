@@ -53,6 +53,8 @@ import { persistShoppingListsCache } from "@/lib/query/persist-bootstrap";
 
 type CreateListContextValue = {
   openCreateList: () => void;
+  /** The "Nowa lista" sheet is open (the Start guide waits for it). */
+  sheetOpen: boolean;
   createAndOpen: (
     path: CreateListPath,
     options?: { imageSource?: "camera" | "library" },
@@ -284,8 +286,8 @@ export function CreateListProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ openCreateList, createAndOpen }),
-    [openCreateList, createAndOpen],
+    () => ({ openCreateList, createAndOpen, sheetOpen }),
+    [openCreateList, createAndOpen, sheetOpen],
   );
 
   return (
