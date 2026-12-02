@@ -216,12 +216,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           organization: process.env.SENTRY_ORG ?? undefined,
           project: process.env.SENTRY_PROJECT ?? undefined,
           // Source-map upload: SENTRY_ORG + SENTRY_PROJECT + SENTRY_AUTH_TOKEN on EAS.
-          // With R8 the Android stack traces are obfuscated: the Sentry Gradle
-          // plugin uploads mapping.txt with every release build (same token).
+          // The Sentry Gradle plugin uploads native symbols and puts a ProGuard UUID
+          // into the app. It does not upload mapping.txt: that upload answered 404
+          // "Project does not exist" on EAS (1 XII) and failed the build, while JS
+          // source maps and native symbols with the same token went through.
+          // mapping.txt stays an EAS build artifact (eas.json) for Play Console and
+          // can be sent to Sentry by hand: sentry-cli upload-proguard --uuid <UUID>.
           experimental_android: {
             enableAndroidGradlePlugin: true,
             includeProguardMapping: true,
-            autoUploadProguardMapping: true,
+            autoUploadProguardMapping: false,
           },
         },
       ],
