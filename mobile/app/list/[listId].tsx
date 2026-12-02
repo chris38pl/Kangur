@@ -314,6 +314,11 @@ export default function ShoppingListScreen() {
   } | null>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
+  /**
+   * The visit right after the list was made (sheet, quick action, AI import):
+   * nobody wants to finish it then, so "Zakończ listę" waits for a later visit.
+   */
+  const [openedRightAfterCreate, setOpenedRightAfterCreate] = useState(false);
   // Variant A (2 XII 2026): tabs instead of three folding sections.
   const [composerTab, setComposerTab] = useState<ComposerTab>("manual");
   const [photoSourceOpen, setPhotoSourceOpen] = useState(false);
@@ -1249,6 +1254,7 @@ export default function ShoppingListScreen() {
     const focus = takePendingListFocus(listId) ?? draft?.focus ?? null;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
+      if (draft || focus) setOpenedRightAfterCreate(true);
       if (draft?.aiText) setAiText(draft.aiText);
       if (focus === "ai") setComposerTab("text");
       if (focus === "meal") setComposerTab("recipe");
@@ -1274,6 +1280,7 @@ export default function ShoppingListScreen() {
     if (importCount == null && !shouldScroll) return;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
+      if (importCount != null) setOpenedRightAfterCreate(true);
       if (shouldScroll) {
         requestScrollToItems();
       }
@@ -2606,7 +2613,10 @@ export default function ShoppingListScreen() {
             />
 
             <View style={{ marginTop: isFinishedList || hasAnyItems ? spacing[8] : 0 }}>
-              {!isFinishedList && hasAnyItems && typeof listId === "string" ? (
+              {!isFinishedList &&
+              hasAnyItems &&
+              !openedRightAfterCreate &&
+              typeof listId === "string" ? (
                 <CreateListOptionRow
                   icon="✕"
                   iconColor="#1E7F6E"
