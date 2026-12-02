@@ -1403,7 +1403,7 @@
       "stepOf": "{{step}} z {{total}}"
     },
     "firstItemTipTap": "Wpisz produkt i stuknij",
-    "firstItemTipAisle": "Kangur sam przypisze dział, na przykład {{fruit}} albo {{dairy}}.",
+    "firstItemTipAisle": "Kangur sam przypisze kategorię",
     "ok": "OK",
     "startShoppingTitle": "Gdy jesteś w sklepie",
     "startShoppingBody": "Stuknij „{{start}}”. Produkty ułożą się według działów, a domownicy zobaczą, co już kupione.",

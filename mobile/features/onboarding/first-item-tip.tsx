@@ -68,10 +68,7 @@ export function FirstItemTip({ onDismiss }: { onDismiss: () => void }) {
           </View>
         </Text>
         <Text style={{ ...typography.body, color: palette.text, marginTop: spacing[1] }}>
-          {t("onboarding.firstItemTipAisle", {
-            fruit: t("categories.fruit"),
-            dairy: t("categories.dairy"),
-          })}
+          {t("onboarding.firstItemTipAisle")}
         </Text>
       </View>
       <Pressable

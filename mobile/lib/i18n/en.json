@@ -1353,7 +1353,7 @@
       "stepOf": "{{step}} of {{total}}"
     },
     "firstItemTipTap": "Type a product and tap",
-    "firstItemTipAisle": "Kangur picks the aisle for you, for example {{fruit}} or {{dairy}}.",
+    "firstItemTipAisle": "Kangur picks the category for you",
     "ok": "OK",
     "startShoppingTitle": "When you are in the shop",
     "startShoppingBody": "Tap “{{start}}”. Products line up by aisle, and your household sees what is already bought.",

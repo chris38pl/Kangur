@@ -1403,7 +1403,7 @@
       "stepOf": "{{step}} z {{total}}"
     },
     "firstItemTipTap": "Napiš produkt a klepni na",
-    "firstItemTipAisle": "Kangur sám vybere oddělení, třeba {{fruit}} nebo {{dairy}}.",
+    "firstItemTipAisle": "Kangur sám přiřadí kategorii",
     "ok": "OK",
     "startShoppingTitle": "Až budeš v obchodě",
     "startShoppingBody": "Klepni na „{{start}}“. Produkty se seřadí podle oddělení a domácnost uvidí, co už je koupené.",
