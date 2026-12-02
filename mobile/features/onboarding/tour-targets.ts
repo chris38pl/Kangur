@@ -9,7 +9,6 @@ export type TourTargetName =
   | "fab"
   | "quickActions"
   | "emptyAction"
-  | "aiCredits"
   | "workspace"
   | "startShopping";
 

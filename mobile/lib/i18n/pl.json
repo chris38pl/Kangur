@@ -1382,7 +1382,6 @@
       "emptyBody": "Wpisujesz produkty sam, jak na kartce. Ta opcja nie używa AI.",
       "aiTitle": "AI wypełni listę za Ciebie",
       "aiBody": "Opcje z plakietką AI zrobią listę ze zdjęcia kartki, zrzutu ekranu, kilku słów albo przepisu.",
-      "aiCredits": "Licznik pod spodem pokazuje, ile darmowych użyć AI Ci zostało.",
       "householdTitle": "Zakupy z domownikami",
       "householdBodyInvite": "Zaproś domowników do przestrzeni „{{name}}”. Wszyscy widzą tę samą listę i to, co już kupione.",
       "householdBodyShared": "Wszyscy w przestrzeni „{{name}}” widzą tę samą listę i to, co już kupione.",

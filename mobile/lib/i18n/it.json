@@ -1332,7 +1332,6 @@
       "emptyBody": "Scrivi tu i prodotti, come su un foglietto. Questa opzione non usa l’AI.",
       "aiTitle": "L’AI riempie la lista per te",
       "aiBody": "Le opzioni con il badge AI fanno una lista da una foto del foglietto, uno screenshot, poche parole o una ricetta.",
-      "aiCredits": "Il contatore qui sotto mostra quanti usi AI gratuiti ti restano.",
       "householdTitle": "La spesa con chi vive con te",
       "householdBodyInvite": "Invita chi vive con te in «{{name}}». Tutti vedono la stessa lista e cosa è già stato comprato.",
       "householdBodyShared": "Tutti in «{{name}}» vedono la stessa lista e cosa è già stato comprato.",

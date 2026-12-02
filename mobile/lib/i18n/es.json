@@ -1332,7 +1332,6 @@
       "emptyBody": "Escribes los productos tú, como en un papel. Esta opción no usa IA.",
       "aiTitle": "La IA llena la lista por ti",
       "aiBody": "Las opciones con la insignia IA crean una lista a partir de la foto de una nota, una captura, unas palabras o una receta.",
-      "aiCredits": "El contador de abajo muestra cuántos usos de IA gratis te quedan.",
       "householdTitle": "Compras en casa",
       "householdBodyInvite": "Invita a los de casa a «{{name}}». Todos ven la misma lista y lo que ya se compró.",
       "householdBodyShared": "Todos en «{{name}}» ven la misma lista y lo que ya se compró.",

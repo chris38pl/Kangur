@@ -1332,7 +1332,6 @@
       "emptyBody": "Du tippst die Produkte selbst ein, wie auf einem Zettel. Diese Option nutzt keine KI.",
       "aiTitle": "Die KI füllt die Liste für dich",
       "aiBody": "Optionen mit dem KI-Abzeichen machen eine Liste aus einem Foto vom Zettel, einem Screenshot, ein paar Worten oder einem Rezept.",
-      "aiCredits": "Der Zähler darunter zeigt, wie viele kostenlose KI-Nutzungen du noch hast.",
       "householdTitle": "Einkaufen mit deinem Haushalt",
       "householdBodyInvite": "Lade deinen Haushalt in „{{name}}“ ein. Alle sehen dieselbe Liste und was schon gekauft ist.",
       "householdBodyShared": "Alle in „{{name}}“ sehen dieselbe Liste und was schon gekauft ist.",

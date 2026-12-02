@@ -34,7 +34,7 @@ type Step = {
 const STEPS: Step[] = [
   { key: "fab", targets: ["fab"], round: true },
   { key: "empty", targets: ["emptyAction"] },
-  { key: "ai", targets: ["quickActions", "aiCredits"], startAfter: "emptyAction" },
+  { key: "ai", targets: ["quickActions"], startAfter: "emptyAction" },
   { key: "household", targets: ["workspace"] },
 ];
 
@@ -199,11 +199,6 @@ export function HomeTour({
       sharedWorkspace ? "onboarding.tour.householdBodyShared" : "onboarding.tour.householdBodyInvite",
       { name: workspaceName },
     );
-  } else if (step.key === "ai") {
-    // Premium has no counter on Start, so the sentence about it shows only with one.
-    body = hasTourTarget("aiCredits")
-      ? `${t("onboarding.tour.aiBody")} ${t("onboarding.tour.aiCredits")}`
-      : t("onboarding.tour.aiBody");
   } else {
     body = t(`onboarding.tour.${step.key}Body`);
   }

@@ -373,7 +373,6 @@ export default function HomeScreen() {
   const quickActionsTarget = useTourTarget("quickActions");
   const emptyActionTarget = useTourTarget("emptyAction");
   const quickActionsScrollRef = useRef<ScrollView>(null);
-  const aiCreditsTarget = useTourTarget("aiCredits");
   const workspaceTarget = useTourTarget("workspace");
 
   useFocusEffect(
@@ -772,8 +771,6 @@ export default function HomeScreen() {
             </View>
             {credits && !credits.unlimited ? (
               <Pressable
-                ref={aiCreditsTarget}
-                collapsable={false}
                 onPress={() => router.push(premiumHref("home_credits"))}
                 accessibilityRole="button"
                 accessibilityLabel={t("billing.upgradeCta")}
