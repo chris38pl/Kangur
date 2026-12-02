@@ -2608,7 +2608,8 @@ export default function ShoppingListScreen() {
             <View style={{ marginTop: isFinishedList || hasAnyItems ? spacing[8] : 0 }}>
               {!isFinishedList && hasAnyItems && typeof listId === "string" ? (
                 <CreateListOptionRow
-                  icon="📥"
+                  icon="✕"
+                  iconColor="#1E7F6E"
                   title={t("list.finishList")}
                   subtitle={t("list.finishListHint")}
                   disabled={archiveList.isPending}

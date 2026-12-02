@@ -354,7 +354,8 @@ export function HistoryActionsSheet({
                   subtitle={t("list.finishListHint")}
                   onPress={onFinish}
                   tone="neutral"
-                  fallback="📥"
+                  fallback="✕"
+                  iconColor="#1E7F6E"
                 />
               ) : null}
               <ActionRow

@@ -18,6 +18,8 @@ type Props = {
   badge?: string;
   /** Uses a free AI use: small "AI" pill on the icon. */
   ai?: boolean;
+  /** For a plain symbol icon (e.g. "✕"); emoji keep their own colors. */
+  iconColor?: string;
   onPress: () => void;
 };
 
@@ -31,6 +33,7 @@ export function CreateListOptionRow({
   tone = "default",
   badge,
   ai = false,
+  iconColor,
   onPress,
 }: Props) {
   const { t } = useTranslation();
@@ -76,7 +79,9 @@ export function CreateListOptionRow({
           justifyContent: "center",
         }}
       >
-        <Text style={{ fontSize: 20 }}>{icon}</Text>
+        <Text style={{ fontSize: 20, ...(iconColor ? { color: iconColor, fontWeight: "700" as const } : null) }}>
+          {icon}
+        </Text>
         {ai ? <AiBadgeOnIcon ringColor={theme.surface} /> : null}
       </View>
 
