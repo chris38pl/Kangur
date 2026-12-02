@@ -177,8 +177,7 @@
     "categoryOrderHintWeb": "Use the arrows to set aisle order for the store.",
     "composerTabManual": "Manual",
     "composerTabText": "Text, photo",
-    "composerTabRecipe": "Recipe",
-    "holdToEditHint": "Hold a product on the list to add an amount or a note, or to change the aisle."
+    "composerTabRecipe": "Recipe"
   },
   "catalogHold": {
     "hint": "Hold to add an amount or a note",
@@ -1346,7 +1345,7 @@
       "createList": "Create a list",
       "stepOf": "{{step}} of {{total}}"
     },
-    "firstItemTip": "Type a product and tap “{{add}}”. Kangur picks the aisle for you, for example {{fruit}} or {{dairy}}.",
+    "firstItemTip": "Type a product and tap +. Kangur picks the aisle for you, for example {{fruit}} or {{dairy}}. Hold a product to add an amount or a note.",
     "ok": "OK",
     "startShoppingTitle": "When you are in the shop",
     "startShoppingBody": "Tap “{{start}}”. Products line up by aisle, and your household sees what is already bought.",

@@ -177,8 +177,7 @@
     "categoryOrderHintWeb": "Utilisez les flèches pour définir l'ordre des rayons en magasin.",
     "composerTabManual": "Manuel",
     "composerTabText": "Texte, photo",
-    "composerTabRecipe": "Recette",
-    "holdToEditHint": "Maintenez un produit de la liste pour ajouter une quantité, une note ou changer le rayon."
+    "composerTabRecipe": "Recette"
   },
   "catalogHold": {
     "hint": "Maintenez appuyé pour ajouter une quantité ou une note",
@@ -1346,7 +1345,7 @@
       "createList": "Créer une liste",
       "stepOf": "{{step}} sur {{total}}"
     },
-    "firstItemTip": "Saisissez un produit et touchez « {{add}} ». Kangur choisit le rayon pour vous, par exemple {{fruit}} ou {{dairy}}.",
+    "firstItemTip": "Saisissez un produit et touchez +. Kangur choisit le rayon pour vous, par exemple {{fruit}} ou {{dairy}}. Maintenez un produit pour ajouter une quantité ou une note.",
     "ok": "OK",
     "startShoppingTitle": "Quand vous êtes au magasin",
     "startShoppingBody": "Touchez « {{start}} ». Les produits se rangent par rayon, et votre foyer voit ce qui est déjà acheté.",

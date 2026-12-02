@@ -180,83 +180,6 @@ function ListBagIcon({ size = 48 }: { size?: number }) {
   );
 }
 
-function ResumeCard({
-  list,
-  updatedLabel,
-  onResume,
-}: {
-  list: ShoppingList;
-  updatedLabel: string;
-  onResume: () => void;
-}) {
-  const { t } = useTranslation();
-  const scheme = useColorScheme() ?? "light";
-  const theme = colors[scheme];
-
-  return (
-    <Pressable
-      onPress={onResume}
-      accessibilityRole="button"
-      accessibilityLabel={t("home.resume")}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing[3],
-        backgroundColor: theme.surface,
-        borderRadius: radius.xl,
-        padding: spacing[4],
-        marginBottom: spacing[3],
-        borderWidth: 1,
-        borderColor: theme.border,
-      }}
-    >
-      <ListBagIcon size={52} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text
-          style={{ ...typography.headline, color: theme.text }}
-          numberOfLines={1}
-        >
-          {list.name}
-        </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: spacing[2],
-            marginTop: 2,
-          }}
-        >
-          <Text
-            style={{
-              ...typography.caption,
-              color: theme.textBody,
-              fontWeight: "500",
-            }}
-            numberOfLines={1}
-          >
-            {t("home.productCount", { count: list.itemCount ?? 0 })}
-          </Text>
-          <ListStatusBadge status="shopping" />
-        </View>
-        <Text
-          style={{
-            ...typography.caption,
-            color: theme.textMuted,
-            marginTop: 1,
-          }}
-          numberOfLines={1}
-        >
-          {updatedLabel}
-        </Text>
-      </View>
-      <Text style={{ fontSize: 22, color: theme.textMuted, fontWeight: "300" }}>
-        ›
-      </Text>
-    </Pressable>
-  );
-}
-
 function RecentListRow({
   list,
   status,
@@ -428,26 +351,6 @@ export default function HomeScreen() {
     }
     return ids;
   }, [sessionsQuery.data]);
-
-  const resumable = useMemo(() => {
-    const sessions = sessionsQuery.data ?? [];
-    const rows = sessions.flatMap((session) => {
-      const list = (listsQuery.data ?? []).find((l) => l.id === session.listId);
-      if (!list || list.status !== "active") return [];
-      // Hide empty abandoned lists from continue section too
-      if ((list.itemCount ?? 0) === 0) return [];
-      return [{ session, list }];
-    });
-    // Newest shopping activity first (session touch > list updatedAt).
-    return rows.sort((a, b) => {
-      const aAt = Date.parse(a.session.updatedAt) || 0;
-      const bAt = Date.parse(b.session.updatedAt) || 0;
-      if (bAt !== aAt) return bAt - aAt;
-      const aList = Date.parse(a.list.updatedAt) || 0;
-      const bList = Date.parse(b.list.updatedAt) || 0;
-      return bList - aList;
-    });
-  }, [sessionsQuery.data, listsQuery.data]);
 
   // Empty untitled lists are hidden from Home UI already - do not auto-archive
   // them here (races with AI create / provisional editing and deletes the list mid-ingest).
@@ -690,36 +593,6 @@ export default function HomeScreen() {
             accessibilityLabel="Kangur"
           />
         </View>
-
-        {resumable.length > 0 ? (
-          <View style={{ marginBottom: spacing[3] }}>
-            <SectionHeader
-              title={t("home.continueShopping")}
-              actionLabel={
-                resumable.length > 2 ? t("home.seeAll") : undefined
-              }
-              onAction={
-                resumable.length > 2
-                  ? () =>
-                      router.push({
-                        pathname: "/(tabs)/history",
-                        params: { segment: "shopping" },
-                      } as never)
-                  : undefined
-              }
-            />
-            {resumable.slice(0, 2).map(({ list }) => (
-              <ResumeCard
-                key={list.id}
-                list={list}
-                updatedLabel={updatedLabel(list.updatedAt)}
-                onResume={() =>
-                  router.push(`/list/${list.id}/shop` as never)
-                }
-              />
-            ))}
-          </View>
-        ) : null}
 
         {/* Notifications are asked about after the first list, never over the guide. */}
         {lists.length > 0 && !tourBusy ? <PushPromptCard workspace={activeWorkspace} /> : null}

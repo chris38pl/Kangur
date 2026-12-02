@@ -177,8 +177,7 @@
     "categoryOrderHintWeb": "Mit den Pfeilen die Gangreihenfolge für den Laden festlegen.",
     "composerTabManual": "Manuell",
     "composerTabText": "Text, Foto",
-    "composerTabRecipe": "Rezept",
-    "holdToEditHint": "Halte ein Produkt auf der Liste gedrückt, um Menge oder Notiz hinzuzufügen oder die Abteilung zu ändern."
+    "composerTabRecipe": "Rezept"
   },
   "catalogHold": {
     "hint": "Halte gedrückt, um Menge oder Notiz hinzuzufügen",
@@ -1346,7 +1345,7 @@
       "createList": "Liste erstellen",
       "stepOf": "{{step}} von {{total}}"
     },
-    "firstItemTip": "Tippe ein Produkt ein und tippe auf „{{add}}“. Kangur wählt die Abteilung selbst, zum Beispiel {{fruit}} oder {{dairy}}.",
+    "firstItemTip": "Tippe ein Produkt ein und tippe auf +. Kangur wählt die Abteilung selbst, zum Beispiel {{fruit}} oder {{dairy}}. Halte ein Produkt gedrückt, um Menge oder Notiz hinzuzufügen.",
     "ok": "OK",
     "startShoppingTitle": "Wenn du im Laden bist",
     "startShoppingBody": "Tippe auf „{{start}}“. Die Produkte ordnen sich nach Abteilungen, und dein Haushalt sieht, was schon gekauft ist.",

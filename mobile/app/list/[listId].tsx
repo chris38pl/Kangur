@@ -73,7 +73,6 @@ import { PremiumHintRow } from "@/features/billing/premium-hint-row";
 import { CategoryChips } from "@/features/shopping-item/category-chips";
 import { getCategoryBadgeColors } from "@/features/shopping-item/category-badge-colors";
 import {
-  detailFieldAfterPick,
   editNameAfterPick,
   pickCatalogProduct,
   type CatalogPick,
@@ -242,8 +241,6 @@ export default function ShoppingListScreen() {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [category, setCategory] = useState<ShoppingCategory>("other");
-  const manualAmountInputRef = useRef<TextInput>(null);
-  const manualNoteInputRef = useRef<TextInput>(null);
   /** A held catalog suggestion waiting in the manual add form. */
   const catalogPickRef = useRef<CatalogPick | null>(null);
   type FooterToast =
@@ -1315,6 +1312,8 @@ export default function ShoppingListScreen() {
     });
   }, [itemsQuery.data, categoryOrder, itemsSortMode]);
   const itemCount = activeItems.length;
+  /** Any product at all, also bought ones ("Usuń listę" waits for one). */
+  const hasAnyItems = (itemsQuery.data?.length ?? 0) > 0;
 
   // Scroll only after products replaced the empty state (avoids scroll→empty→jump).
   useEffect(() => {
@@ -1749,38 +1748,40 @@ export default function ShoppingListScreen() {
                           nameBlurHideTimerRef.current = null;
                         }
                         setNameFieldFocused(false);
+                        Keyboard.dismiss();
                         const locale = resolveAppLocale(i18n.language);
                         const picked = pickCatalogProduct(
                           resolveCatalogLabel(product, locale),
                           product.category as ShoppingCategory,
                           category,
                         );
-                        catalogPickRef.current = picked.pick;
-                        setName(picked.name);
-                        setCategory(picked.category);
-                        const detailInputRef =
-                          detailFieldAfterPick(amount, note) === "note"
-                            ? manualNoteInputRef
-                            : manualAmountInputRef;
-                        // Next frame: the list is gone and the field sits right
-                        // under the name. The keyboard stays up.
-                        requestAnimationFrame(() =>
-                          detailInputRef.current?.focus(),
+                        // Hold = add the product, then open "Edytuj pozycję" for the
+                        // amount, note and aisle (owner, 2 XII: no fields in the form).
+                        createItem.mutate(
+                          {
+                            clientId: createClientId(),
+                            name: picked.name,
+                            category: picked.category,
+                          },
+                          {
+                            onSuccess: (saved) => {
+                              onManualItemAdded();
+                              trackItemAdded(true);
+                              catalogPickRef.current = null;
+                              setName("");
+                              setAmount("");
+                              setNote("");
+                              setCategory("other");
+                              if (typeof listId === "string") {
+                                clearListProvisional(listId);
+                              }
+                              setEditingItem(saved);
+                            },
+                          },
                         );
                       }}
                     />
 
-                    {itemCount > 0 ? (
-                      <Text
-                        style={{
-                          ...typography.caption,
-                          color: theme.textMuted,
-                          marginTop: spacing[2],
-                        }}
-                      >
-                        {t("list.holdToEditHint")}
-                      </Text>
-                    ) : null}
                   </View>
                 ) : null}
                 {showFirstItemTip ? (
@@ -2491,19 +2492,22 @@ export default function ShoppingListScreen() {
               }}
             />
 
-            <View style={{ marginTop: spacing[8] }}>
-              <CreateListOptionRow
-                icon="🗑"
-                title={t("list.delete")}
-                subtitle={t("history.deleteHint")}
-                tone="danger"
-                disabled={
-                  archiveList.isPending ||
-                  restoreMutation.isPending ||
-                  repeatMutation.isPending
-                }
-                onPress={confirmDeleteList}
-              />
+            <View style={{ marginTop: isFinishedList || hasAnyItems ? spacing[8] : 0 }}>
+              {/* A new empty list needs no delete button (owner, 2 XII): it fits the screen. */}
+              {isFinishedList || hasAnyItems ? (
+                <CreateListOptionRow
+                  icon="🗑"
+                  title={t("list.delete")}
+                  subtitle={t("history.deleteHint")}
+                  tone="danger"
+                  disabled={
+                    archiveList.isPending ||
+                    restoreMutation.isPending ||
+                    repeatMutation.isPending
+                  }
+                  onPress={confirmDeleteList}
+                />
+              ) : null}
               {isFinishedList ? (
                 <>
                   <CreateListOptionRow

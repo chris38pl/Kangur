@@ -48,7 +48,6 @@ export function FirstItemTip({ onDismiss }: { onDismiss: () => void }) {
       />
       <Text style={{ ...typography.body, color: palette.text, flex: 1 }}>
         {t("onboarding.firstItemTip", {
-          add: t("list.addItem"),
           fruit: t("categories.fruit"),
           dairy: t("categories.dairy"),
         })}

@@ -189,8 +189,7 @@
     "categoryOrderHintWeb": "Użyj strzałek, żeby ustawić kolejność alejek w sklepie.",
     "composerTabManual": "Ręcznie",
     "composerTabText": "Tekst, zdjęcie",
-    "composerTabRecipe": "Przepis",
-    "holdToEditHint": "Przytrzymaj produkt na liście, aby dodać ilość, notatkę albo zmienić dział."
+    "composerTabRecipe": "Przepis"
   },
   "catalogHold": {
     "hint": "Przytrzymaj, żeby dopisać ilość lub notatkę",
@@ -1396,7 +1395,7 @@
       "createList": "Utwórz listę",
       "stepOf": "{{step}} z {{total}}"
     },
-    "firstItemTip": "Wpisz produkt i stuknij „{{add}}”. Kangur sam przypisze dział, na przykład {{fruit}} albo {{dairy}}.",
+    "firstItemTip": "Wpisz produkt i stuknij +. Kangur sam przypisze dział, na przykład {{fruit}} albo {{dairy}}. Przytrzymaj produkt, aby dodać ilość albo notatkę.",
     "ok": "OK",
     "startShoppingTitle": "Gdy jesteś w sklepie",
     "startShoppingBody": "Stuknij „{{start}}”. Produkty ułożą się według działów, a domownicy zobaczą, co już kupione.",

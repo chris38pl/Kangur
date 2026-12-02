@@ -189,8 +189,7 @@
     "categoryOrderHintWeb": "Použij šipky k nastavení pořadí uliček v obchodě.",
     "composerTabManual": "Ručně",
     "composerTabText": "Text, fotka",
-    "composerTabRecipe": "Recept",
-    "holdToEditHint": "Podrž produkt v seznamu a přidáš množství, poznámku nebo změníš oddělení."
+    "composerTabRecipe": "Recept"
   },
   "catalogHold": {
     "hint": "Podrž pro doplnění množství nebo poznámky",
@@ -1396,7 +1395,7 @@
       "createList": "Vytvořit seznam",
       "stepOf": "{{step}} z {{total}}"
     },
-    "firstItemTip": "Napiš produkt a klepni na „{{add}}“. Kangur sám vybere oddělení, třeba {{fruit}} nebo {{dairy}}.",
+    "firstItemTip": "Napiš produkt a klepni na +. Kangur sám vybere oddělení, třeba {{fruit}} nebo {{dairy}}. Podrž produkt a přidáš množství nebo poznámku.",
     "ok": "OK",
     "startShoppingTitle": "Až budeš v obchodě",
     "startShoppingBody": "Klepni na „{{start}}“. Produkty se seřadí podle oddělení a domácnost uvidí, co už je koupené.",

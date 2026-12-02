@@ -177,8 +177,7 @@
     "categoryOrderHintWeb": "Usa las flechas para definir el orden de pasillos en la tienda.",
     "composerTabManual": "Manual",
     "composerTabText": "Texto, foto",
-    "composerTabRecipe": "Receta",
-    "holdToEditHint": "Mantén pulsado un producto de la lista para añadir cantidad, una nota o cambiar la sección."
+    "composerTabRecipe": "Receta"
   },
   "catalogHold": {
     "hint": "Mantén pulsado para añadir cantidad o nota",
@@ -1346,7 +1345,7 @@
       "createList": "Crear una lista",
       "stepOf": "{{step}} de {{total}}"
     },
-    "firstItemTip": "Escribe un producto y toca «{{add}}». Kangur elige la sección, por ejemplo {{fruit}} o {{dairy}}.",
+    "firstItemTip": "Escribe un producto y toca +. Kangur elige la sección, por ejemplo {{fruit}} o {{dairy}}. Mantén pulsado un producto para añadir cantidad o una nota.",
     "ok": "OK",
     "startShoppingTitle": "Cuando estés en la tienda",
     "startShoppingBody": "Toca «{{start}}». Los productos se ordenan por secciones y los de casa ven lo que ya se compró.",
