@@ -220,6 +220,8 @@ function rowKeyOf(item: ShoppingItem): string {
 }
 
 /** Rows added in several refreshes this close together count as one import. */
+/** Top padding of the list's scroll content; readScrollY counts from it. */
+const SCROLL_CONTENT_PAD_TOP = spacing[5];
 const FRESH_COLLECT_MS = 3000;
 /** After an AI import starts glowing, later rows of it join for this long. */
 const FRESH_JOIN_MS = 2500;
@@ -350,6 +352,8 @@ export default function ShoppingListScreen() {
   const entryTabChosenRef = useRef(false);
   const scrollRef = useRef<ScrollView>(null);
   const scrollYRef = useRef(0);
+  /** Zero-height marker at the top of the scroll content (see readScrollY). */
+  const scrollContentTopRef = useRef<View>(null);
   const itemsSectionRef = useRef<View>(null);
   /** Set below, once the fresh-row state exists (requestScrollToItems is defined earlier). */
   const aiRowsAddedRef = useRef<(() => void) | null>(null);
@@ -494,6 +498,39 @@ export default function ShoppingListScreen() {
     });
   }, []);
 
+  const measureViewFrame = useCallback(
+    (target: View | ScrollView): Promise<{ y: number; height: number }> =>
+      new Promise((resolve) => {
+        (
+          target as unknown as {
+            measureInWindow: (
+              cb: (x: number, y: number, w: number, h: number) => void,
+            ) => void;
+          }
+        ).measureInWindow((_x, y, _w, height) => resolve({ y, height }));
+      }),
+    [],
+  );
+
+  /**
+   * Where the list really is now. On phones NestableScrollContainer keeps
+   * onScroll for itself, so scrollYRef only knew our own scrolls: after the
+   * person scrolled back up, every AI import landed lower, down to the end of
+   * a long list (owner, 3 XII). The marker at the top of the content says it.
+   */
+  const readScrollY = useCallback(async (): Promise<number> => {
+    const scroll = scrollRef.current;
+    const anchor = scrollContentTopRef.current;
+    if (!scroll || !anchor) return scrollYRef.current;
+    const [scrollTop, anchorTop] = await Promise.all([
+      measureViewY(scroll),
+      measureViewY(anchor),
+    ]);
+    const y = Math.max(0, scrollTop + SCROLL_CONTENT_PAD_TOP - anchorTop);
+    scrollYRef.current = y;
+    return y;
+  }, [measureViewY]);
+
   const scrollItemsSectionToTop = useCallback(() => {
     const scroll = scrollRef.current;
     const firstFresh = firstFreshRowScrollRef.current;
@@ -501,12 +538,19 @@ export default function ShoppingListScreen() {
     if (!scroll || !section) return;
 
     void (async () => {
-      const scrollTop = await measureViewY(scroll);
-      const sectionTop = await measureViewY(section);
-      const delta = sectionTop - scrollTop - (firstFresh ? 96 : 0);
-      smoothScrollToY(Math.max(0, scrollYRef.current + delta), 700);
+      const scrollY = await readScrollY();
+      const view = await measureViewFrame(scroll);
+      const target = await measureViewFrame(section);
+      // New products sit at the top of the list, right under the fields, and
+      // are often on screen already: then nothing moves, so the field for the
+      // next products stays in view.
+      const visibleBottom = view.y + view.height - Math.max(0, keyboardHeight);
+      const targetBottom = target.y + Math.min(target.height, 120);
+      if (target.y >= view.y && targetBottom <= visibleBottom - spacing[4]) return;
+      const delta = target.y - view.y - (firstFresh ? 96 : 0);
+      smoothScrollToY(Math.max(0, scrollY + delta), 700);
     })();
-  }, [measureViewY, smoothScrollToY]);
+  }, [keyboardHeight, measureViewFrame, readScrollY, smoothScrollToY]);
 
   /**
    * Pin the focused composer section (AI / recipe / manual add) to the top of the
@@ -526,13 +570,14 @@ export default function ShoppingListScreen() {
     if (!scroll || !section) return;
 
     void (async () => {
+      const scrollY = await readScrollY();
       const scrollTop = await measureViewY(scroll);
       const sectionTop = await measureViewY(section);
       const delta = sectionTop - scrollTop;
       if (Math.abs(delta) < 2) return;
-      smoothScrollToY(Math.max(0, scrollYRef.current + delta), 420);
+      smoothScrollToY(Math.max(0, scrollY + delta), 420);
     })();
-  }, [measureViewY, smoothScrollToY]);
+  }, [measureViewY, readScrollY, smoothScrollToY]);
 
   const scheduleComposerScroll = useCallback(() => {
     const delay = Platform.OS === "ios" ? 90 : 160;
@@ -1989,13 +2034,19 @@ export default function ShoppingListScreen() {
           style={{ flex: 1 }}
           contentContainerStyle={{
             paddingHorizontal: spacing[6],
-            paddingTop: spacing[5],
+            paddingTop: SCROLL_CONTENT_PAD_TOP,
             paddingBottom: scrollBottomPad,
           }}
           keyboardShouldPersistTaps="handled"
           onScroll={onListScroll}
           scrollEventThrottle={16}
         >
+        <View
+          ref={scrollContentTopRef}
+          collapsable={false}
+          pointerEvents="none"
+          style={{ height: 0 }}
+        />
         <LoadingTransition
           variant="inline"
           loading={isPending}
