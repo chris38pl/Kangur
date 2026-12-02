@@ -27,6 +27,11 @@ export type FreshHighlight = {
 const STAGGER_MS = 70;
 const GLOW_HOLD_MS = 900;
 const GLOW_FADE_MS = 1600;
+/**
+ * The glow reaches a bit past the row into the screen margin (24 pt), so it
+ * does not sit tight on the icon and the "..." (owner, 2 XII).
+ */
+const GLOW_BLEED = 12;
 
 /**
  * A list row that has just arrived (owner, 2 XII 2026): a mint background that
@@ -78,13 +83,29 @@ export function FreshRow({
     }
   }, [token, order, kind, reduceMotion, glow, scale]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
+  const glowStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(glow.value, [0, 1], [`${accent}00`, accent]),
+  }));
+  const bumpStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
   return (
-    <Animated.View ref={rowRef} collapsable={false} style={[{ borderRadius: radius.md }, animatedStyle]}>
+    <Animated.View ref={rowRef} collapsable={false} style={bumpStyle}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          {
+            position: "absolute",
+            left: -GLOW_BLEED,
+            right: -GLOW_BLEED,
+            top: 2,
+            bottom: 2,
+            borderRadius: radius.md,
+          },
+          glowStyle,
+        ]}
+      />
       {children}
     </Animated.View>
   );
