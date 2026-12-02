@@ -1402,7 +1402,8 @@
       "createList": "Utwórz listę",
       "stepOf": "{{step}} z {{total}}"
     },
-    "firstItemTip": "Wpisz produkt i stuknij +. Kangur sam przypisze dział, na przykład {{fruit}} albo {{dairy}}. Przytrzymaj produkt, aby dodać ilość albo notatkę.",
+    "firstItemTipTap": "Wpisz produkt i stuknij",
+    "firstItemTipAisle": "Kangur sam przypisze dział, na przykład {{fruit}} albo {{dairy}}.",
     "ok": "OK",
     "startShoppingTitle": "Gdy jesteś w sklepie",
     "startShoppingBody": "Stuknij „{{start}}”. Produkty ułożą się według działów, a domownicy zobaczą, co już kupione.",

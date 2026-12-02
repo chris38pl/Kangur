@@ -1352,7 +1352,8 @@
       "createList": "Crea una lista",
       "stepOf": "{{step}} di {{total}}"
     },
-    "firstItemTip": "Scrivi un prodotto e tocca +. Kangur sceglie il reparto da solo, per esempio {{fruit}} o {{dairy}}. Tieni premuto un prodotto per aggiungere quantità o una nota.",
+    "firstItemTipTap": "Scrivi un prodotto e tocca",
+    "firstItemTipAisle": "Kangur sceglie il reparto da solo, per esempio {{fruit}} o {{dairy}}.",
     "ok": "OK",
     "startShoppingTitle": "Quando sei al negozio",
     "startShoppingBody": "Tocca «{{start}}». I prodotti si ordinano per reparto e chi vive con te vede cosa è già stato comprato.",

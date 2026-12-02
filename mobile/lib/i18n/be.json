@@ -1402,7 +1402,8 @@
       "createList": "Стварыць спіс",
       "stepOf": "{{step}} з {{total}}"
     },
-    "firstItemTip": "Упішы тавар і націсні +. Kangur сам выбера аддзел, напрыклад {{fruit}} або {{dairy}}. Утрымлівай тавар, каб дадаць колькасць або нататку.",
+    "firstItemTipTap": "Упішы тавар і націсні",
+    "firstItemTipAisle": "Kangur сам выбера аддзел, напрыклад {{fruit}} або {{dairy}}.",
     "ok": "OK",
     "startShoppingTitle": "Калі ты ў краме",
     "startShoppingBody": "Націсні «{{start}}». Тавары выбудуюцца па аддзелах, а хатнія ўбачаць, што ўжо куплена.",
