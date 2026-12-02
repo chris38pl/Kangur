@@ -96,6 +96,7 @@ import {
 import { EditItemSheet } from "@/features/shopping-item/edit-item-sheet";
 import { RemoteChangeToast, useListRealtime } from "@/lib/realtime";
 import { ListItemRow } from "@/features/shopping-item/list-item-row";
+import { FreshRow } from "@/features/shopping-item/fresh-row";
 import { shoppingItemsQueryKey, shoppingItemsQueryPrefix } from "@/features/shopping-item/query-keys";
 import type {
   ShoppingCategory,
@@ -207,6 +208,14 @@ function buildApplyOperations(operations: ProposalOperation[]) {
       targetItemId: operation.targetItemId ?? "",
     };
   });
+}
+
+/**
+ * A row keeps its key from the moment it is typed (provisional, clientId) to
+ * the saved item, so its glow is not cut short by the swap.
+ */
+function rowKeyOf(item: ShoppingItem): string {
+  return item.clientId ?? item.id;
 }
 
 export default function ShoppingListScreen() {
@@ -328,6 +337,11 @@ export default function ShoppingListScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const scrollYRef = useRef(0);
   const itemsSectionRef = useRef<View>(null);
+  /** Set below, once the fresh-row state exists (requestScrollToItems is defined earlier). */
+  const aiRowsAddedRef = useRef<(() => void) | null>(null);
+  /** The first row of an AI import, the scroll target (set by FreshRow). */
+  const firstFreshRowScrollRef = useRef<View | null>(null);
+  const aiImportReturnedRef = useRef<((count: number) => void) | null>(null);
   const aiSectionRef = useRef<View>(null);
   const mealSectionRef = useRef<View>(null);
   const manualAddSectionRef = useRef<View>(null);
@@ -468,13 +482,14 @@ export default function ShoppingListScreen() {
 
   const scrollItemsSectionToTop = useCallback(() => {
     const scroll = scrollRef.current;
-    const section = itemsSectionRef.current;
+    const firstFresh = firstFreshRowScrollRef.current;
+    const section = firstFresh ?? itemsSectionRef.current;
     if (!scroll || !section) return;
 
     void (async () => {
       const scrollTop = await measureViewY(scroll);
       const sectionTop = await measureViewY(section);
-      const delta = sectionTop - scrollTop;
+      const delta = sectionTop - scrollTop - (firstFresh ? 96 : 0);
       smoothScrollToY(Math.max(0, scrollYRef.current + delta), 700);
     })();
   }, [measureViewY, smoothScrollToY]);
@@ -539,6 +554,7 @@ export default function ShoppingListScreen() {
     // AI-driven adds: keep aisle grouping as the default view.
     setItemsSortMode("category");
     pendingScrollToItemsRef.current = true;
+    aiRowsAddedRef.current?.();
   }, []);
 
   const onManualItemAdded = useCallback(() => {
@@ -1268,6 +1284,9 @@ export default function ShoppingListScreen() {
       if (shouldScroll) {
         requestScrollToItems();
       }
+      if (importCount != null && importCount > 0) {
+        aiImportReturnedRef.current?.(importCount);
+      }
     });
   }, [
     listQuery.isSuccess,
@@ -1314,6 +1333,74 @@ export default function ShoppingListScreen() {
   const itemCount = activeItems.length;
   /** Any product at all, also bought ones ("Usuń listę" waits for one). */
   const hasAnyItems = (itemsQuery.data?.length ?? 0) > 0;
+
+  // Products that just arrived glow for a moment (owner, 2 XII): AI imports
+  // with a small bump, one row after another; a typed product only glows.
+  const freshPendingRef = useRef<"ai" | "manual" | null>(null);
+  const knownRowKeysRef = useRef<Set<string> | null>(null);
+  const lastAddedRef = useRef<{ keys: string[]; at: number } | null>(null);
+  const [freshRows, setFreshRows] = useState<{
+    keys: Set<string>;
+    kind: "ai" | "manual";
+    token: number;
+  } | null>(null);
+  const showFreshRows = useCallback((keys: string[], kind: "ai" | "manual") => {
+    if (keys.length === 0) return;
+    setFreshRows({ keys: new Set(keys), kind, token: Date.now() });
+    if (kind === "ai") {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  }, []);
+  /** AI imports report after the list may already have refreshed: use what just came in. */
+  const markAiRowsFresh = useCallback(() => {
+    const last = lastAddedRef.current;
+    if (last && Date.now() - last.at < 3000) {
+      lastAddedRef.current = null;
+      showFreshRows(last.keys, "ai");
+      return;
+    }
+    freshPendingRef.current = "ai";
+  }, [showFreshRows]);
+  useEffect(() => {
+    const items = itemsQuery.data;
+    if (!items) return;
+    const keys = items.map(rowKeyOf);
+    const known = knownRowKeysRef.current;
+    knownRowKeysRef.current = new Set(keys);
+    if (!known) return;
+    const added = keys.filter((key) => !known.has(key));
+    if (added.length === 0) return;
+    const kind = freshPendingRef.current;
+    if (!kind) {
+      lastAddedRef.current = { keys: added, at: Date.now() };
+      return;
+    }
+    freshPendingRef.current = null;
+    lastAddedRef.current = null;
+    queueMicrotask(() => showFreshRows(added, kind));
+  }, [itemsQuery.data, showFreshRows]);
+  const markNewestRowsFresh = useCallback(
+    (count: number) => {
+      const items = itemsQuery.data ?? [];
+      const newest = [...items]
+        .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
+        .slice(0, count)
+        .map(rowKeyOf);
+      freshPendingRef.current = null;
+      lastAddedRef.current = null;
+      showFreshRows(newest, "ai");
+    },
+    [itemsQuery.data, showFreshRows],
+  );
+  useEffect(() => {
+    aiRowsAddedRef.current = markAiRowsFresh;
+    aiImportReturnedRef.current = markNewestRowsFresh;
+  }, [markAiRowsFresh, markNewestRowsFresh]);
+  useEffect(() => {
+    if (!freshRows) return;
+    const timer = setTimeout(() => setFreshRows(null), 4000);
+    return () => clearTimeout(timer);
+  }, [freshRows]);
 
   // Scroll only after products replaced the empty state (avoids scroll→empty→jump).
   useEffect(() => {
@@ -1575,6 +1662,7 @@ export default function ShoppingListScreen() {
     const addedCategory = category;
     // A product held from the suggestions (onPick) and then added.
     const fromCatalog = catalogPickRef.current != null;
+    freshPendingRef.current = "manual";
     createItem.mutate(
       {
         clientId: createClientId(),
@@ -1710,6 +1798,7 @@ export default function ShoppingListScreen() {
                         const addedNote = note.trim();
                         const addedCategory = product.category as ShoppingCategory;
                         setName(addedName);
+                        freshPendingRef.current = "manual";
                         createItem.mutate(
                           {
                             clientId: createClientId(),
@@ -1757,6 +1846,7 @@ export default function ShoppingListScreen() {
                         );
                         // Hold = add the product, then open "Edytuj pozycję" for the
                         // amount, note and aisle (owner, 2 XII: no fields in the form).
+                        freshPendingRef.current = "manual";
                         createItem.mutate(
                           {
                             clientId: createClientId(),
@@ -1789,6 +1879,9 @@ export default function ShoppingListScreen() {
                 ) : null}
               </View>
   );
+  /** Place of each new row among the new ones, top to bottom (stagger). */
+  let freshRowCounter = 0;
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -2406,9 +2499,21 @@ export default function ShoppingListScreen() {
                   <View style={{ marginTop: spacing[3] }}>
                     {itemCount > 0 ? (
                       filteredItems.length > 0 ? (
-                        filteredItems.map((item, index) => (
+                        filteredItems.map((item, index) => {
+                          const key = rowKeyOf(item);
+                          const freshOrder =
+                            freshRows?.keys.has(key) ? freshRowCounter++ : -1;
+                          return (
+                          <FreshRow
+                            key={key}
+                            highlight={
+                              freshRows && freshOrder >= 0
+                                ? { token: freshRows.token, order: freshOrder, kind: freshRows.kind }
+                                : null
+                            }
+                            rowRef={freshOrder === 0 ? firstFreshRowScrollRef : undefined}
+                          >
                           <ListItemRow
-                            key={item.id}
                             item={item}
                             showDivider={index < filteredItems.length - 1}
                             onMenuPress={
@@ -2425,7 +2530,9 @@ export default function ShoppingListScreen() {
                                   }
                             }
                           />
-                        ))
+                          </FreshRow>
+                          );
+                        })
                       ) : (
                         <Text
                           style={{
