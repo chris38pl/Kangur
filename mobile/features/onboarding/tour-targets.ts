@@ -9,8 +9,7 @@ export type TourTargetName =
   | "fab"
   | "quickActions"
   | "emptyAction"
-  | "workspace"
-  | "startShopping";
+  | "workspace";
 
 export type TourRect = { x: number; y: number; width: number; height: number };
 

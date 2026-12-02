@@ -1,17 +1,12 @@
-import { Image, Modal, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Modal, View, useWindowDimensions } from "react-native";
 import Svg, { Defs, Mask, Rect } from "react-native-svg";
 
-import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
-import { colors, radius, spacing, typography } from "@/design-system/tokens";
-
+import { TIP_DIM, TipBubble } from "./tip-bubble";
 import type { TourRect } from "./tour-targets";
 
 export type SpotlightHole = TourRect & { radius: number };
 
-const DIM = "rgba(16, 26, 38, 0.68)";
 const RING = "#8FE3D1";
-const BUTTON = "#1E7F6E";
 const SIDE = 20;
 const MAX_BUBBLE_WIDTH = 420;
 const ARROW = 16;
@@ -51,7 +46,7 @@ type Props = {
 
 /**
  * Dims the screen except the given holes and shows one short bubble with the
- * Kangur. Used by the Start guide and the "Zacznij zakupy" tip.
+ * Kangur. Used by the Start guide, whose targets do not move while it shows.
  */
 export function SpotlightOverlay({
   visible,
@@ -65,8 +60,6 @@ export function SpotlightOverlay({
   onSecondary,
   onRequestClose,
 }: Props) {
-  const scheme = useColorScheme() ?? "light";
-  const theme = colors[scheme];
   const { width, height } = useWindowDimensions();
 
   const anchor = holes[0];
@@ -108,7 +101,7 @@ export function SpotlightOverlay({
               ))}
             </Mask>
           </Defs>
-          <Rect x={0} y={0} width={width} height={height} fill={DIM} mask="url(#kangur-spotlight)" />
+          <Rect x={0} y={0} width={width} height={height} fill={TIP_DIM} mask="url(#kangur-spotlight)" />
         </Svg>
 
         {holes.map((hole, index) => (
@@ -136,86 +129,19 @@ export function SpotlightOverlay({
             ...(above
               ? { bottom: height - anchor.y + GAP }
               : { top: anchor.y + anchor.height + GAP }),
-            backgroundColor: theme.surface,
-            borderRadius: radius.xl,
-            paddingTop: spacing[4],
-            paddingHorizontal: spacing[4],
-            paddingBottom: spacing[3],
-            shadowColor: "#08121C",
-            shadowOpacity: 0.3,
-            shadowRadius: 20,
-            shadowOffset: { width: 0, height: 12 },
-            elevation: 12,
           }}
         >
-          <View
-            style={{
-              position: "absolute",
-              left: arrowLeft,
-              ...(above ? { bottom: -ARROW / 2 + 1 } : { top: -ARROW / 2 + 1 }),
-              width: ARROW,
-              height: ARROW,
-              backgroundColor: theme.surface,
-              borderRadius: 3,
-              transform: [{ rotate: "45deg" }],
-            }}
+          <TipBubble
+            title={title}
+            body={body}
+            stepLabel={stepLabel}
+            primaryLabel={primaryLabel}
+            onPrimary={onPrimary}
+            secondaryLabel={secondaryLabel}
+            onSecondary={onSecondary}
+            arrow={above ? "down" : "up"}
+            arrowLeft={arrowLeft}
           />
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}>
-            <Image
-              source={brandAssets.icon}
-              style={{ width: 36, height: 36, borderRadius: 18 }}
-              accessibilityIgnoresInvertColors
-            />
-            <Text
-              accessibilityRole="header"
-              style={{ ...typography.headline, color: theme.text, flex: 1 }}
-            >
-              {title}
-            </Text>
-            {stepLabel ? (
-              <Text style={{ ...typography.caption, color: theme.textMuted, fontWeight: "600" }}>
-                {stepLabel}
-              </Text>
-            ) : null}
-          </View>
-          <Text style={{ ...typography.body, color: theme.textBody, marginTop: spacing[3] }}>
-            {body}
-          </Text>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: secondaryLabel ? "space-between" : "flex-end",
-              marginTop: spacing[3],
-            }}
-          >
-            {secondaryLabel && onSecondary ? (
-              <Pressable
-                onPress={onSecondary}
-                accessibilityRole="button"
-                hitSlop={8}
-                style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: spacing[2] }}
-              >
-                <Text style={{ ...typography.label, color: theme.textBody }}>{secondaryLabel}</Text>
-              </Pressable>
-            ) : null}
-            {/* Static style: a style function lost its background on Android (Expo Go, 2 XII). */}
-            <Pressable
-              onPress={onPrimary}
-              accessibilityRole="button"
-              android_ripple={{ color: "rgba(255, 255, 255, 0.25)" }}
-              style={{
-                minHeight: 44,
-                justifyContent: "center",
-                paddingHorizontal: spacing[5],
-                borderRadius: 22,
-                overflow: "hidden",
-                backgroundColor: BUTTON,
-              }}
-            >
-              <Text style={{ ...typography.label, color: "#FFFFFF" }}>{primaryLabel}</Text>
-            </Pressable>
-          </View>
         </View>
       </View>
     </Modal>

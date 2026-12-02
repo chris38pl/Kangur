@@ -178,8 +178,7 @@
     "composerTabManual": "Manuel",
     "composerTabText": "Texte, photo",
     "composerTabRecipe": "Recette",
-    "detailsShow": "Quantité, note et rayon",
-    "detailsHide": "Masquer les détails"
+    "holdToEditHint": "Maintenez un produit de la liste pour ajouter une quantité, une note ou changer le rayon."
   },
   "catalogHold": {
     "hint": "Maintenez appuyé pour ajouter une quantité ou une note",

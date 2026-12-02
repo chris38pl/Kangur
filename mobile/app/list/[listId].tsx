@@ -26,6 +26,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -167,12 +168,7 @@ import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { FirstItemTip } from "@/features/onboarding/first-item-tip";
 import { PulseRing } from "@/features/onboarding/pulse-ring";
 import { HINTS, shouldShowStartShoppingTip } from "@/features/onboarding/seen-hints";
-import {
-  SpotlightOverlay,
-  holeAround,
-  type SpotlightHole,
-} from "@/features/onboarding/spotlight-overlay";
-import { measureTourTarget, useTourTarget } from "@/features/onboarding/tour-targets";
+import { TIP_DIM, TipBubble } from "@/features/onboarding/tip-bubble";
 import { useSeenHints } from "@/features/onboarding/useSeenHints";
 import { setSentryRequestId } from "@/lib/sentry/init";
 import type { AiImportSource, AiImportTarget } from "@shared/analytics/events";
@@ -220,6 +216,7 @@ export default function ShoppingListScreen() {
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
+  const { width: windowWidth } = useWindowDimensions();
   const router = useRouter();
   const navigation = useNavigation();
   const { showInsufficientCredits, showError } = useAppResult();
@@ -245,7 +242,6 @@ export default function ShoppingListScreen() {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [category, setCategory] = useState<ShoppingCategory>("other");
-  const [categoryChipsKey, setCategoryChipsKey] = useState(0);
   const manualAmountInputRef = useRef<TextInput>(null);
   const manualNoteInputRef = useRef<TextInput>(null);
   /** A held catalog suggestion waiting in the manual add form. */
@@ -312,8 +308,6 @@ export default function ShoppingListScreen() {
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
   // Variant A (2 XII 2026): tabs instead of three folding sections.
   const [composerTab, setComposerTab] = useState<ComposerTab>("manual");
-  /** "Ilość, notatka i dział" under the name field. */
-  const [manualDetailsOpen, setManualDetailsOpen] = useState(false);
   const [photoSourceOpen, setPhotoSourceOpen] = useState(false);
   const [itemsSortMode, setItemsSortMode] =
     useState<ItemsSortMode>("category");
@@ -526,7 +520,9 @@ export default function ShoppingListScreen() {
       composerFocusedRef.current = true;
       composerSectionRef.current = section;
       setComposerKeyboardOpen(true);
-      scheduleComposerScroll();
+      // Only the recipe tab is tall enough to need it; pinning the others made
+      // the screen jump and hid the tabs (owner, 2 XII).
+      if (section === "meal") scheduleComposerScroll();
     },
     [scheduleComposerScroll],
   );
@@ -565,11 +561,6 @@ export default function ShoppingListScreen() {
     [category],
   );
 
-  const onManualCategoryChange = useCallback((next: ShoppingCategory) => {
-    // A chip chosen by hand outlives the held product's category.
-    catalogPickRef.current = null;
-    setCategory(next);
-  }, []);
 
   const onItemsSortModeChange = useCallback(
     (mode: ItemsSortMode) => {
@@ -595,7 +586,7 @@ export default function ShoppingListScreen() {
       composerSectionRef.current = null;
       return;
     }
-    if (composerFocusedRef.current) {
+    if (composerFocusedRef.current && composerSectionRef.current === "meal") {
       scheduleComposerScroll();
     }
   }, [keyboardHeight, scheduleComposerScroll]);
@@ -1379,10 +1370,10 @@ export default function ShoppingListScreen() {
     }
   }, [manualFirst, itemCount, isHintSeen, markHintSeen]);
 
-  const startShoppingTarget = useTourTarget("startShopping");
   const previousItemCountRef = useRef<number | null>(null);
   const [startTipPending, setStartTipPending] = useState(false);
-  const [startTipHoles, setStartTipHoles] = useState<SpotlightHole[] | null>(null);
+  const [startTipVisible, setStartTipVisible] = useState(false);
+  const [footerHeight, setFooterHeight] = useState(0);
   useEffect(() => {
     const previous = previousItemCountRef.current;
     previousItemCountRef.current = itemsQuery.isSuccess ? itemCount : null;
@@ -1396,25 +1387,20 @@ export default function ShoppingListScreen() {
   }, [itemCount, itemsQuery.isSuccess, isHintSeen, isFinishedList]);
   useEffect(() => {
     // Wait until the keyboard is down and the "Dodano" toast left the button.
-    if (!startTipPending || startTipHoles) return;
+    // No measuring: the button slides with that toast, so the screen above the
+    // footer dims instead and the bubble sits right over it.
+    if (!startTipPending || startTipVisible) return;
     if (keyboardHeight > 0 || itemFooterToastRendered != null) return;
-    let cancelled = false;
     const timer = setTimeout(() => {
-      void measureTourTarget("startShopping").then((rect) => {
-        if (cancelled || !rect) return;
-        setStartTipHoles([holeAround(rect, { padding: 6, radius: 34 })]);
-        Analytics.track("onboarding_hint_shown", { hint: "list_start_shopping" });
-      });
+      setStartTipVisible(true);
+      Analytics.track("onboarding_hint_shown", { hint: "list_start_shopping" });
     }, 450);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [startTipPending, startTipHoles, keyboardHeight, itemFooterToastRendered]);
+    return () => clearTimeout(timer);
+  }, [startTipPending, startTipVisible, keyboardHeight, itemFooterToastRendered]);
   const closeStartShoppingTip = useCallback(() => {
     markHintSeen(HINTS.listStartShopping);
     setStartTipPending(false);
-    setStartTipHoles(null);
+    setStartTipVisible(false);
   }, [markHintSeen]);
 
   const statusFilterCounts = useMemo(
@@ -1522,6 +1508,8 @@ export default function ShoppingListScreen() {
   };
 
   const openItemMenu = (item: ShoppingItem) => {
+    // A product shown before the server saved it has no id to edit yet.
+    if (item.id.startsWith("local-")) return;
     setEditingItem(item);
   };
 
@@ -1605,7 +1593,6 @@ export default function ShoppingListScreen() {
           setAmount("");
           setNote("");
           setCategory("other");
-          setCategoryChipsKey((key) => key + 1);
           showItemFooterToast({
             kind: "added",
             name: addedName,
@@ -1718,8 +1705,6 @@ export default function ShoppingListScreen() {
                           nameBlurHideTimerRef.current = null;
                         }
                         catalogPickRef.current = null;
-                        setNameFieldFocused(false);
-                        Keyboard.dismiss();
                         const locale = resolveAppLocale(i18n.language);
                         const addedName = resolveCatalogLabel(product, locale);
                         const addedAmount = amount.trim();
@@ -1743,7 +1728,6 @@ export default function ShoppingListScreen() {
                               setAmount("");
                               setNote("");
                               setCategory("other");
-                              setCategoryChipsKey((key) => key + 1);
                               showItemFooterToast({
                                 kind: "added",
                                 name: addedName,
@@ -1786,81 +1770,16 @@ export default function ShoppingListScreen() {
                       }}
                     />
 
-                    <Pressable
-                      onPress={() => setManualDetailsOpen((open) => !open)}
-                      accessibilityRole="button"
-                      accessibilityState={{ expanded: manualDetailsOpen }}
-                      hitSlop={6}
-                      style={{ alignSelf: "flex-start", minHeight: 36, justifyContent: "center", marginTop: spacing[1] }}
-                    >
-                      <Text style={{ ...typography.caption, fontWeight: "600", color: theme.primaryPressed }}>
-                        {manualDetailsOpen ? `− ${t("list.detailsHide")}` : `+ ${t("list.detailsShow")}`}
+                    {itemCount > 0 ? (
+                      <Text
+                        style={{
+                          ...typography.caption,
+                          color: theme.textMuted,
+                          marginTop: spacing[2],
+                        }}
+                      >
+                        {t("list.holdToEditHint")}
                       </Text>
-                    </Pressable>
-
-                    {manualDetailsOpen ? (
-                      <>
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "stretch",
-                        gap: spacing[2],
-                        marginTop: spacing[2],
-                      }}
-                    >
-                      <TextInput
-                        ref={manualAmountInputRef}
-                        value={amount}
-                        onChangeText={setAmount}
-                        onFocus={() => onComposerFieldFocus("manual")}
-                        onBlur={onComposerFieldBlur}
-                        placeholder={t("list.amountPlaceholderShort")}
-                        placeholderTextColor={theme.textMuted}
-                        style={{
-                          flexGrow: 35,
-                          flexShrink: 1,
-                          flexBasis: 0,
-                          // Web: an <input> does not shrink below its own width without it.
-                          minWidth: 0,
-                          borderWidth: 1,
-                          borderColor: theme.border,
-                          backgroundColor: theme.surface,
-                          borderRadius: radius.md,
-                          padding: spacing[4],
-                          color: theme.text,
-                        }}
-                      />
-                      <TextInput
-                        ref={manualNoteInputRef}
-                        value={note}
-                        onChangeText={setNote}
-                        onFocus={() => onComposerFieldFocus("manual")}
-                        onBlur={onComposerFieldBlur}
-                        placeholder={t("list.notePlaceholderShort")}
-                        placeholderTextColor={theme.textMuted}
-                        style={{
-                          flexGrow: 65,
-                          flexShrink: 1,
-                          flexBasis: 0,
-                          minWidth: 0,
-                          borderWidth: 1,
-                          borderColor: theme.border,
-                          backgroundColor: theme.surface,
-                          borderRadius: radius.md,
-                          padding: spacing[4],
-                          color: theme.text,
-                        }}
-                      />
-                    </View>
-
-                    <View style={{ marginTop: spacing[5] }}>
-                      <CategoryChips
-                        key={categoryChipsKey}
-                        value={category}
-                        onChange={onManualCategoryChange}
-                      />
-                    </View>
-                      </>
                     ) : null}
                   </View>
                 ) : null}
@@ -2496,6 +2415,14 @@ export default function ShoppingListScreen() {
                                 ? undefined
                                 : () => openItemMenu(item)
                             }
+                            onLongPress={
+                              isFinishedList
+                                ? undefined
+                                : () => {
+                                    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                    openItemMenu(item);
+                                  }
+                            }
                           />
                         ))
                       ) : (
@@ -2609,8 +2536,44 @@ export default function ShoppingListScreen() {
         </LoadingTransition>
         </NestableScreenScroll>
 
+        {startTipVisible && !hideStickyForComposer && footerHeight > 0 ? (
+          <View
+            accessibilityViewIsModal
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: footerHeight,
+              backgroundColor: TIP_DIM,
+              zIndex: 20,
+            }}
+          >
+            <View
+              style={{
+                position: "absolute",
+                left: spacing[5],
+                right: spacing[5],
+                bottom: spacing[4],
+              }}
+            >
+              <TipBubble
+                title={t("onboarding.startShoppingTitle")}
+                body={t("onboarding.startShoppingBody", {
+                  start: t("shoppingMode.startShopping"),
+                })}
+                primaryLabel={t("onboarding.gotIt")}
+                onPrimary={closeStartShoppingTip}
+                arrow="down"
+                arrowLeft={(windowWidth - spacing[5] * 2) / 2 - 8}
+              />
+            </View>
+          </View>
+        ) : null}
+
         {!hideStickyForComposer ? (
         <View
+          onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
           style={{
             borderTopWidth: 1,
             borderTopColor: theme.border,
@@ -2647,9 +2610,8 @@ export default function ShoppingListScreen() {
               ]}
             >
               <Pressable
-                ref={startShoppingTarget}
-                collapsable={false}
                 onPress={() => {
+                  if (startTipVisible) closeStartShoppingTip();
                   if (isFinishedList) return;
                   if (typeof listId === "string" && itemCount > 0) {
                     openTask(`/list/${listId}/shop`);
@@ -2896,17 +2858,6 @@ export default function ShoppingListScreen() {
         ) : null}
       </View>
 
-      <SpotlightOverlay
-        visible={startTipHoles !== null}
-        holes={startTipHoles ?? []}
-        title={t("onboarding.startShoppingTitle")}
-        body={t("onboarding.startShoppingBody", {
-          start: t("shoppingMode.startShopping"),
-        })}
-        primaryLabel={t("onboarding.gotIt")}
-        onPrimary={closeStartShoppingTip}
-        onRequestClose={closeStartShoppingTip}
-      />
 
       <RenameListSheet
         key={renameOpen ? `rename-${listId}` : "rename-closed"}

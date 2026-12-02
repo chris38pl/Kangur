@@ -190,8 +190,7 @@
     "composerTabManual": "Ręcznie",
     "composerTabText": "Tekst, zdjęcie",
     "composerTabRecipe": "Przepis",
-    "detailsShow": "Ilość, notatka i dział",
-    "detailsHide": "Schowaj szczegóły"
+    "holdToEditHint": "Przytrzymaj produkt na liście, aby dodać ilość, notatkę albo zmienić dział."
   },
   "catalogHold": {
     "hint": "Przytrzymaj, żeby dopisać ilość lub notatkę",

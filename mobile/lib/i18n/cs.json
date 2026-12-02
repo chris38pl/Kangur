@@ -190,8 +190,7 @@
     "composerTabManual": "Ručně",
     "composerTabText": "Text, fotka",
     "composerTabRecipe": "Recept",
-    "detailsShow": "Množství, poznámka a oddělení",
-    "detailsHide": "Skrýt podrobnosti"
+    "holdToEditHint": "Podrž produkt v seznamu a přidáš množství, poznámku nebo změníš oddělení."
   },
   "catalogHold": {
     "hint": "Podrž pro doplnění množství nebo poznámky",

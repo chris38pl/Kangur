@@ -178,8 +178,7 @@
     "composerTabManual": "Manuell",
     "composerTabText": "Text, Foto",
     "composerTabRecipe": "Rezept",
-    "detailsShow": "Menge, Notiz und Abteilung",
-    "detailsHide": "Details ausblenden"
+    "holdToEditHint": "Halte ein Produkt auf der Liste gedrückt, um Menge oder Notiz hinzuzufügen oder die Abteilung zu ändern."
   },
   "catalogHold": {
     "hint": "Halte gedrückt, um Menge oder Notiz hinzuzufügen",

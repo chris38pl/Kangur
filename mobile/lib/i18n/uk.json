@@ -190,8 +190,7 @@
     "composerTabManual": "Вручну",
     "composerTabText": "Текст, фото",
     "composerTabRecipe": "Рецепт",
-    "detailsShow": "Кількість, нотатка і відділ",
-    "detailsHide": "Сховати подробиці"
+    "holdToEditHint": "Утримуйте товар у списку, щоб додати кількість, нотатку або змінити відділ."
   },
   "catalogHold": {
     "hint": "Утримуйте, щоб додати кількість або нотатку",

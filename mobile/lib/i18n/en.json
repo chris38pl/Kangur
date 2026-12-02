@@ -178,8 +178,7 @@
     "composerTabManual": "Manual",
     "composerTabText": "Text, photo",
     "composerTabRecipe": "Recipe",
-    "detailsShow": "Amount, note and aisle",
-    "detailsHide": "Hide details"
+    "holdToEditHint": "Hold a product on the list to add an amount or a note, or to change the aisle."
   },
   "catalogHold": {
     "hint": "Hold to add an amount or a note",
