@@ -165,6 +165,7 @@ import { goRoot, navigateBack, openTask } from "@/lib/navigation";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { AiBadge } from "@/components/ai-badge";
 import { FirstItemTip } from "@/features/onboarding/first-item-tip";
+import { PulseRing } from "@/features/onboarding/pulse-ring";
 import { HINTS, shouldShowStartShoppingTip } from "@/features/onboarding/seen-hints";
 import {
   SpotlightOverlay,
@@ -1354,6 +1355,15 @@ export default function ShoppingListScreen() {
     itemCount === 0 &&
     !composerSectionsDisabled &&
     !isHintSeen(HINTS.listFirstItem);
+  // On every list that opened empty the name field pulses until the person
+  // taps into it or types (owner, 2 XII: not only the first list).
+  const pulseNameField =
+    manualFirst &&
+    manualAddOpen &&
+    itemCount === 0 &&
+    !composerSectionsDisabled &&
+    !nameFieldFocused &&
+    name.length === 0;
   useEffect(() => {
     if (manualFirst && itemCount > 0 && !isHintSeen(HINTS.listFirstItem)) {
       markHintSeen(HINTS.listFirstItem);
@@ -1623,6 +1633,7 @@ export default function ShoppingListScreen() {
                       style={{ marginTop: spacing[3] }}
                     >
                       {(clearVisible) => (
+                        <PulseRing active={pulseNameField} radius={radius.md}>
                         <TextInput
                           value={name}
                           onChangeText={onManualNameChange}
@@ -1646,7 +1657,7 @@ export default function ShoppingListScreen() {
                           placeholderTextColor={theme.textMuted}
                           style={{
                             borderWidth: 1,
-                            borderColor: theme.border,
+                            borderColor: pulseNameField ? brand.primary : theme.border,
                             backgroundColor: theme.surface,
                             borderRadius: radius.md,
                             padding: spacing[4],
@@ -1656,6 +1667,7 @@ export default function ShoppingListScreen() {
                             color: theme.text,
                           }}
                         />
+                        </PulseRing>
                       )}
                     </ProductNameFieldWithClear>
 
