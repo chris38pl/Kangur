@@ -371,6 +371,8 @@ export default function HomeScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const scrollYRef = useRef(0);
   const quickActionsTarget = useTourTarget("quickActions");
+  const emptyActionTarget = useTourTarget("emptyAction");
+  const quickActionsScrollRef = useRef<ScrollView>(null);
   const aiCreditsTarget = useTourTarget("aiCredits");
   const workspaceTarget = useTourTarget("workspace");
 
@@ -384,6 +386,10 @@ export default function HomeScreen() {
   /** Scrolls Start so a guide target sits in the upper part of the screen. */
   const ensureTourTargetVisible = useCallback(async (name: TourTargetName) => {
     if (name === "fab") return;
+    // "Pusta lista" is the first quick action: the row starts at the left edge.
+    if (name === "emptyAction" || name === "quickActions") {
+      quickActionsScrollRef.current?.scrollTo({ x: 0, animated: false });
+    }
     const rect = await measureTourTarget(name);
     if (!rect) return;
     const { height } = Dimensions.get("window");
@@ -394,6 +400,11 @@ export default function HomeScreen() {
       animated: true,
     });
     await new Promise((resolve) => setTimeout(resolve, 350));
+  }, []);
+
+  /** After the guide: back to the top, where Start was before it scrolled. */
+  const scrollStartToTop = useCallback(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   }, []);
 
   const workspaceId = workspaceIdForQueries;
@@ -718,22 +729,33 @@ export default function HomeScreen() {
           <SectionHeader title={t("home.quickActions")} />
           <View ref={quickActionsTarget} collapsable={false}>
             <ScrollView
+              ref={quickActionsScrollRef}
               horizontal
               showsHorizontalScrollIndicator={false}
               nestedScrollEnabled
               onLayout={(e) => setQuickActionsWidth(e.nativeEvent.layout.width)}
-              contentContainerStyle={{ gap: QUICK_ACTION_GAP }}
+              // Room above the circles: the "AI" pill sticks out and a ScrollView clips it.
+              contentContainerStyle={{ gap: QUICK_ACTION_GAP, paddingTop: spacing[2] }}
             >
-              {quickActions.map((action) => (
-                <QuickAction
-                  key={action.path}
-                  icon={action.icon}
-                  label={action.label}
-                  ai={action.ai}
-                  width={quickActionWidth}
-                  onPress={() => void createAndOpen(action.path)}
-                />
-              ))}
+              {quickActions.map((action) => {
+                const item = (
+                  <QuickAction
+                    key={action.path}
+                    icon={action.icon}
+                    label={action.label}
+                    ai={action.ai}
+                    width={quickActionWidth}
+                    onPress={() => void createAndOpen(action.path)}
+                  />
+                );
+                return action.path === "empty" ? (
+                  <View key={action.path} ref={emptyActionTarget} collapsable={false}>
+                    {item}
+                  </View>
+                ) : (
+                  item
+                );
+              })}
             </ScrollView>
           </View>
         </View>
@@ -889,6 +911,7 @@ export default function HomeScreen() {
         sharedWorkspace={(activeWorkspace?.memberCount ?? 1) > 1}
         ensureVisible={ensureTourTargetVisible}
         onCreateList={openCreateList}
+        onFinished={scrollStartToTop}
       />
     </Screen>
   );

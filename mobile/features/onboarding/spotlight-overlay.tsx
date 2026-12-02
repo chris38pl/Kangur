@@ -199,17 +199,19 @@ export function SpotlightOverlay({
                 <Text style={{ ...typography.label, color: theme.textBody }}>{secondaryLabel}</Text>
               </Pressable>
             ) : null}
+            {/* Static style: a style function lost its background on Android (Expo Go, 2 XII). */}
             <Pressable
               onPress={onPrimary}
               accessibilityRole="button"
-              style={({ pressed }) => ({
+              android_ripple={{ color: "rgba(255, 255, 255, 0.25)" }}
+              style={{
                 minHeight: 44,
                 justifyContent: "center",
                 paddingHorizontal: spacing[5],
-                borderRadius: radius.full,
+                borderRadius: 22,
+                overflow: "hidden",
                 backgroundColor: BUTTON,
-                opacity: pressed ? 0.85 : 1,
-              })}
+              }}
             >
               <Text style={{ ...typography.label, color: "#FFFFFF" }}>{primaryLabel}</Text>
             </Pressable>

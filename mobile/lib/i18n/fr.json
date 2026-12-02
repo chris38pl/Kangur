@@ -1329,8 +1329,10 @@
     "tour": {
       "fabTitle": "Créez une liste ici",
       "fabBody": "Le plus en bas ouvre une nouvelle liste de courses. Il est sur chaque écran.",
-      "startTitle": "Liste vide ou IA",
-      "startBody": "« Liste vide » : vous saisissez vous-même, sans IA. Les options avec le badge IA créent une liste à partir d’une photo, de quelques mots ou d’une recette.",
+      "emptyBody": "Vous saisissez les produits vous-même, comme sur papier. Cette option n’utilise pas l’IA.",
+      "aiTitle": "L’IA remplit la liste pour vous",
+      "aiBody": "Les options avec le badge IA créent une liste à partir d’une photo de papier, d’une capture d’écran, de quelques mots ou d’une recette.",
+      "aiCredits": "Le compteur en dessous indique combien d’usages IA gratuits il vous reste.",
       "householdTitle": "Les courses en famille",
       "householdBodyInvite": "Invitez votre foyer dans « {{name}} ». Tout le monde voit la même liste et ce qui est déjà acheté.",
       "householdBodyShared": "Tout le monde dans « {{name}} » voit la même liste et ce qui est déjà acheté.",

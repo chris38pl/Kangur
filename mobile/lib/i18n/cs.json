@@ -1379,8 +1379,10 @@
     "tour": {
       "fabTitle": "Tady vytvoříš seznam",
       "fabBody": "Plus dole otevře nový nákupní seznam. Je na každé obrazovce.",
-      "startTitle": "Prázdný seznam, nebo AI",
-      "startBody": "„Prázdný seznam“ znamená psát sám, bez AI. Možnosti se štítkem AI udělají seznam z fotky, pár slov nebo receptu.",
+      "emptyBody": "Produkty píšeš sám, jako na papír. Tahle možnost nepoužívá AI.",
+      "aiTitle": "AI vyplní seznam za tebe",
+      "aiBody": "Možnosti se štítkem AI udělají seznam z fotky lístku, screenshotu, pár slov nebo receptu.",
+      "aiCredits": "Počítadlo pod tím ukazuje, kolik bezplatných použití AI ti zbývá.",
       "householdTitle": "Nákupy s domácností",
       "householdBodyInvite": "Pozvi domácnost do prostoru „{{name}}“. Všichni vidí stejný seznam a co už je koupené.",
       "householdBodyShared": "Všichni v prostoru „{{name}}“ vidí stejný seznam a co už je koupené.",

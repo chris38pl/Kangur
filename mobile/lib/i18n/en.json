@@ -1329,8 +1329,10 @@
     "tour": {
       "fabTitle": "Create a list here",
       "fabBody": "The plus at the bottom opens a new shopping list. It is on every screen.",
-      "startTitle": "Empty list or AI",
-      "startBody": "“Empty list” means you type it yourself, no AI. Options with the AI badge make a list from a photo, a few words or a recipe.",
+      "emptyBody": "You type the products yourself, like on paper. This option does not use AI.",
+      "aiTitle": "AI fills the list for you",
+      "aiBody": "Options with the AI badge make a list from a photo of a note, a screenshot, a few words or a recipe.",
+      "aiCredits": "The counter below shows how many free AI uses you have left.",
       "householdTitle": "Shopping with your household",
       "householdBodyInvite": "Invite your household to “{{name}}”. Everyone sees the same list and what is already bought.",
       "householdBodyShared": "Everyone in “{{name}}” sees the same list and what is already bought.",

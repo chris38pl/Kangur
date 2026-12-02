@@ -19,18 +19,22 @@ import {
 } from "./tour-targets";
 import { useSeenHints } from "./useSeenHints";
 
-type StepKey = "fab" | "start" | "household";
+type StepKey = "fab" | "empty" | "ai" | "household";
 
 type Step = {
   key: StepKey;
   /** The first target is the one the bubble points at; it must be on screen. */
   targets: TourTargetName[];
   round?: boolean;
+  /** Cut the main hole so it starts right of this target (the AI actions after "Pusta lista"). */
+  startAfter?: TourTargetName;
 };
 
+/** Four steps, as on the mockup (owner's choice, 2 XII 2026). */
 const STEPS: Step[] = [
   { key: "fab", targets: ["fab"], round: true },
-  { key: "start", targets: ["quickActions", "aiCredits"] },
+  { key: "empty", targets: ["emptyAction"] },
+  { key: "ai", targets: ["quickActions", "aiCredits"], startAfter: "emptyAction" },
   { key: "household", targets: ["workspace"] },
 ];
 
@@ -50,6 +54,8 @@ type Props = {
   /** Scrolls Start so the target is in view (the plus button never needs it). */
   ensureVisible: (name: TourTargetName) => Promise<void>;
   onCreateList: () => void;
+  /** The guide closed (Start scrolls back to the top). */
+  onFinished?: () => void;
 };
 
 /**
@@ -64,6 +70,7 @@ export function HomeTour({
   sharedWorkspace,
   ensureVisible,
   onCreateList,
+  onFinished,
 }: Props) {
   const { t } = useTranslation();
   const { ready: hintsReady, isSeen, markSeen } = useSeenHints();
@@ -98,8 +105,9 @@ export function HomeTour({
       setHoles([]);
       clearHomeTourReplay();
       setTourStatus("idle");
+      onFinished?.();
     },
-    [markSeen, hasLists],
+    [markSeen, hasLists, onFinished],
   );
 
   /** Shows step `from` or the next one whose target is on screen; false when none is left. */
@@ -111,8 +119,15 @@ export function HomeTour({
         if (!hasTourTarget(main)) continue;
         await ensureVisible(main);
         await wait(SETTLE_MS);
-        const mainRect = await measureTourTarget(main);
+        let mainRect = await measureTourTarget(main);
         if (!mainRect) continue;
+        if (step.startAfter) {
+          const before = await measureTourTarget(step.startAfter);
+          if (before) {
+            const left = Math.max(mainRect.x, before.x + before.width + 2);
+            mainRect = { ...mainRect, x: left, width: mainRect.x + mainRect.width - left };
+          }
+        }
         const extraRects = await Promise.all(extra.map((name) => measureTourTarget(name)));
         const nextHoles = [mainRect, ...extraRects]
           .filter((rect): rect is NonNullable<typeof rect> => rect !== null)
@@ -176,16 +191,22 @@ export function HomeTour({
   const step = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
 
-  const title = t(`onboarding.tour.${step.key}Title`);
-  const body =
-    step.key === "household"
-      ? t(
-          sharedWorkspace
-            ? "onboarding.tour.householdBodyShared"
-            : "onboarding.tour.householdBodyInvite",
-          { name: workspaceName },
-        )
-      : t(`onboarding.tour.${step.key}Body`);
+  const title =
+    step.key === "empty" ? t("home.createEmpty") : t(`onboarding.tour.${step.key}Title`);
+  let body: string;
+  if (step.key === "household") {
+    body = t(
+      sharedWorkspace ? "onboarding.tour.householdBodyShared" : "onboarding.tour.householdBodyInvite",
+      { name: workspaceName },
+    );
+  } else if (step.key === "ai") {
+    // Premium has no counter on Start, so the sentence about it shows only with one.
+    body = hasTourTarget("aiCredits")
+      ? `${t("onboarding.tour.aiBody")} ${t("onboarding.tour.aiCredits")}`
+      : t("onboarding.tour.aiBody");
+  } else {
+    body = t(`onboarding.tour.${step.key}Body`);
+  }
 
   return (
     <SpotlightOverlay

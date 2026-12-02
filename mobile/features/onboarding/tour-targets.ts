@@ -8,6 +8,7 @@ import type { View } from "react-native";
 export type TourTargetName =
   | "fab"
   | "quickActions"
+  | "emptyAction"
   | "aiCredits"
   | "workspace"
   | "startShopping";
