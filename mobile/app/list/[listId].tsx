@@ -320,8 +320,11 @@ export default function ShoppingListScreen() {
   // Variant A (2 XII 2026): tabs instead of three folding sections.
   const [composerTab, setComposerTab] = useState<ComposerTab>("manual");
   const [photoSourceOpen, setPhotoSourceOpen] = useState(false);
+  // Newest first: what was just added sits right under the tabs. Adding never
+  // changes the order the person chose; shopping mode goes by aisle anyway
+  // (owner, 2 XII 2026).
   const [itemsSortMode, setItemsSortMode] =
-    useState<ItemsSortMode>("category");
+    useState<ItemsSortMode>("date");
   const [nameFieldFocused, setNameFieldFocused] = useState(false);
   const nameBlurHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -556,15 +559,8 @@ export default function ShoppingListScreen() {
 
   /** Queue scroll; actual scroll waits until products are rendered. */
   const requestScrollToItems = useCallback(() => {
-    // AI-driven adds: keep aisle grouping as the default view.
-    setItemsSortMode("category");
     pendingScrollToItemsRef.current = true;
     aiRowsAddedRef.current?.();
-  }, []);
-
-  const onManualItemAdded = useCallback(() => {
-    // Manual add: show newest activity first so the new row is on top.
-    setItemsSortMode("date");
   }, []);
 
   const onManualNameChange = useCallback(
@@ -1701,7 +1697,6 @@ export default function ShoppingListScreen() {
       },
       {
         onSuccess: () => {
-          onManualItemAdded();
           trackItemAdded(fromCatalog);
           catalogPickRef.current = null;
           setName("");
@@ -1837,7 +1832,6 @@ export default function ShoppingListScreen() {
                           },
                           {
                             onSuccess: () => {
-                              onManualItemAdded();
                               trackItemAdded(true);
                               catalogPickRef.current = null;
                               setName("");
@@ -1883,7 +1877,6 @@ export default function ShoppingListScreen() {
                           },
                           {
                             onSuccess: (saved) => {
-                              onManualItemAdded();
                               trackItemAdded(true);
                               catalogPickRef.current = null;
                               setName("");
