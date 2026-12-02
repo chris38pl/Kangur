@@ -5,12 +5,12 @@ import { AiBadge } from "@/components/ai-badge";
 import { useColorScheme } from "@/components/useColorScheme";
 import { colors, spacing } from "@/design-system/tokens";
 
-export type ComposerTab = "manual" | "text" | "recipe";
+export type ComposerTab = "manual" | "text" | "history";
 
 type Props = {
   value: ComposerTab;
   onChange: (tab: ComposerTab) => void;
-  showRecipe: boolean;
+  showHistory: boolean;
   disabled?: boolean;
 };
 
@@ -19,9 +19,11 @@ const TRACK = { light: "#F1F5F5", dark: "#1A2229" } as const;
 /**
  * How products get onto a list (owner's choice, variant A, 2 XII 2026):
  * one row of tabs instead of three folding sections, so the products keep
- * the screen. The AI tabs carry the same pill as on Start.
+ * the screen. The AI tabs carry the same pill as on Start. Since 3 XII the
+ * dish form is a "Danie" button in the text tab and previous lists have
+ * their own tab (owner's idea).
  */
-export function ComposerTabs({ value, onChange, showRecipe, disabled = false }: Props) {
+export function ComposerTabs({ value, onChange, showHistory, disabled = false }: Props) {
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -30,8 +32,8 @@ export function ComposerTabs({ value, onChange, showRecipe, disabled = false }: 
   const tabs: { key: ComposerTab; label: string; ai: boolean }[] = [
     { key: "manual", label: t("list.composerTabManual"), ai: false },
     { key: "text", label: t("list.composerTabText"), ai: true },
-    ...(showRecipe
-      ? [{ key: "recipe" as const, label: t("list.composerTabRecipe"), ai: true }]
+    ...(showHistory
+      ? [{ key: "history" as const, label: t("home.quickHistory"), ai: true }]
       : []),
   ];
 

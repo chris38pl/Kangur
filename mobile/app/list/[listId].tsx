@@ -321,6 +321,8 @@ export default function ShoppingListScreen() {
   const [openedRightAfterCreate, setOpenedRightAfterCreate] = useState(false);
   // Variant A (2 XII 2026): tabs instead of three folding sections.
   const [composerTab, setComposerTab] = useState<ComposerTab>("manual");
+  /** "Danie" in the text tab swaps the text field for the dish form (owner, 3 XII). */
+  const [dishOpen, setDishOpen] = useState(false);
   const [photoSourceOpen, setPhotoSourceOpen] = useState(false);
   // Newest first: what was just added sits right under the tabs. Adding never
   // changes the order the person chose; shopping mode goes by aisle anyway
@@ -639,8 +641,10 @@ export default function ShoppingListScreen() {
   const composerSectionsDisabled = isFinishedList;
   const manualAddOpen = !composerSectionsDisabled && composerTab === "manual";
   const aiSectionOpen = !composerSectionsDisabled && composerTab === "text";
-  const mealSectionOpen =
-    !composerSectionsDisabled && composerTab === "recipe" && isMealProposalEnabled();
+  const mealSectionOpen = aiSectionOpen && dishOpen && isMealProposalEnabled();
+  /** Previous lists have their own tab (owner, 3 XII), not a small button. */
+  const historySectionOpen =
+    !composerSectionsDisabled && composerTab === "history" && isHistorySuggestionsEnabled();
   const selectComposerTab = useCallback(
     (tab: ComposerTab) => {
       if (tab !== "text") stopDictate();
@@ -1259,8 +1263,14 @@ export default function ShoppingListScreen() {
     queueMicrotask(() => {
       if (draft || focus) setOpenedRightAfterCreate(true);
       if (draft?.aiText) setAiText(draft.aiText);
-      if (focus === "ai") setComposerTab("text");
-      if (focus === "meal") setComposerTab("recipe");
+      if (focus === "ai") {
+        setComposerTab("text");
+        setDishOpen(false);
+      }
+      if (focus === "meal") {
+        setComposerTab("text");
+        setDishOpen(true);
+      }
       if (focus === "manual") setComposerTab("manual");
     });
   }, [listQuery.isSuccess, listId]);
@@ -2041,7 +2051,7 @@ export default function ShoppingListScreen() {
             <ComposerTabs
               value={composerTab}
               onChange={selectComposerTab}
-              showRecipe={isMealProposalEnabled()}
+              showHistory={isHistorySuggestionsEnabled()}
               disabled={composerSectionsDisabled}
             />
 
@@ -2058,6 +2068,20 @@ export default function ShoppingListScreen() {
 
               {aiSectionOpen && !composerSectionsDisabled ? (
                 <View>
+                  {mealSectionOpen &&
+                  typeof listId === "string" &&
+                  listQuery.data?.workspaceId ? (
+                    <View ref={mealSectionRef} collapsable={false}>
+                      <MealProposalComposer
+                        listId={listId}
+                        workspaceId={listQuery.data.workspaceId}
+                        onGeneratingChange={onMealGeneratingChange}
+                        onFieldFocus={() => onComposerFieldFocus("meal")}
+                        onFieldBlur={onComposerFieldBlur}
+                        hideTitle
+                      />
+                    </View>
+                  ) : (
                   <View style={{ position: "relative" }}>
                     <TextInput
                       value={aiText}
@@ -2159,8 +2183,7 @@ export default function ShoppingListScreen() {
                       )}
                     </Pressable>
                   </View>
-
-
+                  )}
 
                   <View style={{ flexDirection: "row", gap: spacing[2], marginTop: spacing[3] }}>
                     {[
@@ -2169,6 +2192,7 @@ export default function ShoppingListScreen() {
                         icon: "📷",
                         label: t("home.createImage"),
                         busy: false,
+                        selected: false,
                         onPress: () => setPhotoSourceOpen(true),
                       },
                       {
@@ -2176,16 +2200,22 @@ export default function ShoppingListScreen() {
                         icon: "🛒",
                         label: t("home.quickClipboard"),
                         busy: false,
+                        selected: false,
                         onPress: () => void startClipboardIngest(),
                       },
-                      ...(isHistorySuggestionsEnabled()
+                      ...(isMealProposalEnabled()
                         ? [
                             {
-                              key: "history",
-                              icon: "🕒",
-                              label: t("home.quickHistory"),
-                              busy: historySuggest.loading || historySuggest.busy,
-                              onPress: () => void historySuggest.start(),
+                              key: "dish",
+                              icon: "🍲",
+                              label: t("list.composerDish"),
+                              // Not while ingredients are being prepared: the form would unmount.
+                              busy: mealGenerating,
+                              selected: dishOpen,
+                              onPress: () => {
+                                stopDictate();
+                                setDishOpen((open) => !open);
+                              },
                             },
                           ]
                         : []),
@@ -2195,6 +2225,7 @@ export default function ShoppingListScreen() {
                         disabled={ingestMutation.isPending || applyMutation.isPending || option.busy}
                         onPress={option.onPress}
                         accessibilityRole="button"
+                        accessibilityState={{ selected: option.selected }}
                         style={{
                           flex: 1,
                           minHeight: 44,
@@ -2204,15 +2235,15 @@ export default function ShoppingListScreen() {
                           gap: spacing[1],
                           paddingHorizontal: spacing[1],
                           borderWidth: 1,
-                          borderColor: theme.border,
+                          borderColor: option.selected ? theme.primary : theme.border,
                           borderRadius: radius.md,
-                          backgroundColor: theme.surface,
+                          backgroundColor: option.selected ? `${theme.primary}14` : theme.surface,
                           opacity:
                             ingestMutation.isPending || applyMutation.isPending || option.busy ? 0.5 : 1,
                         }}
                       >
                         <Text style={{ fontSize: 16 }}>{option.icon}</Text>
-                        <Text numberOfLines={1} style={{ ...typography.caption, fontWeight: "600", color: theme.text }}>
+                        <Text numberOfLines={1} style={{ ...typography.caption, fontWeight: "600", color: option.selected ? theme.primary : theme.text }}>
                           {option.label}
                         </Text>
                       </Pressable>
@@ -2235,28 +2266,52 @@ export default function ShoppingListScreen() {
               ) : null}
             </View>
 
-            {isMealProposalEnabled() ? (
-              <View
-                ref={mealSectionRef}
-                collapsable={false}
-                style={{
-                  marginTop: mealSectionOpen ? spacing[3] : 0,
-                  opacity: composerSectionsDisabled ? 0.45 : 1,
-                }}
-              >
-
-                {mealSectionOpen &&
-                !composerSectionsDisabled &&
-                typeof listId === "string" &&
-                listQuery.data?.workspaceId ? (
-                  <MealProposalComposer
-                    listId={listId}
-                    workspaceId={listQuery.data.workspaceId}
-                    onGeneratingChange={onMealGeneratingChange}
-                    onFieldFocus={() => onComposerFieldFocus("meal")}
-                    onFieldBlur={onComposerFieldBlur}
-                    hideTitle
-                  />
+            {historySectionOpen ? (
+              <View style={{ marginTop: spacing[3] }}>
+                <Text style={{ ...typography.body, color: theme.textBody }}>
+                  {t("list.historyTabBody")}
+                </Text>
+                <Pressable
+                  disabled={
+                    historySuggest.loading ||
+                    historySuggest.busy ||
+                    ingestMutation.isPending ||
+                    applyMutation.isPending
+                  }
+                  onPress={() => void historySuggest.start()}
+                  accessibilityRole="button"
+                  style={{
+                    marginTop: spacing[3],
+                    minHeight: 48,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: spacing[2],
+                    paddingHorizontal: spacing[4],
+                    borderRadius: radius.lg,
+                    backgroundColor: theme.primary,
+                    opacity: historySuggest.loading || historySuggest.busy ? 0.5 : 1,
+                  }}
+                >
+                  {historySuggest.loading || historySuggest.busy ? (
+                    <ActivityIndicator color={theme.onPrimary} />
+                  ) : (
+                    <Text style={{ ...typography.label, color: theme.onPrimary }}>
+                      {t("list.historyTabCta")}
+                    </Text>
+                  )}
+                </Pressable>
+                {creditsQuery.data && !creditsQuery.data.unlimited ? (
+                  <View style={{ marginTop: spacing[2] }}>
+                    <PremiumHintRow
+                      label={t("billing.aiCredits")}
+                      badge={t("billing.creditsRemainingBadge", {
+                        remaining: creditsQuery.data.remaining ?? 0,
+                      })}
+                      onPress={() => router.push(premiumHref("list_credits"))}
+                      accessibilityLabel={t("billing.upgradeCta")}
+                    />
+                  </View>
                 ) : null}
               </View>
             ) : null}
