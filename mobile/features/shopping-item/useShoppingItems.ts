@@ -120,10 +120,14 @@ export function useCreateShoppingItem(listId: string | null) {
       }
       return { workspaceId, bumped: Boolean(workspaceId), previousItems };
     },
-    onError: (_error, _input, context) => {
+    onError: (_error, input, context) => {
       if (!listId) return;
       if (context?.previousItems) {
-        queryClient.setQueryData(shoppingItemsQueryKey(listId, "active"), context.previousItems);
+        // Take out only this row: other products typed meanwhile stay.
+        queryClient.setQueryData<ShoppingItem[]>(
+          shoppingItemsQueryKey(listId, "active"),
+          (items) => items?.filter((row) => row.id !== `local-${input.clientId}`),
+        );
       }
       if (!context?.bumped || !context.workspaceId) return;
       patchShoppingListItemCount(queryClient, context.workspaceId, listId, -1);

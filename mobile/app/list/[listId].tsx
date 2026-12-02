@@ -344,6 +344,8 @@ export default function ShoppingListScreen() {
   >("idle");
   const [statusFilter, setStatusFilter] = useState<ListStatusFilter>("all");
   const entryFocusApplied = useRef(false);
+  /** The create flow already chose a tab; an empty list must not switch it to "Ręcznie". */
+  const entryTabChosenRef = useRef(false);
   const scrollRef = useRef<ScrollView>(null);
   const scrollYRef = useRef(0);
   const itemsSectionRef = useRef<View>(null);
@@ -1252,6 +1254,7 @@ export default function ShoppingListScreen() {
     entryFocusApplied.current = true;
     const draft = takePendingCreateDraft();
     const focus = takePendingListFocus(listId) ?? draft?.focus ?? null;
+    if (focus) entryTabChosenRef.current = true;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
       if (draft || focus) setOpenedRightAfterCreate(true);
@@ -1309,14 +1312,10 @@ export default function ShoppingListScreen() {
     );
     return items.slice().sort((a, b) => {
       if (itemsSortMode === "date") {
-        const aTime = Math.max(
-          Date.parse(a.updatedAt) || 0,
-          Date.parse(a.createdAt) || 0,
-        );
-        const bTime = Math.max(
-          Date.parse(b.updatedAt) || 0,
-          Date.parse(b.createdAt) || 0,
-        );
+        // Newest added first (owner, 2 XII). Not the last change: an edit or a
+        // tick in the shop would move the row to the top.
+        const aTime = Date.parse(a.createdAt) || 0;
+        const bTime = Date.parse(b.createdAt) || 0;
         if (bTime !== aTime) return bTime - aTime;
         return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
       }
@@ -1332,6 +1331,8 @@ export default function ShoppingListScreen() {
   const itemCount = activeItems.length;
   /** Any product at all, also bought ones ("Usuń listę" waits for one). */
   const hasAnyItems = (itemsQuery.data?.length ?? 0) > 0;
+  /** A typed product shown before the server saved it (id `local-…`). */
+  const hasUnsavedRows = (itemsQuery.data ?? []).some((item) => item.id.startsWith("local-"));
 
   // Products that just arrived glow for a moment (owner, 2 XII): AI imports
   // with a small bump, one row after another; a typed product only glows.
@@ -1453,7 +1454,9 @@ export default function ShoppingListScreen() {
     // Order is fixed when the list opens, so sections do not jump after the first product.
     queueMicrotask(() => {
       setOpenedEmpty(empty);
-      if (empty && !composerSectionsDisabled) setComposerTab("manual");
+      if (empty && !composerSectionsDisabled && !entryTabChosenRef.current) {
+        setComposerTab("manual");
+      }
     });
   }, [openedEmpty, itemsQuery.isSuccess, itemsQuery.data, composerSectionsDisabled]);
   const manualFirst = openedEmpty === true;
@@ -1685,36 +1688,39 @@ export default function ShoppingListScreen() {
 
   /** Adds the typed product (plus button or the keyboard's done key); the keyboard stays up. */
   const submitManualItem = () => {
-    if (createItem.isPending || !name.trim()) return;
     const addedName = name.trim();
+    if (!addedName) return;
     const addedAmount = amount.trim();
     const addedNote = note.trim();
     const addedCategory = category;
     // A product held from the suggestions (onPick) and then added.
     const fromCatalog = catalogPickRef.current != null;
+    // Clear at once: the row is already on the list, and the next name typed
+    // while this one saves must not be erased by it (review, 2 XII).
+    catalogPickRef.current = null;
+    setName("");
+    setAmount("");
+    setNote("");
+    setCategory("other");
     freshPendingRef.current = "manual";
-    createItem.mutate(
-      {
+    // mutateAsync: with several adds on the way, mutate()'s own callbacks
+    // would only run for the last one.
+    createItem
+      .mutateAsync({
         clientId: createClientId(),
         name: addedName,
         ...(addedAmount ? { amount: addedAmount } : {}),
         ...(addedNote ? { note: addedNote } : {}),
         category: addedCategory,
-      },
-      {
-        onSuccess: () => {
-          trackItemAdded(fromCatalog);
-          catalogPickRef.current = null;
-          setName("");
-          setAmount("");
-          setNote("");
-          setCategory("other");
-          if (typeof listId === "string") {
-            clearListProvisional(listId);
-          }
-        },
-      },
-    );
+      })
+      .then(() => {
+        trackItemAdded(fromCatalog);
+        if (typeof listId === "string") {
+          clearListProvisional(listId);
+        }
+      })
+      // The row went away again: give the name back if the field is still empty.
+      .catch(() => setName((current) => (current ? current : addedName)));
   };
 
   // Body of the "Ręcznie" tab.
@@ -1780,7 +1786,7 @@ export default function ShoppingListScreen() {
                     </ProductNameFieldWithClear>
                     </View>
                     <Pressable
-                      disabled={createItem.isPending || !name.trim()}
+                      disabled={!name.trim()}
                       onPress={() => submitManualItem()}
                       accessibilityRole="button"
                       accessibilityLabel={t("list.addItem")}
@@ -1791,16 +1797,12 @@ export default function ShoppingListScreen() {
                         alignItems: "center",
                         justifyContent: "center",
                         backgroundColor: theme.primary,
-                        opacity: createItem.isPending || !name.trim() ? 0.5 : 1,
+                        opacity: !name.trim() ? 0.5 : 1,
                       }}
                     >
-                      {createItem.isPending ? (
-                        <ActivityIndicator color={theme.onPrimary} />
-                      ) : (
-                        <Text style={{ color: theme.onPrimary, fontSize: 28, lineHeight: 30, fontWeight: "500" }}>
-                          +
-                        </Text>
-                      )}
+                      <Text style={{ color: theme.onPrimary, fontSize: 28, lineHeight: 30, fontWeight: "500" }}>
+                        +
+                      </Text>
                     </Pressable>
                     </View>
 
@@ -1808,7 +1810,6 @@ export default function ShoppingListScreen() {
                       query={name}
                       visible={nameFieldFocused && !createItem.isPending}
                       onSelect={(product: CatalogProduct) => {
-                        if (createItem.isPending) return;
                         if (nameBlurHideTimerRef.current) {
                           clearTimeout(nameBlurHideTimerRef.current);
                           nameBlurHideTimerRef.current = null;
@@ -1819,30 +1820,26 @@ export default function ShoppingListScreen() {
                         const addedAmount = amount.trim();
                         const addedNote = note.trim();
                         const addedCategory = product.category as ShoppingCategory;
-                        setName(addedName);
+                        setName("");
+                        setAmount("");
+                        setNote("");
+                        setCategory("other");
                         freshPendingRef.current = "manual";
-                        createItem.mutate(
-                          {
+                        createItem
+                          .mutateAsync({
                             clientId: createClientId(),
                             name: addedName,
                             ...(addedAmount ? { amount: addedAmount } : {}),
                             ...(addedNote ? { note: addedNote } : {}),
                             category: addedCategory,
-                          },
-                          {
-                            onSuccess: () => {
-                              trackItemAdded(true);
-                              catalogPickRef.current = null;
-                              setName("");
-                              setAmount("");
-                              setNote("");
-                              setCategory("other");
-                              if (typeof listId === "string") {
-                                clearListProvisional(listId);
-                              }
-                            },
-                          },
-                        );
+                          })
+                          .then(() => {
+                            trackItemAdded(true);
+                            if (typeof listId === "string") {
+                              clearListProvisional(listId);
+                            }
+                          })
+                          .catch(() => undefined);
                       }}
                       onPick={(product: CatalogProduct) => {
                         if (createItem.isPending) return;
@@ -2751,7 +2748,7 @@ export default function ShoppingListScreen() {
               <Pressable
                 onPress={() => {
                   if (startTipVisible) closeStartShoppingTip();
-                  if (isFinishedList) return;
+                  if (isFinishedList || hasUnsavedRows) return;
                   if (typeof listId === "string" && itemCount > 0) {
                     openTask(`/list/${listId}/shop`);
                   }
@@ -2759,6 +2756,7 @@ export default function ShoppingListScreen() {
                 disabled={
                   isFinishedList ||
                   itemCount === 0 ||
+                  hasUnsavedRows ||
                   mealGenerating ||
                   ingestMutation.isPending ||
                   applyMutation.isPending
@@ -2768,6 +2766,7 @@ export default function ShoppingListScreen() {
                   disabled:
                     isFinishedList ||
                     itemCount === 0 ||
+                    hasUnsavedRows ||
                     mealGenerating ||
                     ingestMutation.isPending ||
                     applyMutation.isPending,
