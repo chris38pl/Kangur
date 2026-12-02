@@ -48,7 +48,7 @@ export function FirstItemTip({ onDismiss }: { onDismiss: () => void }) {
       />
       <View style={{ flex: 1 }}>
         <Text
-          accessibilityLabel={`${t("onboarding.firstItemTipTap")} +.`}
+          accessibilityLabel={`${t("onboarding.firstItemTipTap")} +`}
           style={{ ...typography.body, color: palette.text }}
         >
           {t("onboarding.firstItemTipTap")}{" "}
@@ -66,7 +66,6 @@ export function FirstItemTip({ onDismiss }: { onDismiss: () => void }) {
           >
             <Text style={{ color: "#FFFFFF", fontSize: 17, lineHeight: 19, fontWeight: "600" }}>+</Text>
           </View>
-          .
         </Text>
         <Text style={{ ...typography.body, color: palette.text, marginTop: spacing[1] }}>
           {t("onboarding.firstItemTipAisle", {
