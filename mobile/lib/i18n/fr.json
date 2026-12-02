@@ -1353,7 +1353,7 @@
       "stepOf": "{{step}} sur {{total}}"
     },
     "firstItemTipTap": "Saisissez un produit et touchez",
-    "firstItemTipAisle": "Kangur choisit le rayon pour vous, par exemple {{fruit}} ou {{dairy}}.",
+    "firstItemTipAisle": "Kangur choisit la catégorie pour vous",
     "ok": "OK",
     "startShoppingTitle": "Quand vous êtes au magasin",
     "startShoppingBody": "Touchez « {{start}} ». Les produits se rangent par rayon, et votre foyer voit ce qui est déjà acheté.",

@@ -1353,7 +1353,7 @@
       "stepOf": "{{step}} de {{total}}"
     },
     "firstItemTipTap": "Escribe un producto y toca",
-    "firstItemTipAisle": "Kangur elige la sección, por ejemplo {{fruit}} o {{dairy}}.",
+    "firstItemTipAisle": "Kangur elige la categoría",
     "ok": "OK",
     "startShoppingTitle": "Cuando estés en la tienda",
     "startShoppingBody": "Toca «{{start}}». Los productos se ordenan por secciones y los de casa ven lo que ya se compró.",

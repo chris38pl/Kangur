@@ -1403,7 +1403,7 @@
       "stepOf": "{{step}} з {{total}}"
     },
     "firstItemTipTap": "Впишіть товар і натисніть",
-    "firstItemTipAisle": "Kangur сам вибере відділ, наприклад {{fruit}} або {{dairy}}.",
+    "firstItemTipAisle": "Kangur сам вибере категорію",
     "ok": "OK",
     "startShoppingTitle": "Коли ви в магазині",
     "startShoppingBody": "Натисніть «{{start}}». Товари вишикуються за відділами, а домашні побачать, що вже куплено.",

@@ -1353,7 +1353,7 @@
       "stepOf": "{{step}} von {{total}}"
     },
     "firstItemTipTap": "Tippe ein Produkt ein und tippe auf",
-    "firstItemTipAisle": "Kangur wählt die Abteilung selbst, zum Beispiel {{fruit}} oder {{dairy}}.",
+    "firstItemTipAisle": "Kangur wählt die Kategorie selbst",
     "ok": "OK",
     "startShoppingTitle": "Wenn du im Laden bist",
     "startShoppingBody": "Tippe auf „{{start}}“. Die Produkte ordnen sich nach Abteilungen, und dein Haushalt sieht, was schon gekauft ist.",
