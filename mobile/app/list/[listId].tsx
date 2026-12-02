@@ -218,6 +218,11 @@ function rowKeyOf(item: ShoppingItem): string {
   return item.clientId ?? item.id;
 }
 
+/** Rows added in several refreshes this close together count as one import. */
+const FRESH_COLLECT_MS = 3000;
+/** After an AI import starts glowing, later rows of it join for this long. */
+const FRESH_JOIN_MS = 2500;
+
 export default function ShoppingListScreen() {
   const { t, i18n } = useTranslation();
   const scheme = useColorScheme() ?? "light";
@@ -1344,17 +1349,29 @@ export default function ShoppingListScreen() {
     kind: "ai" | "manual";
     token: number;
   } | null>(null);
+  /** Until then, rows that arrive join the AI rows already glowing. */
+  const freshWindowUntilRef = useRef(0);
   const showFreshRows = useCallback((keys: string[], kind: "ai" | "manual") => {
     if (keys.length === 0) return;
     setFreshRows({ keys: new Set(keys), kind, token: Date.now() });
+    freshWindowUntilRef.current = kind === "ai" ? Date.now() + FRESH_JOIN_MS : 0;
     if (kind === "ai") {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
   }, []);
+  /** Rows from the same import that arrive a moment later get the same glow. */
+  const joinFreshRows = useCallback((keys: string[]) => {
+    if (keys.length === 0) return;
+    setFreshRows((current) =>
+      current
+        ? { ...current, keys: new Set([...current.keys, ...keys]) }
+        : { keys: new Set(keys), kind: "ai", token: Date.now() },
+    );
+  }, []);
   /** AI imports report after the list may already have refreshed: use what just came in. */
   const markAiRowsFresh = useCallback(() => {
     const last = lastAddedRef.current;
-    if (last && Date.now() - last.at < 3000) {
+    if (last && Date.now() - last.at < FRESH_COLLECT_MS) {
       lastAddedRef.current = null;
       showFreshRows(last.keys, "ai");
       return;
@@ -1370,15 +1387,26 @@ export default function ShoppingListScreen() {
     if (!known) return;
     const added = keys.filter((key) => !known.has(key));
     if (added.length === 0) return;
+    const now = Date.now();
     const kind = freshPendingRef.current;
-    if (!kind) {
-      lastAddedRef.current = { keys: added, at: Date.now() };
+    if (kind) {
+      freshPendingRef.current = null;
+      lastAddedRef.current = null;
+      queueMicrotask(() => showFreshRows(added, kind));
       return;
     }
-    freshPendingRef.current = null;
-    lastAddedRef.current = null;
-    queueMicrotask(() => showFreshRows(added, kind));
-  }, [itemsQuery.data, showFreshRows]);
+    // One import can land in several refreshes (dishes and loose products,
+    // 2 XII: only the last ones glowed). Rows that come right after join in.
+    if (now < freshWindowUntilRef.current) {
+      queueMicrotask(() => joinFreshRows(added));
+      return;
+    }
+    const last = lastAddedRef.current;
+    lastAddedRef.current =
+      last && now - last.at < FRESH_COLLECT_MS
+        ? { keys: [...last.keys, ...added], at: now }
+        : { keys: added, at: now };
+  }, [itemsQuery.data, showFreshRows, joinFreshRows]);
   const markNewestRowsFresh = useCallback(
     (count: number) => {
       const items = itemsQuery.data ?? [];

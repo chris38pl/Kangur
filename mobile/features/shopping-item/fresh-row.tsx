@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useEffect } from "react";
+import { type ReactNode, type Ref, useEffect, useRef } from "react";
 import type { View } from "react-native";
 import Animated, {
   interpolateColor,
@@ -52,9 +52,14 @@ export function FreshRow({
   const order = highlight?.order ?? 0;
   const kind = highlight?.kind ?? null;
 
+  // Once per token: a row that only moves (more rows of the same import came
+  // in above it) must not glow a second time.
+  const playedTokenRef = useRef<number | null>(null);
+
   useEffect(() => {
-    if (token === null) return;
-    const delay = order * STAGGER_MS;
+    if (token === null || playedTokenRef.current === token) return;
+    playedTokenRef.current = token;
+    const delay = Math.min(order, 12) * STAGGER_MS;
     glow.value = withDelay(
       delay,
       withSequence(
