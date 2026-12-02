@@ -186,7 +186,12 @@
     "categoryOrderDragHandle": "Změnit pořadí kategorie",
     "categoryOrderMoveUp": "Posunout kategorii nahoru",
     "categoryOrderMoveDown": "Posunout kategorii dolů",
-    "categoryOrderHintWeb": "Použij šipky k nastavení pořadí uliček v obchodě."
+    "categoryOrderHintWeb": "Použij šipky k nastavení pořadí uliček v obchodě.",
+    "composerTabManual": "Ručně",
+    "composerTabText": "Text, fotka",
+    "composerTabRecipe": "Recept",
+    "detailsShow": "Množství, poznámka a oddělení",
+    "detailsHide": "Skrýt podrobnosti"
   },
   "catalogHold": {
     "hint": "Podrž pro doplnění množství nebo poznámky",

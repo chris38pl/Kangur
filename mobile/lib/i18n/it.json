@@ -174,7 +174,12 @@
     "categoryOrderDragHandle": "Riordina categoria",
     "categoryOrderMoveUp": "Sposta categoria su",
     "categoryOrderMoveDown": "Sposta categoria giù",
-    "categoryOrderHintWeb": "Usa le frecce per impostare l'ordine dei corridoi in negozio."
+    "categoryOrderHintWeb": "Usa le frecce per impostare l'ordine dei corridoi in negozio.",
+    "composerTabManual": "Manuale",
+    "composerTabText": "Testo, foto",
+    "composerTabRecipe": "Ricetta",
+    "detailsShow": "Quantità, nota e reparto",
+    "detailsHide": "Nascondi dettagli"
   },
   "catalogHold": {
     "hint": "Tieni premuto per aggiungere quantità o nota",

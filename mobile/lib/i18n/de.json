@@ -174,7 +174,12 @@
     "categoryOrderDragHandle": "Kategorie neu anordnen",
     "categoryOrderMoveUp": "Kategorie nach oben",
     "categoryOrderMoveDown": "Kategorie nach unten",
-    "categoryOrderHintWeb": "Mit den Pfeilen die Gangreihenfolge für den Laden festlegen."
+    "categoryOrderHintWeb": "Mit den Pfeilen die Gangreihenfolge für den Laden festlegen.",
+    "composerTabManual": "Manuell",
+    "composerTabText": "Text, Foto",
+    "composerTabRecipe": "Rezept",
+    "detailsShow": "Menge, Notiz und Abteilung",
+    "detailsHide": "Details ausblenden"
   },
   "catalogHold": {
     "hint": "Halte gedrückt, um Menge oder Notiz hinzuzufügen",

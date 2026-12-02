@@ -186,7 +186,12 @@
     "categoryOrderDragHandle": "Zmień kolejność kategorii",
     "categoryOrderMoveUp": "Przenieś kategorię w górę",
     "categoryOrderMoveDown": "Przenieś kategorię w dół",
-    "categoryOrderHintWeb": "Użyj strzałek, żeby ustawić kolejność alejek w sklepie."
+    "categoryOrderHintWeb": "Użyj strzałek, żeby ustawić kolejność alejek w sklepie.",
+    "composerTabManual": "Ręcznie",
+    "composerTabText": "Tekst, zdjęcie",
+    "composerTabRecipe": "Przepis",
+    "detailsShow": "Ilość, notatka i dział",
+    "detailsHide": "Schowaj szczegóły"
   },
   "catalogHold": {
     "hint": "Przytrzymaj, żeby dopisać ilość lub notatkę",

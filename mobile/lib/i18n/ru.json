@@ -186,7 +186,12 @@
     "categoryOrderDragHandle": "Изменить порядок категории",
     "categoryOrderMoveUp": "Переместить категорию вверх",
     "categoryOrderMoveDown": "Переместить категорию вниз",
-    "categoryOrderHintWeb": "Используйте стрелки, чтобы задать порядок рядов в магазине."
+    "categoryOrderHintWeb": "Используйте стрелки, чтобы задать порядок рядов в магазине.",
+    "composerTabManual": "Вручную",
+    "composerTabText": "Текст, фото",
+    "composerTabRecipe": "Рецепт",
+    "detailsShow": "Количество, заметка и отдел",
+    "detailsHide": "Скрыть подробности"
   },
   "catalogHold": {
     "hint": "Удерживайте, чтобы добавить количество или заметку",

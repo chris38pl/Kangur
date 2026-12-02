@@ -174,7 +174,12 @@
     "categoryOrderDragHandle": "Réordonner la catégorie",
     "categoryOrderMoveUp": "Monter la catégorie",
     "categoryOrderMoveDown": "Descendre la catégorie",
-    "categoryOrderHintWeb": "Utilisez les flèches pour définir l'ordre des rayons en magasin."
+    "categoryOrderHintWeb": "Utilisez les flèches pour définir l'ordre des rayons en magasin.",
+    "composerTabManual": "Manuel",
+    "composerTabText": "Texte, photo",
+    "composerTabRecipe": "Recette",
+    "detailsShow": "Quantité, note et rayon",
+    "detailsHide": "Masquer les détails"
   },
   "catalogHold": {
     "hint": "Maintenez appuyé pour ajouter une quantité ou une note",

@@ -186,7 +186,12 @@
     "categoryOrderDragHandle": "Змяніць парадак катэгорыі",
     "categoryOrderMoveUp": "Перамясціць катэгорыю ўверх",
     "categoryOrderMoveDown": "Перамясціць катэгорыю ўніз",
-    "categoryOrderHintWeb": "Выкарыстоўвайце стрэлкі, каб задаць парадак радоў у краме."
+    "categoryOrderHintWeb": "Выкарыстоўвайце стрэлкі, каб задаць парадак радоў у краме.",
+    "composerTabManual": "Уручную",
+    "composerTabText": "Тэкст, фота",
+    "composerTabRecipe": "Рэцэпт",
+    "detailsShow": "Колькасць, нататка і аддзел",
+    "detailsHide": "Схаваць падрабязнасці"
   },
   "catalogHold": {
     "hint": "Утрымлівайце, каб дадаць колькасць або нататку",

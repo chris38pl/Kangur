@@ -174,7 +174,12 @@
     "categoryOrderDragHandle": "Reorder category",
     "categoryOrderMoveUp": "Move category up",
     "categoryOrderMoveDown": "Move category down",
-    "categoryOrderHintWeb": "Use the arrows to set aisle order for the store."
+    "categoryOrderHintWeb": "Use the arrows to set aisle order for the store.",
+    "composerTabManual": "Manual",
+    "composerTabText": "Text, photo",
+    "composerTabRecipe": "Recipe",
+    "detailsShow": "Amount, note and aisle",
+    "detailsHide": "Hide details"
   },
   "catalogHold": {
     "hint": "Hold to add an amount or a note",

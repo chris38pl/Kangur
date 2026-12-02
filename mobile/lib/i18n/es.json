@@ -174,7 +174,12 @@
     "categoryOrderDragHandle": "Reordenar categoría",
     "categoryOrderMoveUp": "Subir categoría",
     "categoryOrderMoveDown": "Bajar categoría",
-    "categoryOrderHintWeb": "Usa las flechas para definir el orden de pasillos en la tienda."
+    "categoryOrderHintWeb": "Usa las flechas para definir el orden de pasillos en la tienda.",
+    "composerTabManual": "Manual",
+    "composerTabText": "Texto, foto",
+    "composerTabRecipe": "Receta",
+    "detailsShow": "Cantidad, nota y sección",
+    "detailsHide": "Ocultar detalles"
   },
   "catalogHold": {
     "hint": "Mantén pulsado para añadir cantidad o nota",

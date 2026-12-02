@@ -107,6 +107,7 @@ import {
   useUpdateShoppingItem,
 } from "@/features/shopping-item/useShoppingItems";
 import { getShoppingList } from "@/features/shopping-list/api";
+import { ComposerTabs, type ComposerTab } from "@/features/shopping-list/composer-tabs";
 import { CreateListOptionRow } from "@/features/shopping-list/create-list-option-row";
 import { DeleteListDialog } from "@/features/shopping-list/delete-list-dialog";
 import {
@@ -163,7 +164,6 @@ import { usePremiumOfferAfterWin } from "@/features/billing/use-premium-offer";
 import { ApiClientError } from "@/lib/api/client";
 import { goRoot, navigateBack, openTask } from "@/lib/navigation";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
-import { AiBadge } from "@/components/ai-badge";
 import { FirstItemTip } from "@/features/onboarding/first-item-tip";
 import { PulseRing } from "@/features/onboarding/pulse-ring";
 import { HINTS, shouldShowStartShoppingTip } from "@/features/onboarding/seen-hints";
@@ -310,9 +310,10 @@ export default function ShoppingListScreen() {
   } | null>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
-  const [manualAddOpen, setManualAddOpen] = useState(false);
-  const [aiSectionOpen, setAiSectionOpen] = useState(false);
-  const [mealSectionOpen, setMealSectionOpen] = useState(false);
+  // Variant A (2 XII 2026): tabs instead of three folding sections.
+  const [composerTab, setComposerTab] = useState<ComposerTab>("manual");
+  /** "Ilość, notatka i dział" under the name field. */
+  const [manualDetailsOpen, setManualDetailsOpen] = useState(false);
   const [photoSourceOpen, setPhotoSourceOpen] = useState(false);
   const [itemsSortMode, setItemsSortMode] =
     useState<ItemsSortMode>("category");
@@ -628,14 +629,22 @@ export default function ShoppingListScreen() {
 
   const isFinishedList = listQuery.data?.status === "archived";
   const composerSectionsDisabled = isFinishedList;
+  const manualAddOpen = !composerSectionsDisabled && composerTab === "manual";
+  const aiSectionOpen = !composerSectionsDisabled && composerTab === "text";
+  const mealSectionOpen =
+    !composerSectionsDisabled && composerTab === "recipe" && isMealProposalEnabled();
+  const selectComposerTab = useCallback(
+    (tab: ComposerTab) => {
+      if (tab !== "text") stopDictate();
+      setComposerTab(tab);
+    },
+    [stopDictate],
+  );
 
   useEffect(() => {
     if (!composerSectionsDisabled) return;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
-      setAiSectionOpen(false);
-      setMealSectionOpen(false);
-      setManualAddOpen(false);
       stopDictate();
     });
   }, [composerSectionsDisabled, stopDictate]);
@@ -1241,9 +1250,9 @@ export default function ShoppingListScreen() {
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
       if (draft?.aiText) setAiText(draft.aiText);
-      if (focus === "ai") setAiSectionOpen(true);
-      if (focus === "meal") setMealSectionOpen(true);
-      if (focus === "manual") setManualAddOpen(true);
+      if (focus === "ai") setComposerTab("text");
+      if (focus === "meal") setComposerTab("recipe");
+      if (focus === "manual") setComposerTab("manual");
     });
   }, [listQuery.isSuccess, listId]);
 
@@ -1345,7 +1354,7 @@ export default function ShoppingListScreen() {
     // Order is fixed when the list opens, so sections do not jump after the first product.
     queueMicrotask(() => {
       setOpenedEmpty(empty);
-      if (empty && !composerSectionsDisabled) setManualAddOpen(true);
+      if (empty && !composerSectionsDisabled) setComposerTab("manual");
     });
   }, [openedEmpty, itemsQuery.isSuccess, itemsQuery.data, composerSectionsDisabled]);
   const manualFirst = openedEmpty === true;
@@ -1570,67 +1579,67 @@ export default function ShoppingListScreen() {
       : null;
 
 
-  // Rendered first on a list that opened empty, else after the AI sections.
+  /** Adds the typed product (plus button or the keyboard's done key); the keyboard stays up. */
+  const submitManualItem = () => {
+    if (createItem.isPending || !name.trim()) return;
+    const addedName = name.trim();
+    const addedAmount = amount.trim();
+    const addedNote = note.trim();
+    const addedCategory = category;
+    // A product held from the suggestions (onPick) and then added.
+    const fromCatalog = catalogPickRef.current != null;
+    createItem.mutate(
+      {
+        clientId: createClientId(),
+        name: addedName,
+        ...(addedAmount ? { amount: addedAmount } : {}),
+        ...(addedNote ? { note: addedNote } : {}),
+        category: addedCategory,
+      },
+      {
+        onSuccess: () => {
+          onManualItemAdded();
+          trackItemAdded(fromCatalog);
+          catalogPickRef.current = null;
+          setName("");
+          setAmount("");
+          setNote("");
+          setCategory("other");
+          setCategoryChipsKey((key) => key + 1);
+          showItemFooterToast({
+            kind: "added",
+            name: addedName,
+            category: addedCategory,
+            ...(addedAmount ? { amount: addedAmount } : {}),
+            ...(addedNote ? { note: addedNote } : {}),
+          });
+          if (typeof listId === "string") {
+            clearListProvisional(listId);
+          }
+        },
+      },
+    );
+  };
+
+  // Body of the "Ręcznie" tab.
   const manualAddSection = (
               <View
                 ref={manualAddSectionRef}
                 collapsable={false}
                 style={{
-                  marginTop: manualFirst ? 0 : spacing[6],
+                  marginTop: manualAddOpen ? spacing[3] : 0,
                   opacity: composerSectionsDisabled ? 0.45 : 1,
                 }}
               >
-                <Pressable
-                  disabled={composerSectionsDisabled}
-                  onPress={() => {
-                    if (composerSectionsDisabled) return;
-                    setManualAddOpen((open) => !open);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{
-                    expanded: composerSectionsDisabled ? false : manualAddOpen,
-                    disabled: composerSectionsDisabled,
-                  }}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    minHeight: 44,
-                  }}
-                >
-                  <Text
-                    style={{
-                      ...typography.headline,
-                      color:
-                        composerSectionsDisabled || !manualAddOpen
-                          ? theme.textMuted
-                          : theme.text,
-                    }}
-                  >
-                    {t("list.addLabel")}
-                  </Text>
-                  <Text
-                    style={{
-                      color:
-                        composerSectionsDisabled || !manualAddOpen
-                          ? theme.textMuted
-                          : theme.text,
-                      fontSize: 22,
-                      lineHeight: 26,
-                      fontWeight: "600",
-                    }}
-                  >
-                    {composerSectionsDisabled || !manualAddOpen ? "▸" : "▾"}
-                  </Text>
-                </Pressable>
 
                 {manualAddOpen && !composerSectionsDisabled ? (
                   <View>
+                    <View style={{ flexDirection: "row", alignItems: "flex-start", gap: spacing[2] }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                     <ProductNameFieldWithClear
                       query={name}
                       focused={nameFieldFocused}
                       onClear={() => onManualNameChange("")}
-                      style={{ marginTop: spacing[3] }}
                     >
                       {(clearVisible) => (
                         <PulseRing active={pulseNameField} radius={radius.md}>
@@ -1655,6 +1664,9 @@ export default function ShoppingListScreen() {
                           }}
                           placeholder={t("list.namePlaceholder")}
                           placeholderTextColor={theme.textMuted}
+                          returnKeyType="done"
+                          submitBehavior="submit"
+                          onSubmitEditing={() => submitManualItem()}
                           style={{
                             borderWidth: 1,
                             borderColor: pulseNameField ? brand.primary : theme.border,
@@ -1670,6 +1682,31 @@ export default function ShoppingListScreen() {
                         </PulseRing>
                       )}
                     </ProductNameFieldWithClear>
+                    </View>
+                    <Pressable
+                      disabled={createItem.isPending || !name.trim()}
+                      onPress={() => submitManualItem()}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("list.addItem")}
+                      style={{
+                        width: 54,
+                        height: 54,
+                        borderRadius: radius.md,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: theme.primary,
+                        opacity: createItem.isPending || !name.trim() ? 0.5 : 1,
+                      }}
+                    >
+                      {createItem.isPending ? (
+                        <ActivityIndicator color={theme.onPrimary} />
+                      ) : (
+                        <Text style={{ color: theme.onPrimary, fontSize: 28, lineHeight: 30, fontWeight: "500" }}>
+                          +
+                        </Text>
+                      )}
+                    </Pressable>
+                    </View>
 
                     <ProductNameSuggestions
                       query={name}
@@ -1749,6 +1786,20 @@ export default function ShoppingListScreen() {
                       }}
                     />
 
+                    <Pressable
+                      onPress={() => setManualDetailsOpen((open) => !open)}
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: manualDetailsOpen }}
+                      hitSlop={6}
+                      style={{ alignSelf: "flex-start", minHeight: 36, justifyContent: "center", marginTop: spacing[1] }}
+                    >
+                      <Text style={{ ...typography.caption, fontWeight: "600", color: theme.primaryPressed }}>
+                        {manualDetailsOpen ? `− ${t("list.detailsHide")}` : `+ ${t("list.detailsShow")}`}
+                      </Text>
+                    </Pressable>
+
+                    {manualDetailsOpen ? (
+                      <>
                     <View
                       style={{
                         flexDirection: "row",
@@ -1809,64 +1860,8 @@ export default function ShoppingListScreen() {
                         onChange={onManualCategoryChange}
                       />
                     </View>
-
-                    <Pressable
-                      disabled={createItem.isPending || !name.trim()}
-                      onPress={() => {
-                        Keyboard.dismiss();
-                        const addedName = name.trim();
-                        const addedAmount = amount.trim();
-                        const addedNote = note.trim();
-                        const addedCategory = category;
-                        // A product held from the suggestions (onPick) and then added.
-                        const fromCatalog = catalogPickRef.current != null;
-                        createItem.mutate(
-                          {
-                            clientId: createClientId(),
-                            name: addedName,
-                            ...(addedAmount ? { amount: addedAmount } : {}),
-                            ...(addedNote ? { note: addedNote } : {}),
-                            category: addedCategory,
-                          },
-                          {
-                            onSuccess: () => {
-                              onManualItemAdded();
-                              trackItemAdded(fromCatalog);
-                              catalogPickRef.current = null;
-                              setName("");
-                              setAmount("");
-                              setNote("");
-                              setCategory("other");
-                              setCategoryChipsKey((key) => key + 1);
-                              showItemFooterToast({
-                                kind: "added",
-                                name: addedName,
-                                category: addedCategory,
-                                ...(addedAmount ? { amount: addedAmount } : {}),
-                                ...(addedNote ? { note: addedNote } : {}),
-                              });
-                              if (typeof listId === "string") {
-                                clearListProvisional(listId);
-                              }
-                            },
-                          },
-                        );
-                      }}
-                      style={{
-                        marginTop: spacing[4],
-                        backgroundColor: theme.primary,
-                        borderRadius: radius.md,
-                        paddingVertical: spacing[4],
-                        alignItems: "center",
-                        opacity: createItem.isPending || !name.trim() ? 0.6 : 1,
-                      }}
-                    >
-                      <Text style={{ ...typography.label, color: "#fff" }}>
-                        {createItem.isPending
-                          ? t("list.addingItem")
-                          : t("list.addItem")}
-                      </Text>
-                    </Pressable>
+                      </>
+                    ) : null}
                   </View>
                 ) : null}
                 {showFirstItemTip ? (
@@ -2020,88 +2015,27 @@ export default function ShoppingListScreen() {
           </View>
         ) : (
           <>
-            {manualFirst ? manualAddSection : null}
+            <ComposerTabs
+              value={composerTab}
+              onChange={selectComposerTab}
+              showRecipe={isMealProposalEnabled()}
+              disabled={composerSectionsDisabled}
+            />
+
+            {manualAddSection}
 
             <View
               ref={aiSectionRef}
               collapsable={false}
               style={{
-                marginTop: manualFirst ? spacing[6] : 0,
+                marginTop: aiSectionOpen ? spacing[3] : 0,
                 opacity: composerSectionsDisabled ? 0.45 : 1,
               }}
             >
-              <Pressable
-                disabled={composerSectionsDisabled}
-                onPress={() => {
-                  if (composerSectionsDisabled) return;
-                  setAiSectionOpen((open) => {
-                    if (open) stopDictate();
-                    return !open;
-                  });
-                }}
-                accessibilityRole="button"
-                accessibilityState={{
-                  expanded: composerSectionsDisabled ? false : aiSectionOpen,
-                  disabled: composerSectionsDisabled,
-                }}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  minHeight: 44,
-                }}
-              >
-                <View
-                  style={{
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: spacing[2],
-                    paddingRight: spacing[3],
-                  }}
-                >
-                  <Text
-                    style={{
-                      ...typography.headline,
-                      color:
-                        composerSectionsDisabled || !aiSectionOpen
-                          ? theme.textMuted
-                          : theme.text,
-                      flexShrink: 1,
-                    }}
-                  >
-                    {t("ai.addWithAiTitle")}
-                  </Text>
-                  <AiBadge ringColor={theme.bg} />
-                </View>
-                <Text
-                  style={{
-                    color:
-                      composerSectionsDisabled || !aiSectionOpen
-                        ? theme.textMuted
-                        : theme.text,
-                    fontSize: 22,
-                    lineHeight: 26,
-                    fontWeight: "600",
-                  }}
-                >
-                  {composerSectionsDisabled || !aiSectionOpen ? "▸" : "▾"}
-                </Text>
-              </Pressable>
 
               {aiSectionOpen && !composerSectionsDisabled ? (
                 <View>
-                  <Text
-                    style={{
-                      ...typography.body,
-                      color: theme.textBody,
-                      marginTop: spacing[2],
-                    }}
-                  >
-                    {t("ai.quickAddSubtitle")}
-                  </Text>
-
-                  <View style={{ marginTop: spacing[4], position: "relative" }}>
+                  <View style={{ position: "relative" }}>
                     <TextInput
                       value={aiText}
                       onChangeText={setAiText}
@@ -2114,7 +2048,7 @@ export default function ShoppingListScreen() {
                         !ingestMutation.isPending && !applyMutation.isPending
                       }
                       style={{
-                        minHeight: 96,
+                        minHeight: 80,
                         borderWidth: 1,
                         borderColor: isDictating
                           ? theme.primary
@@ -2122,9 +2056,9 @@ export default function ShoppingListScreen() {
                         backgroundColor: theme.surface,
                         borderRadius: radius.lg,
                         paddingTop: spacing[4],
-                        paddingBottom: spacing[4] + 36,
+                        paddingBottom: spacing[4],
                         paddingLeft: spacing[4],
-                        paddingRight: spacing[4] + 36,
+                        paddingRight: spacing[4] + 92,
                         color: theme.text,
                         textAlignVertical: "top",
                       }}
@@ -2143,7 +2077,7 @@ export default function ShoppingListScreen() {
                       hitSlop={8}
                       style={{
                         position: "absolute",
-                        right: spacing[2],
+                        right: spacing[2] + 48,
                         bottom: spacing[2],
                         width: 40,
                         height: 40,
@@ -2166,121 +2100,101 @@ export default function ShoppingListScreen() {
                         size={20}
                       />
                     </Pressable>
-                  </View>
-
-                  <Pressable
-                    disabled={
-                      ingestMutation.isPending ||
-                      applyMutation.isPending ||
-                      !aiText.trim()
-                    }
-                    onPress={startTextIngest}
-                    style={{
-                      marginTop: spacing[4],
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: spacing[2],
-                      backgroundColor: theme.primary,
-                      borderRadius: radius.lg,
-                      paddingVertical: spacing[4],
-                      opacity:
-                        ingestMutation.isPending ||
-                        applyMutation.isPending ||
-                        !aiText.trim()
-                          ? 0.6
-                          : 1,
-                    }}
-                  >
-                    {ingestMutation.isPending || applyMutation.isPending ? (
-                      <ActivityIndicator color={theme.onPrimary} />
-                    ) : (
-                      <>
-                        <Text style={{ fontSize: 14, color: theme.onPrimary }}>
-                          ✨
-                        </Text>
-                        <Text
-                          style={{
-                            ...typography.label,
-                            color: theme.onPrimary,
-                          }}
-                        >
-                          {t(
-                            itemCount > 0
-                              ? "ai.addToList"
-                              : "ai.createFromText",
-                          )}
-                        </Text>
-                      </>
-                    )}
-                  </Pressable>
-
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: spacing[3],
-                      marginVertical: spacing[5],
-                    }}
-                  >
-                    <View
-                      style={{
-                        flex: 1,
-                        height: 1,
-                        backgroundColor: theme.border,
-                      }}
-                    />
-                    <Text
-                      style={{
-                        ...typography.caption,
-                        color: theme.textMuted,
-                        fontWeight: "700",
-                        letterSpacing: 1,
-                      }}
-                    >
-                      {t("ai.orImport")}
-                    </Text>
-                    <View
-                      style={{
-                        flex: 1,
-                        height: 1,
-                        backgroundColor: theme.border,
-                      }}
-                    />
-                  </View>
-
-                  <CreateListOptionRow
-                    icon="📷"
-                    title={t("home.createImage")}
-                    subtitle={t("home.createImageHint")}
-                    disabled={
-                      ingestMutation.isPending || applyMutation.isPending
-                    }
-                    onPress={() => setPhotoSourceOpen(true)}
-                  />
-                  <CreateListOptionRow
-                    icon="🛒"
-                    title={t("home.createClipboard")}
-                    subtitle={t("home.createClipboardHint")}
-                    disabled={
-                      ingestMutation.isPending || applyMutation.isPending
-                    }
-                    onPress={() => void startClipboardIngest()}
-                  />
-                  {isHistorySuggestionsEnabled() ? (
-                    <CreateListOptionRow
-                      icon="✨"
-                      title={t("home.createFromHistory")}
-                      subtitle={t("home.createFromHistoryHint")}
+                    <Pressable
                       disabled={
                         ingestMutation.isPending ||
                         applyMutation.isPending ||
-                        historySuggest.loading ||
-                        historySuggest.busy
+                        !aiText.trim()
                       }
-                      onPress={() => void historySuggest.start()}
-                    />
-                  ) : null}
+                      onPress={startTextIngest}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(itemCount > 0 ? "ai.addToList" : "ai.createFromText")}
+                      style={{
+                        position: "absolute",
+                        right: spacing[2],
+                        bottom: spacing[2],
+                        width: 40,
+                        height: 40,
+                        borderRadius: radius.md,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: theme.primary,
+                        opacity:
+                          ingestMutation.isPending ||
+                          applyMutation.isPending ||
+                          !aiText.trim()
+                            ? 0.5
+                            : 1,
+                      }}
+                    >
+                      {ingestMutation.isPending || applyMutation.isPending ? (
+                        <ActivityIndicator color={theme.onPrimary} />
+                      ) : (
+                        <Text style={{ color: theme.onPrimary, fontSize: 20, lineHeight: 22, fontWeight: "700" }}>
+                          →
+                        </Text>
+                      )}
+                    </Pressable>
+                  </View>
+
+
+
+                  <View style={{ flexDirection: "row", gap: spacing[2], marginTop: spacing[3] }}>
+                    {[
+                      {
+                        key: "image",
+                        icon: "📷",
+                        label: t("home.createImage"),
+                        busy: false,
+                        onPress: () => setPhotoSourceOpen(true),
+                      },
+                      {
+                        key: "clipboard",
+                        icon: "🛒",
+                        label: t("home.quickClipboard"),
+                        busy: false,
+                        onPress: () => void startClipboardIngest(),
+                      },
+                      ...(isHistorySuggestionsEnabled()
+                        ? [
+                            {
+                              key: "history",
+                              icon: "🕒",
+                              label: t("home.quickHistory"),
+                              busy: historySuggest.loading || historySuggest.busy,
+                              onPress: () => void historySuggest.start(),
+                            },
+                          ]
+                        : []),
+                    ].map((option) => (
+                      <Pressable
+                        key={option.key}
+                        disabled={ingestMutation.isPending || applyMutation.isPending || option.busy}
+                        onPress={option.onPress}
+                        accessibilityRole="button"
+                        style={{
+                          flex: 1,
+                          minHeight: 44,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: spacing[1],
+                          paddingHorizontal: spacing[1],
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          borderRadius: radius.md,
+                          backgroundColor: theme.surface,
+                          opacity:
+                            ingestMutation.isPending || applyMutation.isPending || option.busy ? 0.5 : 1,
+                        }}
+                      >
+                        <Text style={{ fontSize: 16 }}>{option.icon}</Text>
+                        <Text numberOfLines={1} style={{ ...typography.caption, fontWeight: "600", color: theme.text }}>
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
 
                   {creditsQuery.data && !creditsQuery.data.unlimited ? (
                     <View style={{ marginTop: spacing[2] }}>
@@ -2303,65 +2217,10 @@ export default function ShoppingListScreen() {
                 ref={mealSectionRef}
                 collapsable={false}
                 style={{
-                  marginTop: spacing[6],
+                  marginTop: mealSectionOpen ? spacing[3] : 0,
                   opacity: composerSectionsDisabled ? 0.45 : 1,
                 }}
               >
-                <Pressable
-                  disabled={composerSectionsDisabled}
-                  onPress={() => {
-                    if (composerSectionsDisabled) return;
-                    setMealSectionOpen((open) => !open);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{
-                    expanded: composerSectionsDisabled ? false : mealSectionOpen,
-                    disabled: composerSectionsDisabled,
-                  }}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    minHeight: 44,
-                  }}
-                >
-                  <View
-                    style={{
-                      flex: 1,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: spacing[2],
-                      paddingRight: spacing[3],
-                    }}
-                  >
-                    <Text
-                      style={{
-                        ...typography.headline,
-                        color:
-                          composerSectionsDisabled || !mealSectionOpen
-                            ? theme.textMuted
-                            : theme.text,
-                        flexShrink: 1,
-                      }}
-                    >
-                      {t("ai.addFromRecipeTitle")}
-                    </Text>
-                    <AiBadge ringColor={theme.bg} />
-                  </View>
-                  <Text
-                    style={{
-                      color:
-                        composerSectionsDisabled || !mealSectionOpen
-                          ? theme.textMuted
-                          : theme.text,
-                      fontSize: 22,
-                      lineHeight: 26,
-                      fontWeight: "600",
-                    }}
-                  >
-                    {composerSectionsDisabled || !mealSectionOpen ? "▸" : "▾"}
-                  </Text>
-                </Pressable>
 
                 {mealSectionOpen &&
                 !composerSectionsDisabled &&
@@ -2379,7 +2238,6 @@ export default function ShoppingListScreen() {
               </View>
             ) : null}
 
-            {!manualFirst ? manualAddSection : null}
 
             {isAiReviewEnabled() && reviewOperations.length ? (
               <View
