@@ -61,6 +61,11 @@ export type PushOpenedKind =
 /** Where an invitation was opened: before sign-in (`peek`) or on the join screen (`preview`). */
 export type InviteOpenedStep = "peek" | "preview";
 
+/** How the Start guide ended: the last step reached, or "Pomiń" / "Później". */
+export type OnboardingTourResult = "completed" | "skipped";
+/** One-time tips on the list screen (features/onboarding). */
+export type OnboardingHint = "list_first_item" | "list_start_shopping";
+
 type WorkspaceIdProps = { workspace_id: string };
 type ListIdProps = { list_id: string };
 type RequestIdProps = { request_id?: string };
@@ -321,6 +326,18 @@ export type EventPropsMap = {
   invite_prompt_dismissed: WorkspaceIdProps;
   /** System store review sheet requested (the OS decides whether it shows). */
   review_prompt_requested: { finished_count: number; bought_count: number };
+  /** The Start guide opened: first open of 1.0.10 on this phone, or again from Help. */
+  onboarding_tour_shown: { existing_account: boolean; replay: boolean; steps: number };
+  /** The Start guide closed. `step` is the 1-based step on screen when it closed. */
+  onboarding_tour_closed: {
+    result: OnboardingTourResult;
+    step: number;
+    steps: number;
+    existing_account: boolean;
+    replay: boolean;
+  };
+  /** A one-time list tip appeared. */
+  onboarding_hint_shown: { hint: OnboardingHint };
   /** The answer to the system dialog for notifications. */
   push_permission_result: PhonePlatformProps & {
     status: "granted" | "denied" | "undetermined";

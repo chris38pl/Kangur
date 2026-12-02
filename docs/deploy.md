@@ -458,6 +458,9 @@ Props and owners live in `shared/analytics/events.ts` and `ownership.ts` (the bu
 | | `subscription_converted` / `subscription_renewed` | Trial became paid; a paid period renewed | backend |
 | | `billing_apply_completed` | Every purchase write with `status` (distinct id = workspace) | backend |
 | | `billing_portal_opened` | Stripe customer portal (stores manage it themselves) | backend |
+| Start guide (1.0.10) | `onboarding_tour_shown` | Start guide opened (`existing_account`, `replay` from Help, `steps`) | app |
+| | `onboarding_tour_closed` | Guide closed (`result` completed / skipped, `step` on screen, `existing_account`, `replay`) | app |
+| | `onboarding_hint_shown` | One-time list tip (`hint`: `list_first_item`, `list_start_shopping`) | app |
 | Other | `review_prompt_requested` | Store review sheet asked for | app |
 | | `feedback_sent` | Feedback from the app (`type`, `has_attachment`, no text) | backend |
 | | `account_deleted` | Account deleted (`account_age_days`) | backend |

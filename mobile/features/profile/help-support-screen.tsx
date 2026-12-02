@@ -18,6 +18,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { brandAssets } from "@/design-system/brand-assets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
+import { requestHomeTourReplay } from "@/features/onboarding/tour-session";
 import {
   ProfileIconBell,
   ProfileIconChevronRight,
@@ -219,6 +220,17 @@ export function HelpSupportScreen() {
             overflow: "hidden",
           }}
         >
+          <HelpRow
+            icon={<Text style={{ fontSize: 20 }}>🦘</Text>}
+            title={t("helpSupport.showGuide")}
+            subtitle={t("helpSupport.showGuideSubtitle")}
+            showDivider
+            onPress={() => {
+              // Start plays the guide once more; the "seen" record stays as it is.
+              requestHomeTourReplay();
+              router.navigate("/(tabs)" as never);
+            }}
+          />
           <HelpRow
             icon={<ProfileIconHelp color={theme.primary} />}
             title={t("helpSupport.faq")}

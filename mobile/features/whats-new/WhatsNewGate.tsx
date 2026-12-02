@@ -11,6 +11,7 @@ import {
   getSoftUpdateSheetVisible,
   subscribeSoftUpdateSheetVisible,
 } from "@/features/app-update/soft-update-session";
+import { getTourBusy, subscribeTourStatus } from "@/features/onboarding/tour-session";
 import { useAppStartup } from "@/features/startup/AppStartupController";
 import { getAppBuildInfo } from "@/lib/app-build-info";
 import { isNewerVersion } from "@/lib/semver";
@@ -37,13 +38,15 @@ export function WhatsNewGate({ children }: Props) {
     getSoftUpdateSheetVisible,
     () => false,
   );
+  // The Start guide goes first; the toast comes after it.
+  const tourBusy = useSyncExternalStore(subscribeTourStatus, getTourBusy, () => false);
 
   const currentVersion = useMemo(() => getAppBuildInfo().version, []);
   const [visible, setVisible] = useState(false);
   const [evaluated, setEvaluated] = useState(false);
 
   useEffect(() => {
-    if (isBrandSplashActive || softUpdateVisible || evaluated) return;
+    if (isBrandSplashActive || softUpdateVisible || tourBusy || evaluated) return;
 
     let cancelled = false;
 
@@ -91,7 +94,7 @@ export function WhatsNewGate({ children }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [currentVersion, evaluated, isBrandSplashActive, softUpdateVisible]);
+  }, [currentVersion, evaluated, isBrandSplashActive, softUpdateVisible, tourBusy]);
 
   const onDismiss = useCallback(() => {
     setVisible(false);

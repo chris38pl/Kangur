@@ -14,7 +14,8 @@
     "continue": "Continuar",
     "back": "Atrás",
     "return": "Volver",
-    "tryAgain": "Intentar de nuevo"
+    "tryAgain": "Intentar de nuevo",
+    "aiBadge": "IA"
   },
   "appUpdate": {
     "title": "Hay una nueva versión de Kangur disponible",
@@ -38,7 +39,7 @@
     "seeAll": "Ver todo",
     "quickActions": "Acciones rápidas",
     "quickClipboard": "Portapapeles",
-    "quickText": "Texto",
+    "quickText": "Escribir",
     "quickHistory": "Historial",
     "recentLists": "Listas recientes",
     "recentEmpty": "No tienes listas activas. Usa las acciones rápidas de arriba para crear una lista de la compra",
@@ -59,7 +60,7 @@
     "onboardingCta": "Nueva lista",
     "onboardingAi": "Importar con IA",
     "createSheetTitle": "¿Cómo quieres crear tu lista de la compra?",
-    "createSheetSubtitle": "A partir de una captura, una nota, un plato o unas palabras.",
+    "createSheetSubtitle": "Empieza con una lista vacía o deja que la IA la llene.",
     "createAiSection": "Importación con IA",
     "createImage": "Imagen",
     "createImageHint": "Foto o captura de una lista",
@@ -83,7 +84,7 @@
     "createFromHistoryHint": "A partir de tus listas recientes",
     "createOr": "O",
     "createEmpty": "Lista vacía",
-    "createEmptyHint": "Empieza con una lista nueva y vacía",
+    "createEmptyHint": "Escribe los productos tú, sin IA",
     "createVoice": "Voz (pronto)",
     "createVoiceHint": "Añade productos hablando",
     "comingSoon": "Próximamente",
@@ -275,7 +276,7 @@
   "ai": {
     "title": "Importación con IA",
     "quickAddTitle": "Crear lista con IA ✨",
-    "addWithAiTitle": "Añadir con IA ✨",
+    "addWithAiTitle": "Añadir desde texto o imagen",
     "quickAddSubtitle": "Escribe productos separados por comas o un plato. Convertimos los platos en ingredientes.",
     "textPlaceholder": "p. ej. leche, huevos o ingredientes para tortitas",
     "dictateStart": "Dictar con el micrófono",
@@ -368,7 +369,7 @@
     "mealProposalCreditsError": "Has usado todos los usos de IA gratis. Premium desbloquea propuestas de comidas ilimitadas.",
     "mealProposalGenerating": "Generando…",
     "mealProposalSectionTitle": "Crear lista desde una receta con IA ✨",
-    "addFromRecipeTitle": "Añadir desde una receta con IA ✨",
+    "addFromRecipeTitle": "Añadir desde una receta",
     "mealProposalUncheckHint": "Desmarca los ingredientes que ya tienes en casa.",
     "textReviewTitle": "Revisa antes de añadir",
     "textReviewSubtitle": "Desmarca lo que no quieras.",
@@ -1153,7 +1154,9 @@
     "reportBug": "Informar de un error",
     "reportBugSubtitle": "Ayúdanos a mejorar la app",
     "sendFeedback": "Enviar opinión",
-    "sendFeedbackSubtitle": "Tu opinión es importante"
+    "sendFeedbackSubtitle": "Tu opinión es importante",
+    "showGuide": "Ver la guía",
+    "showGuideSubtitle": "Una breve introducción a Kangur"
   },
   "workspaceBrowser": {
     "title": "Explorar espacios",
@@ -1321,5 +1324,27 @@
     "retry": "Intentar de nuevo",
     "back": "Volver a Kangur",
     "target": "Irá al espacio «{{name}}». ¿Prefieres otro? Cancela, cambia de espacio y vuelve a tocar el enlace."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Aquí creas una lista",
+      "fabBody": "El más de abajo abre una nueva lista de la compra. Está en todas las pantallas.",
+      "startTitle": "Lista vacía o IA",
+      "startBody": "«Lista vacía» es escribirla tú, sin IA. Las opciones con la insignia IA crean una lista a partir de una foto, unas palabras o una receta.",
+      "householdTitle": "Compras en casa",
+      "householdBodyInvite": "Invita a los de casa a «{{name}}». Todos ven la misma lista y lo que ya se compró.",
+      "householdBodyShared": "Todos en «{{name}}» ven la misma lista y lo que ya se compró.",
+      "next": "Siguiente",
+      "skip": "Omitir",
+      "later": "Más tarde",
+      "createFirstList": "Crear mi primera lista",
+      "createList": "Crear una lista",
+      "stepOf": "{{step}} de {{total}}"
+    },
+    "firstItemTip": "Escribe un producto y toca «{{add}}». Kangur elige la sección, por ejemplo {{fruit}} o {{dairy}}.",
+    "ok": "OK",
+    "startShoppingTitle": "Cuando estés en la tienda",
+    "startShoppingBody": "Toca «{{start}}». Los productos se ordenan por secciones y los de casa ven lo que ya se compró.",
+    "gotIt": "Entendido"
   }
 }

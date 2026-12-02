@@ -163,6 +163,16 @@ import { usePremiumOfferAfterWin } from "@/features/billing/use-premium-offer";
 import { ApiClientError } from "@/lib/api/client";
 import { goRoot, navigateBack, openTask } from "@/lib/navigation";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
+import { AiBadge } from "@/components/ai-badge";
+import { FirstItemTip } from "@/features/onboarding/first-item-tip";
+import { HINTS, shouldShowStartShoppingTip } from "@/features/onboarding/seen-hints";
+import {
+  SpotlightOverlay,
+  holeAround,
+  type SpotlightHole,
+} from "@/features/onboarding/spotlight-overlay";
+import { measureTourTarget, useTourTarget } from "@/features/onboarding/tour-targets";
+import { useSeenHints } from "@/features/onboarding/useSeenHints";
 import { setSentryRequestId } from "@/lib/sentry/init";
 import type { AiImportSource, AiImportTarget } from "@shared/analytics/events";
 import {
@@ -1323,6 +1333,71 @@ export default function ShoppingListScreen() {
     };
   }, [itemCount, itemsQuery.dataUpdatedAt, scrollItemsSectionToTop]);
 
+  // Easier start (1.0.10): a list that opens empty shows "Dodaj pozycję ręcznie"
+  // first and open, with tip 4.1 under it; tip 4.2 points at "Zacznij zakupy"
+  // after an added product makes three. Each tip once per account on this phone.
+  const { isSeen: isHintSeen, markSeen: markHintSeen } = useSeenHints();
+  const [openedEmpty, setOpenedEmpty] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (openedEmpty !== null || !itemsQuery.isSuccess) return;
+    const empty = (itemsQuery.data?.length ?? 0) === 0;
+    // Order is fixed when the list opens, so sections do not jump after the first product.
+    queueMicrotask(() => {
+      setOpenedEmpty(empty);
+      if (empty && !composerSectionsDisabled) setManualAddOpen(true);
+    });
+  }, [openedEmpty, itemsQuery.isSuccess, itemsQuery.data, composerSectionsDisabled]);
+  const manualFirst = openedEmpty === true;
+  const showFirstItemTip =
+    manualFirst &&
+    manualAddOpen &&
+    itemCount === 0 &&
+    !composerSectionsDisabled &&
+    !isHintSeen(HINTS.listFirstItem);
+  useEffect(() => {
+    if (manualFirst && itemCount > 0 && !isHintSeen(HINTS.listFirstItem)) {
+      markHintSeen(HINTS.listFirstItem);
+    }
+  }, [manualFirst, itemCount, isHintSeen, markHintSeen]);
+
+  const startShoppingTarget = useTourTarget("startShopping");
+  const previousItemCountRef = useRef<number | null>(null);
+  const [startTipPending, setStartTipPending] = useState(false);
+  const [startTipHoles, setStartTipHoles] = useState<SpotlightHole[] | null>(null);
+  useEffect(() => {
+    const previous = previousItemCountRef.current;
+    previousItemCountRef.current = itemsQuery.isSuccess ? itemCount : null;
+    const show = shouldShowStartShoppingTip({
+      previousCount: previous,
+      count: itemCount,
+      seen: isHintSeen(HINTS.listStartShopping),
+      canStartShopping: !isFinishedList,
+    });
+    if (show) queueMicrotask(() => setStartTipPending(true));
+  }, [itemCount, itemsQuery.isSuccess, isHintSeen, isFinishedList]);
+  useEffect(() => {
+    // Wait until the keyboard is down and the "Dodano" toast left the button.
+    if (!startTipPending || startTipHoles) return;
+    if (keyboardHeight > 0 || itemFooterToastRendered != null) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void measureTourTarget("startShopping").then((rect) => {
+        if (cancelled || !rect) return;
+        setStartTipHoles([holeAround(rect, { padding: 6, radius: 34 })]);
+        Analytics.track("onboarding_hint_shown", { hint: "list_start_shopping" });
+      });
+    }, 450);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [startTipPending, startTipHoles, keyboardHeight, itemFooterToastRendered]);
+  const closeStartShoppingTip = useCallback(() => {
+    markHintSeen(HINTS.listStartShopping);
+    setStartTipPending(false);
+    setStartTipHoles(null);
+  }, [markHintSeen]);
+
   const statusFilterCounts = useMemo(
     () => ({
       pending: activeItems.filter((item) => item.status === "pending").length,
@@ -1484,6 +1559,309 @@ export default function ShoppingListScreen() {
       ? itemFooterToastRendered
       : null;
 
+
+  // Rendered first on a list that opened empty, else after the AI sections.
+  const manualAddSection = (
+              <View
+                ref={manualAddSectionRef}
+                collapsable={false}
+                style={{
+                  marginTop: manualFirst ? 0 : spacing[6],
+                  opacity: composerSectionsDisabled ? 0.45 : 1,
+                }}
+              >
+                <Pressable
+                  disabled={composerSectionsDisabled}
+                  onPress={() => {
+                    if (composerSectionsDisabled) return;
+                    setManualAddOpen((open) => !open);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{
+                    expanded: composerSectionsDisabled ? false : manualAddOpen,
+                    disabled: composerSectionsDisabled,
+                  }}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    minHeight: 44,
+                  }}
+                >
+                  <Text
+                    style={{
+                      ...typography.headline,
+                      color:
+                        composerSectionsDisabled || !manualAddOpen
+                          ? theme.textMuted
+                          : theme.text,
+                    }}
+                  >
+                    {t("list.addLabel")}
+                  </Text>
+                  <Text
+                    style={{
+                      color:
+                        composerSectionsDisabled || !manualAddOpen
+                          ? theme.textMuted
+                          : theme.text,
+                      fontSize: 22,
+                      lineHeight: 26,
+                      fontWeight: "600",
+                    }}
+                  >
+                    {composerSectionsDisabled || !manualAddOpen ? "▸" : "▾"}
+                  </Text>
+                </Pressable>
+
+                {manualAddOpen && !composerSectionsDisabled ? (
+                  <View>
+                    <ProductNameFieldWithClear
+                      query={name}
+                      focused={nameFieldFocused}
+                      onClear={() => onManualNameChange("")}
+                      style={{ marginTop: spacing[3] }}
+                    >
+                      {(clearVisible) => (
+                        <TextInput
+                          value={name}
+                          onChangeText={onManualNameChange}
+                          onFocus={() => {
+                            if (nameBlurHideTimerRef.current) {
+                              clearTimeout(nameBlurHideTimerRef.current);
+                              nameBlurHideTimerRef.current = null;
+                            }
+                            setNameFieldFocused(true);
+                            onComposerFieldFocus("manual");
+                          }}
+                          onBlur={() => {
+                            onComposerFieldBlur();
+                            // Delay hide so suggestion / clear taps can complete.
+                            nameBlurHideTimerRef.current = setTimeout(() => {
+                              setNameFieldFocused(false);
+                              nameBlurHideTimerRef.current = null;
+                            }, 180);
+                          }}
+                          placeholder={t("list.namePlaceholder")}
+                          placeholderTextColor={theme.textMuted}
+                          style={{
+                            borderWidth: 1,
+                            borderColor: theme.border,
+                            backgroundColor: theme.surface,
+                            borderRadius: radius.md,
+                            padding: spacing[4],
+                            paddingRight: clearVisible
+                              ? spacing[4] + 36
+                              : spacing[4],
+                            color: theme.text,
+                          }}
+                        />
+                      )}
+                    </ProductNameFieldWithClear>
+
+                    <ProductNameSuggestions
+                      query={name}
+                      visible={nameFieldFocused && !createItem.isPending}
+                      onSelect={(product: CatalogProduct) => {
+                        if (createItem.isPending) return;
+                        if (nameBlurHideTimerRef.current) {
+                          clearTimeout(nameBlurHideTimerRef.current);
+                          nameBlurHideTimerRef.current = null;
+                        }
+                        catalogPickRef.current = null;
+                        setNameFieldFocused(false);
+                        Keyboard.dismiss();
+                        const locale = resolveAppLocale(i18n.language);
+                        const addedName = resolveCatalogLabel(product, locale);
+                        const addedAmount = amount.trim();
+                        const addedNote = note.trim();
+                        const addedCategory = product.category as ShoppingCategory;
+                        setName(addedName);
+                        createItem.mutate(
+                          {
+                            clientId: createClientId(),
+                            name: addedName,
+                            ...(addedAmount ? { amount: addedAmount } : {}),
+                            ...(addedNote ? { note: addedNote } : {}),
+                            category: addedCategory,
+                          },
+                          {
+                            onSuccess: () => {
+                              onManualItemAdded();
+                              trackItemAdded(true);
+                              catalogPickRef.current = null;
+                              setName("");
+                              setAmount("");
+                              setNote("");
+                              setCategory("other");
+                              setCategoryChipsKey((key) => key + 1);
+                              showItemFooterToast({
+                                kind: "added",
+                                name: addedName,
+                                category: addedCategory,
+                                ...(addedAmount ? { amount: addedAmount } : {}),
+                                ...(addedNote ? { note: addedNote } : {}),
+                              });
+                              if (typeof listId === "string") {
+                                clearListProvisional(listId);
+                              }
+                            },
+                          },
+                        );
+                      }}
+                      onPick={(product: CatalogProduct) => {
+                        if (createItem.isPending) return;
+                        if (nameBlurHideTimerRef.current) {
+                          clearTimeout(nameBlurHideTimerRef.current);
+                          nameBlurHideTimerRef.current = null;
+                        }
+                        setNameFieldFocused(false);
+                        const locale = resolveAppLocale(i18n.language);
+                        const picked = pickCatalogProduct(
+                          resolveCatalogLabel(product, locale),
+                          product.category as ShoppingCategory,
+                          category,
+                        );
+                        catalogPickRef.current = picked.pick;
+                        setName(picked.name);
+                        setCategory(picked.category);
+                        const detailInputRef =
+                          detailFieldAfterPick(amount, note) === "note"
+                            ? manualNoteInputRef
+                            : manualAmountInputRef;
+                        // Next frame: the list is gone and the field sits right
+                        // under the name. The keyboard stays up.
+                        requestAnimationFrame(() =>
+                          detailInputRef.current?.focus(),
+                        );
+                      }}
+                    />
+
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "stretch",
+                        gap: spacing[2],
+                        marginTop: spacing[2],
+                      }}
+                    >
+                      <TextInput
+                        ref={manualAmountInputRef}
+                        value={amount}
+                        onChangeText={setAmount}
+                        onFocus={() => onComposerFieldFocus("manual")}
+                        onBlur={onComposerFieldBlur}
+                        placeholder={t("list.amountPlaceholderShort")}
+                        placeholderTextColor={theme.textMuted}
+                        style={{
+                          flexGrow: 35,
+                          flexShrink: 1,
+                          flexBasis: 0,
+                          // Web: an <input> does not shrink below its own width without it.
+                          minWidth: 0,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          backgroundColor: theme.surface,
+                          borderRadius: radius.md,
+                          padding: spacing[4],
+                          color: theme.text,
+                        }}
+                      />
+                      <TextInput
+                        ref={manualNoteInputRef}
+                        value={note}
+                        onChangeText={setNote}
+                        onFocus={() => onComposerFieldFocus("manual")}
+                        onBlur={onComposerFieldBlur}
+                        placeholder={t("list.notePlaceholderShort")}
+                        placeholderTextColor={theme.textMuted}
+                        style={{
+                          flexGrow: 65,
+                          flexShrink: 1,
+                          flexBasis: 0,
+                          minWidth: 0,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                          backgroundColor: theme.surface,
+                          borderRadius: radius.md,
+                          padding: spacing[4],
+                          color: theme.text,
+                        }}
+                      />
+                    </View>
+
+                    <View style={{ marginTop: spacing[5] }}>
+                      <CategoryChips
+                        key={categoryChipsKey}
+                        value={category}
+                        onChange={onManualCategoryChange}
+                      />
+                    </View>
+
+                    <Pressable
+                      disabled={createItem.isPending || !name.trim()}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        const addedName = name.trim();
+                        const addedAmount = amount.trim();
+                        const addedNote = note.trim();
+                        const addedCategory = category;
+                        // A product held from the suggestions (onPick) and then added.
+                        const fromCatalog = catalogPickRef.current != null;
+                        createItem.mutate(
+                          {
+                            clientId: createClientId(),
+                            name: addedName,
+                            ...(addedAmount ? { amount: addedAmount } : {}),
+                            ...(addedNote ? { note: addedNote } : {}),
+                            category: addedCategory,
+                          },
+                          {
+                            onSuccess: () => {
+                              onManualItemAdded();
+                              trackItemAdded(fromCatalog);
+                              catalogPickRef.current = null;
+                              setName("");
+                              setAmount("");
+                              setNote("");
+                              setCategory("other");
+                              setCategoryChipsKey((key) => key + 1);
+                              showItemFooterToast({
+                                kind: "added",
+                                name: addedName,
+                                category: addedCategory,
+                                ...(addedAmount ? { amount: addedAmount } : {}),
+                                ...(addedNote ? { note: addedNote } : {}),
+                              });
+                              if (typeof listId === "string") {
+                                clearListProvisional(listId);
+                              }
+                            },
+                          },
+                        );
+                      }}
+                      style={{
+                        marginTop: spacing[4],
+                        backgroundColor: theme.primary,
+                        borderRadius: radius.md,
+                        paddingVertical: spacing[4],
+                        alignItems: "center",
+                        opacity: createItem.isPending || !name.trim() ? 0.6 : 1,
+                      }}
+                    >
+                      <Text style={{ ...typography.label, color: "#fff" }}>
+                        {createItem.isPending
+                          ? t("list.addingItem")
+                          : t("list.addItem")}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+                {showFirstItemTip ? (
+                  <FirstItemTip onDismiss={() => markHintSeen(HINTS.listFirstItem)} />
+                ) : null}
+              </View>
+  );
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
@@ -1630,10 +2008,15 @@ export default function ShoppingListScreen() {
           </View>
         ) : (
           <>
+            {manualFirst ? manualAddSection : null}
+
             <View
               ref={aiSectionRef}
               collapsable={false}
-              style={{ opacity: composerSectionsDisabled ? 0.45 : 1 }}
+              style={{
+                marginTop: manualFirst ? spacing[6] : 0,
+                opacity: composerSectionsDisabled ? 0.45 : 1,
+              }}
             >
               <Pressable
                 disabled={composerSectionsDisabled}
@@ -1656,19 +2039,29 @@ export default function ShoppingListScreen() {
                   minHeight: 44,
                 }}
               >
-                <Text
+                <View
                   style={{
-                    ...typography.headline,
-                    color:
-                      composerSectionsDisabled || !aiSectionOpen
-                        ? theme.textMuted
-                        : theme.text,
                     flex: 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: spacing[2],
                     paddingRight: spacing[3],
                   }}
                 >
-                  {t("ai.addWithAiTitle")}
-                </Text>
+                  <Text
+                    style={{
+                      ...typography.headline,
+                      color:
+                        composerSectionsDisabled || !aiSectionOpen
+                          ? theme.textMuted
+                          : theme.text,
+                      flexShrink: 1,
+                    }}
+                  >
+                    {t("ai.addWithAiTitle")}
+                  </Text>
+                  <AiBadge ringColor={theme.bg} />
+                </View>
                 <Text
                   style={{
                     color:
@@ -1920,19 +2313,29 @@ export default function ShoppingListScreen() {
                     minHeight: 44,
                   }}
                 >
-                  <Text
+                  <View
                     style={{
-                      ...typography.headline,
-                      color:
-                        composerSectionsDisabled || !mealSectionOpen
-                          ? theme.textMuted
-                          : theme.text,
                       flex: 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: spacing[2],
                       paddingRight: spacing[3],
                     }}
                   >
-                    {t("ai.addFromRecipeTitle")}
-                  </Text>
+                    <Text
+                      style={{
+                        ...typography.headline,
+                        color:
+                          composerSectionsDisabled || !mealSectionOpen
+                            ? theme.textMuted
+                            : theme.text,
+                        flexShrink: 1,
+                      }}
+                    >
+                      {t("ai.addFromRecipeTitle")}
+                    </Text>
+                    <AiBadge ringColor={theme.bg} />
+                  </View>
                   <Text
                     style={{
                       color:
@@ -1964,302 +2367,7 @@ export default function ShoppingListScreen() {
               </View>
             ) : null}
 
-            <View
-              ref={manualAddSectionRef}
-              collapsable={false}
-              style={{
-                marginTop: spacing[6],
-                opacity: composerSectionsDisabled ? 0.45 : 1,
-              }}
-            >
-              <Pressable
-                disabled={composerSectionsDisabled}
-                onPress={() => {
-                  if (composerSectionsDisabled) return;
-                  setManualAddOpen((open) => !open);
-                }}
-                accessibilityRole="button"
-                accessibilityState={{
-                  expanded: composerSectionsDisabled ? false : manualAddOpen,
-                  disabled: composerSectionsDisabled,
-                }}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  minHeight: 44,
-                }}
-              >
-                <Text
-                  style={{
-                    ...typography.headline,
-                    color:
-                      composerSectionsDisabled || !manualAddOpen
-                        ? theme.textMuted
-                        : theme.text,
-                  }}
-                >
-                  {t("list.addLabel")}
-                </Text>
-                <Text
-                  style={{
-                    color:
-                      composerSectionsDisabled || !manualAddOpen
-                        ? theme.textMuted
-                        : theme.text,
-                    fontSize: 22,
-                    lineHeight: 26,
-                    fontWeight: "600",
-                  }}
-                >
-                  {composerSectionsDisabled || !manualAddOpen ? "▸" : "▾"}
-                </Text>
-              </Pressable>
-
-              {manualAddOpen && !composerSectionsDisabled ? (
-                <View>
-                  <ProductNameFieldWithClear
-                    query={name}
-                    focused={nameFieldFocused}
-                    onClear={() => onManualNameChange("")}
-                    style={{ marginTop: spacing[3] }}
-                  >
-                    {(clearVisible) => (
-                      <TextInput
-                        value={name}
-                        onChangeText={onManualNameChange}
-                        onFocus={() => {
-                          if (nameBlurHideTimerRef.current) {
-                            clearTimeout(nameBlurHideTimerRef.current);
-                            nameBlurHideTimerRef.current = null;
-                          }
-                          setNameFieldFocused(true);
-                          onComposerFieldFocus("manual");
-                        }}
-                        onBlur={() => {
-                          onComposerFieldBlur();
-                          // Delay hide so suggestion / clear taps can complete.
-                          nameBlurHideTimerRef.current = setTimeout(() => {
-                            setNameFieldFocused(false);
-                            nameBlurHideTimerRef.current = null;
-                          }, 180);
-                        }}
-                        placeholder={t("list.namePlaceholder")}
-                        placeholderTextColor={theme.textMuted}
-                        style={{
-                          borderWidth: 1,
-                          borderColor: theme.border,
-                          backgroundColor: theme.surface,
-                          borderRadius: radius.md,
-                          padding: spacing[4],
-                          paddingRight: clearVisible
-                            ? spacing[4] + 36
-                            : spacing[4],
-                          color: theme.text,
-                        }}
-                      />
-                    )}
-                  </ProductNameFieldWithClear>
-
-                  <ProductNameSuggestions
-                    query={name}
-                    visible={nameFieldFocused && !createItem.isPending}
-                    onSelect={(product: CatalogProduct) => {
-                      if (createItem.isPending) return;
-                      if (nameBlurHideTimerRef.current) {
-                        clearTimeout(nameBlurHideTimerRef.current);
-                        nameBlurHideTimerRef.current = null;
-                      }
-                      catalogPickRef.current = null;
-                      setNameFieldFocused(false);
-                      Keyboard.dismiss();
-                      const locale = resolveAppLocale(i18n.language);
-                      const addedName = resolveCatalogLabel(product, locale);
-                      const addedAmount = amount.trim();
-                      const addedNote = note.trim();
-                      const addedCategory = product.category as ShoppingCategory;
-                      setName(addedName);
-                      createItem.mutate(
-                        {
-                          clientId: createClientId(),
-                          name: addedName,
-                          ...(addedAmount ? { amount: addedAmount } : {}),
-                          ...(addedNote ? { note: addedNote } : {}),
-                          category: addedCategory,
-                        },
-                        {
-                          onSuccess: () => {
-                            onManualItemAdded();
-                            trackItemAdded(true);
-                            catalogPickRef.current = null;
-                            setName("");
-                            setAmount("");
-                            setNote("");
-                            setCategory("other");
-                            setCategoryChipsKey((key) => key + 1);
-                            showItemFooterToast({
-                              kind: "added",
-                              name: addedName,
-                              category: addedCategory,
-                              ...(addedAmount ? { amount: addedAmount } : {}),
-                              ...(addedNote ? { note: addedNote } : {}),
-                            });
-                            if (typeof listId === "string") {
-                              clearListProvisional(listId);
-                            }
-                          },
-                        },
-                      );
-                    }}
-                    onPick={(product: CatalogProduct) => {
-                      if (createItem.isPending) return;
-                      if (nameBlurHideTimerRef.current) {
-                        clearTimeout(nameBlurHideTimerRef.current);
-                        nameBlurHideTimerRef.current = null;
-                      }
-                      setNameFieldFocused(false);
-                      const locale = resolveAppLocale(i18n.language);
-                      const picked = pickCatalogProduct(
-                        resolveCatalogLabel(product, locale),
-                        product.category as ShoppingCategory,
-                        category,
-                      );
-                      catalogPickRef.current = picked.pick;
-                      setName(picked.name);
-                      setCategory(picked.category);
-                      const detailInputRef =
-                        detailFieldAfterPick(amount, note) === "note"
-                          ? manualNoteInputRef
-                          : manualAmountInputRef;
-                      // Next frame: the list is gone and the field sits right
-                      // under the name. The keyboard stays up.
-                      requestAnimationFrame(() =>
-                        detailInputRef.current?.focus(),
-                      );
-                    }}
-                  />
-
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "stretch",
-                      gap: spacing[2],
-                      marginTop: spacing[2],
-                    }}
-                  >
-                    <TextInput
-                      ref={manualAmountInputRef}
-                      value={amount}
-                      onChangeText={setAmount}
-                      onFocus={() => onComposerFieldFocus("manual")}
-                      onBlur={onComposerFieldBlur}
-                      placeholder={t("list.amountPlaceholderShort")}
-                      placeholderTextColor={theme.textMuted}
-                      style={{
-                        flexGrow: 35,
-                        flexShrink: 1,
-                        flexBasis: 0,
-                        // Web: an <input> does not shrink below its own width without it.
-                        minWidth: 0,
-                        borderWidth: 1,
-                        borderColor: theme.border,
-                        backgroundColor: theme.surface,
-                        borderRadius: radius.md,
-                        padding: spacing[4],
-                        color: theme.text,
-                      }}
-                    />
-                    <TextInput
-                      ref={manualNoteInputRef}
-                      value={note}
-                      onChangeText={setNote}
-                      onFocus={() => onComposerFieldFocus("manual")}
-                      onBlur={onComposerFieldBlur}
-                      placeholder={t("list.notePlaceholderShort")}
-                      placeholderTextColor={theme.textMuted}
-                      style={{
-                        flexGrow: 65,
-                        flexShrink: 1,
-                        flexBasis: 0,
-                        minWidth: 0,
-                        borderWidth: 1,
-                        borderColor: theme.border,
-                        backgroundColor: theme.surface,
-                        borderRadius: radius.md,
-                        padding: spacing[4],
-                        color: theme.text,
-                      }}
-                    />
-                  </View>
-
-                  <View style={{ marginTop: spacing[5] }}>
-                    <CategoryChips
-                      key={categoryChipsKey}
-                      value={category}
-                      onChange={onManualCategoryChange}
-                    />
-                  </View>
-
-                  <Pressable
-                    disabled={createItem.isPending || !name.trim()}
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      const addedName = name.trim();
-                      const addedAmount = amount.trim();
-                      const addedNote = note.trim();
-                      const addedCategory = category;
-                      // A product held from the suggestions (onPick) and then added.
-                      const fromCatalog = catalogPickRef.current != null;
-                      createItem.mutate(
-                        {
-                          clientId: createClientId(),
-                          name: addedName,
-                          ...(addedAmount ? { amount: addedAmount } : {}),
-                          ...(addedNote ? { note: addedNote } : {}),
-                          category: addedCategory,
-                        },
-                        {
-                          onSuccess: () => {
-                            onManualItemAdded();
-                            trackItemAdded(fromCatalog);
-                            catalogPickRef.current = null;
-                            setName("");
-                            setAmount("");
-                            setNote("");
-                            setCategory("other");
-                            setCategoryChipsKey((key) => key + 1);
-                            showItemFooterToast({
-                              kind: "added",
-                              name: addedName,
-                              category: addedCategory,
-                              ...(addedAmount ? { amount: addedAmount } : {}),
-                              ...(addedNote ? { note: addedNote } : {}),
-                            });
-                            if (typeof listId === "string") {
-                              clearListProvisional(listId);
-                            }
-                          },
-                        },
-                      );
-                    }}
-                    style={{
-                      marginTop: spacing[4],
-                      backgroundColor: theme.primary,
-                      borderRadius: radius.md,
-                      paddingVertical: spacing[4],
-                      alignItems: "center",
-                      opacity: createItem.isPending || !name.trim() ? 0.6 : 1,
-                    }}
-                  >
-                    <Text style={{ ...typography.label, color: "#fff" }}>
-                      {createItem.isPending
-                        ? t("list.addingItem")
-                        : t("list.addItem")}
-                    </Text>
-                  </Pressable>
-                </View>
-              ) : null}
-            </View>
+            {!manualFirst ? manualAddSection : null}
 
             {isAiReviewEnabled() && reviewOperations.length ? (
               <View
@@ -2669,6 +2777,8 @@ export default function ShoppingListScreen() {
               ]}
             >
               <Pressable
+                ref={startShoppingTarget}
+                collapsable={false}
                 onPress={() => {
                   if (isFinishedList) return;
                   if (typeof listId === "string" && itemCount > 0) {
@@ -2915,6 +3025,18 @@ export default function ShoppingListScreen() {
         </View>
         ) : null}
       </View>
+
+      <SpotlightOverlay
+        visible={startTipHoles !== null}
+        holes={startTipHoles ?? []}
+        title={t("onboarding.startShoppingTitle")}
+        body={t("onboarding.startShoppingBody", {
+          start: t("shoppingMode.startShopping"),
+        })}
+        primaryLabel={t("onboarding.gotIt")}
+        onPrimary={closeStartShoppingTip}
+        onRequestClose={closeStartShoppingTip}
+      />
 
       <RenameListSheet
         key={renameOpen ? `rename-${listId}` : "rename-closed"}

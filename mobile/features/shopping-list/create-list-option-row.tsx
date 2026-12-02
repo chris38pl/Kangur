@@ -1,5 +1,7 @@
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
+import { AiBadgeOnIcon } from "@/components/ai-badge";
 import { useColorScheme } from "@/components/useColorScheme";
 import { brand, colors, radius, shadows, spacing, typography } from "@/design-system/tokens";
 
@@ -14,6 +16,8 @@ type Props = {
   tone?: "default" | "danger";
   /** Compact trailing badge (e.g. Premium) — takes precedence over chevron when set. */
   badge?: string;
+  /** Uses a free AI use: small "AI" pill on the icon. */
+  ai?: boolean;
   onPress: () => void;
 };
 
@@ -26,8 +30,10 @@ export function CreateListOptionRow({
   soonLabel,
   tone = "default",
   badge,
+  ai = false,
   onPress,
 }: Props) {
+  const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const isDanger = tone === "danger";
@@ -37,6 +43,7 @@ export function CreateListOptionRow({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={ai ? `${title}, ${t("common.aiBadge")}. ${subtitle}` : undefined}
       accessibilityState={{ disabled: Boolean(disabled) }}
       style={{
         flexDirection: "row",
@@ -70,6 +77,7 @@ export function CreateListOptionRow({
         }}
       >
         <Text style={{ fontSize: 20 }}>{icon}</Text>
+        {ai ? <AiBadgeOnIcon ringColor={theme.surface} /> : null}
       </View>
 
       <View style={{ flex: 1, minWidth: 0 }}>

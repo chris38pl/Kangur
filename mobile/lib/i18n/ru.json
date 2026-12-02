@@ -14,7 +14,8 @@
     "continue": "Продолжить",
     "back": "Назад",
     "return": "Назад",
-    "tryAgain": "Попробовать снова"
+    "tryAgain": "Попробовать снова",
+    "aiBadge": "AI"
   },
   "appUpdate": {
     "title": "Доступна новая версия Kangur",
@@ -38,7 +39,7 @@
     "seeAll": "Смотреть все",
     "quickActions": "Быстрые действия",
     "quickClipboard": "Буфер обмена",
-    "quickText": "Текст",
+    "quickText": "Написать",
     "quickHistory": "История",
     "recentLists": "Недавние списки",
     "recentEmpty": "Нет активных списков. Используйте быстрые действия выше, чтобы создать список покупок",
@@ -67,7 +68,7 @@
     "onboardingCta": "Новый список",
     "onboardingAi": "Импорт с AI",
     "createSheetTitle": "Как вы хотите создать список покупок?",
-    "createSheetSubtitle": "Из скриншота, бумажного списка, названия блюда или пары слов.",
+    "createSheetSubtitle": "Начните с пустого списка или дайте AI его заполнить.",
     "createAiSection": "Импорт с AI",
     "createImage": "Изображение",
     "createImageHint": "Фото или скриншот списка",
@@ -91,7 +92,7 @@
     "createFromHistoryHint": "Из ваших недавних списков покупок",
     "createOr": "ИЛИ",
     "createEmpty": "Пустой список",
-    "createEmptyHint": "Начните с нового пустого списка",
+    "createEmptyHint": "Впишите товары сами, без AI",
     "createVoice": "Голос (скоро)",
     "createVoiceHint": "Добавляйте товары голосом",
     "comingSoon": "Скоро",
@@ -293,7 +294,7 @@
   "ai": {
     "title": "Импорт с AI",
     "quickAddTitle": "Создать список с AI ✨",
-    "addWithAiTitle": "Добавить с AI ✨",
+    "addWithAiTitle": "Добавить из текста или изображения",
     "quickAddSubtitle": "Напишите товары через запятую или блюдо. Блюда разложим на ингредиенты.",
     "textPlaceholder": "напр. молоко, яйца или продукты для блинов",
     "dictateStart": "Диктовать в микрофон",
@@ -388,7 +389,7 @@
     "mealProposalCreditsError": "Вы использовали все бесплатные использования AI. Premium открывает безлимитные предложения блюд.",
     "mealProposalGenerating": "Генерация…",
     "mealProposalSectionTitle": "Создать список из рецепта с AI ✨",
-    "addFromRecipeTitle": "Добавить из рецепта с AI ✨",
+    "addFromRecipeTitle": "Добавить из рецепта",
     "insufficientCreditsAmount_few": "{{count}} использования",
     "insufficientCreditsAmount_many": "{{count}} использований",
     "suggestAccepted_few": "✓ Добавлено в список ({{count}})",
@@ -1201,7 +1202,9 @@
     "reportBug": "Сообщить об ошибке",
     "reportBugSubtitle": "Помогите улучшить приложение",
     "sendFeedback": "Отправить отзыв",
-    "sendFeedbackSubtitle": "Ваше мнение важно для нас"
+    "sendFeedbackSubtitle": "Ваше мнение важно для нас",
+    "showGuide": "Показать подсказки",
+    "showGuideSubtitle": "Короткое знакомство с Kangur"
   },
   "workspaceBrowser": {
     "title": "Обзор пространств",
@@ -1371,5 +1374,27 @@
     "retry": "Попробовать ещё раз",
     "back": "Вернуться в Kangur",
     "target": "Он попадёт в пространство «{{name}}». Нужно другое? Отмените, смените пространство и снова нажмите на ссылку."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Здесь создаётся список",
+      "fabBody": "Плюс внизу открывает новый список покупок. Он есть на каждом экране.",
+      "startTitle": "Пустой список или AI",
+      "startBody": "«Пустой список» значит вписать всё самому, без AI. Варианты со значком AI сделают список из фото, пары слов или рецепта.",
+      "householdTitle": "Покупки вместе с семьёй",
+      "householdBodyInvite": "Пригласите домашних в «{{name}}». Все видят один и тот же список и что уже куплено.",
+      "householdBodyShared": "Все в «{{name}}» видят один и тот же список и что уже куплено.",
+      "next": "Далее",
+      "skip": "Пропустить",
+      "later": "Позже",
+      "createFirstList": "Создать первый список",
+      "createList": "Создать список",
+      "stepOf": "{{step}} из {{total}}"
+    },
+    "firstItemTip": "Впишите товар и нажмите «{{add}}». Kangur сам выберет отдел, например {{fruit}} или {{dairy}}.",
+    "ok": "OK",
+    "startShoppingTitle": "Когда вы в магазине",
+    "startShoppingBody": "Нажмите «{{start}}». Товары выстроятся по отделам, а домашние увидят, что уже куплено.",
+    "gotIt": "Понятно"
   }
 }

@@ -1,7 +1,8 @@
 import { router, useFocusEffect } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  Dimensions,
   Image,
   Pressable,
   RefreshControl,
@@ -11,6 +12,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AiBadgeOnIcon } from "@/components/ai-badge";
 import { Screen } from "@/components/Screen";
 import { HomeSkeleton } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -49,6 +51,18 @@ import {
 } from "@/lib/featureGates";
 import { useTabBarClearance } from "@/hooks/useSafeAreaLayout";
 import { premiumHref } from "@/features/billing/premium-source";
+import {
+  getSoftUpdateSheetVisible,
+  subscribeSoftUpdateSheetVisible,
+} from "@/features/app-update/soft-update-session";
+import { HomeTour } from "@/features/onboarding/home-tour";
+import { getTourBusy, subscribeTourStatus } from "@/features/onboarding/tour-session";
+import {
+  measureTourTarget,
+  useTourTarget,
+  type TourTargetName,
+} from "@/features/onboarding/tour-targets";
+import { useAppStartup } from "@/features/startup/AppStartupController";
 
 const QUICK_ACTION_GAP = spacing[2];
 const QUICK_ACTIONS_VISIBLE = 4;
@@ -89,14 +103,18 @@ function SectionHeader({
 function QuickAction({
   icon,
   label,
+  ai,
   onPress,
   width,
 }: {
   icon: string;
   label: string;
+  /** Uses a free AI use: small "AI" pill on the icon. */
+  ai: boolean;
   onPress: () => void;
   width: number;
 }) {
+  const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
 
@@ -106,7 +124,7 @@ function QuickAction({
       pressedScale={0.92}
       style={{ width, alignItems: "center", gap: spacing[2] }}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={ai ? `${label}, ${t("common.aiBadge")}` : label}
     >
       <View
         style={{
@@ -119,6 +137,7 @@ function QuickAction({
         }}
       >
         <Text style={{ fontSize: 26 }}>{icon}</Text>
+        {ai ? <AiBadgeOnIcon ringColor={theme.section} /> : null}
       </View>
       <Text
         style={{
@@ -337,10 +356,45 @@ export default function HomeScreen() {
   );
   const sessionsQuery = useResumableSessions(hydrated);
   const creditsQuery = useAiCredits(workspaceIdForQueries);
-  const { createAndOpen } = useCreateList();
+  const { createAndOpen, openCreateList, sheetOpen } = useCreateList();
   const tabClearance = useTabBarClearance();
   const [refreshing, setRefreshing] = useState(false);
   const [quickActionsWidth, setQuickActionsWidth] = useState(0);
+  const { isBrandSplashActive } = useAppStartup();
+  const softUpdateVisible = useSyncExternalStore(
+    subscribeSoftUpdateSheetVisible,
+    getSoftUpdateSheetVisible,
+    () => false,
+  );
+  const tourBusy = useSyncExternalStore(subscribeTourStatus, getTourBusy, () => false);
+  const [focused, setFocused] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollYRef = useRef(0);
+  const quickActionsTarget = useTourTarget("quickActions");
+  const aiCreditsTarget = useTourTarget("aiCredits");
+  const workspaceTarget = useTourTarget("workspace");
+
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+
+  /** Scrolls Start so a guide target sits in the upper part of the screen. */
+  const ensureTourTargetVisible = useCallback(async (name: TourTargetName) => {
+    if (name === "fab") return;
+    const rect = await measureTourTarget(name);
+    if (!rect) return;
+    const { height } = Dimensions.get("window");
+    const fits = rect.y >= 96 && rect.y + rect.height <= height - 150;
+    if (fits) return;
+    scrollRef.current?.scrollTo({
+      y: Math.max(0, scrollYRef.current + rect.y - height * 0.3),
+      animated: true,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+  }, []);
 
   const workspaceId = workspaceIdForQueries;
   const credits = creditsQuery.data;
@@ -466,33 +520,38 @@ export default function HomeScreen() {
   const welcomeTitleBrand =
     welcomeTitleSplit >= 0 ? welcomeTitle.slice(welcomeTitleSplit + 1) : "";
 
+  // "Pusta lista" first (it was sixth and off screen); every other action uses
+  // a free AI use and carries the "AI" pill. Same order as the new-list sheet.
   const quickActions: {
     path: CreateListPath;
     icon: string;
     label: string;
+    ai: boolean;
   }[] = [
-    { path: "screenshot", icon: "📷", label: t("home.createScreenshot") },
-    { path: "clipboard", icon: "🛒", label: t("home.quickClipboard") },
-    { path: "describe", icon: "📝", label: t("home.quickText") },
+    { path: "empty", icon: "🗒️", label: t("home.createEmpty"), ai: false },
+    { path: "screenshot", icon: "📷", label: t("home.createImage"), ai: true },
+    { path: "describe", icon: "📝", label: t("home.quickText"), ai: true },
     ...(isMealProposalEnabled()
       ? [
           {
             path: "fromRecipe" as const,
             icon: "🍽️",
             label: t("home.quickFromRecipe"),
+            ai: true,
           },
         ]
       : []),
+    { path: "clipboard", icon: "🛒", label: t("home.quickClipboard"), ai: true },
     ...(isHistorySuggestionsEnabled()
       ? [
           {
             path: "fromHistory" as const,
             icon: "🕒",
             label: t("home.quickHistory"),
+            ai: true,
           },
         ]
       : []),
-    { path: "empty", icon: "✨", label: t("home.createEmpty") },
   ];
 
   const quickActionWidth =
@@ -512,6 +571,11 @@ export default function HomeScreen() {
   return (
     <Screen edges={["top"]} style={{ backgroundColor: theme.section }}>
       <ScrollView
+        ref={scrollRef}
+        onScroll={(event) => {
+          scrollYRef.current = event.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: spacing[6],
@@ -647,39 +711,47 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        <PushPromptCard workspace={activeWorkspace} />
+        {/* Notifications are asked about after the first list, never over the guide. */}
+        {lists.length > 0 && !tourBusy ? <PushPromptCard workspace={activeWorkspace} /> : null}
 
         <View style={{ marginBottom: spacing[6] }}>
           <SectionHeader title={t("home.quickActions")} />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            nestedScrollEnabled
-            onLayout={(e) => setQuickActionsWidth(e.nativeEvent.layout.width)}
-            contentContainerStyle={{ gap: QUICK_ACTION_GAP }}
-          >
-            {quickActions.map((action) => (
-              <QuickAction
-                key={action.path}
-                icon={action.icon}
-                label={action.label}
-                width={quickActionWidth}
-                onPress={() => void createAndOpen(action.path)}
-              />
-            ))}
-          </ScrollView>
+          <View ref={quickActionsTarget} collapsable={false}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              nestedScrollEnabled
+              onLayout={(e) => setQuickActionsWidth(e.nativeEvent.layout.width)}
+              contentContainerStyle={{ gap: QUICK_ACTION_GAP }}
+            >
+              {quickActions.map((action) => (
+                <QuickAction
+                  key={action.path}
+                  icon={action.icon}
+                  label={action.label}
+                  ai={action.ai}
+                  width={quickActionWidth}
+                  onPress={() => void createAndOpen(action.path)}
+                />
+              ))}
+            </ScrollView>
+          </View>
         </View>
 
         {activeWorkspace ? (
           <View style={{ marginBottom: spacing[6] }}>
             <SectionHeader title={t("home.activeWorkspace")} />
-            <HomeWorkspaceBanner
-              workspace={activeWorkspace}
-              members={membersQuery.data ?? []}
-              onPress={() => router.push("/(tabs)/workspace" as never)}
-            />
+            <View ref={workspaceTarget} collapsable={false}>
+              <HomeWorkspaceBanner
+                workspace={activeWorkspace}
+                members={membersQuery.data ?? []}
+                onPress={() => router.push("/(tabs)/workspace" as never)}
+              />
+            </View>
             {credits && !credits.unlimited ? (
               <Pressable
+                ref={aiCreditsTarget}
+                collapsable={false}
                 onPress={() => router.push(premiumHref("home_credits"))}
                 accessibilityRole="button"
                 accessibilityLabel={t("billing.upgradeCta")}
@@ -802,6 +874,22 @@ export default function HomeScreen() {
           )}
         </View>
       </ScrollView>
+
+      <HomeTour
+        ready={
+          focused &&
+          !isBrandSplashActive &&
+          !softUpdateVisible &&
+          !sheetOpen &&
+          Boolean(activeWorkspace) &&
+          listsQuery.isSuccess
+        }
+        hasLists={lists.length > 0}
+        workspaceName={activeWorkspace?.name ?? ""}
+        sharedWorkspace={(activeWorkspace?.memberCount ?? 1) > 1}
+        ensureVisible={ensureTourTargetVisible}
+        onCreateList={openCreateList}
+      />
     </Screen>
   );
 }
