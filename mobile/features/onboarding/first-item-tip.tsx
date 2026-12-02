@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
 import { brandAssets } from "@/design-system/brand-assets";
-import { radius, spacing, typography } from "@/design-system/tokens";
+import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { Analytics } from "@/lib/analytics";
 
 const TIP = {
@@ -46,12 +46,35 @@ export function FirstItemTip({ onDismiss }: { onDismiss: () => void }) {
         style={{ width: 32, height: 32, borderRadius: 16 }}
         accessibilityIgnoresInvertColors
       />
-      <Text style={{ ...typography.body, color: palette.text, flex: 1 }}>
-        {t("onboarding.firstItemTip", {
-          fruit: t("categories.fruit"),
-          dairy: t("categories.dairy"),
-        })}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <Text
+          accessibilityLabel={`${t("onboarding.firstItemTipTap")} +.`}
+          style={{ ...typography.body, color: palette.text }}
+        >
+          {t("onboarding.firstItemTipTap")}{" "}
+          {/* A small copy of the real plus next to the field (owner, 2 XII). */}
+          <View
+            style={{
+              width: 22,
+              height: 22,
+              borderRadius: 7,
+              backgroundColor: colors[scheme].primary,
+              alignItems: "center",
+              justifyContent: "center",
+              transform: [{ translateY: 4 }],
+            }}
+          >
+            <Text style={{ color: "#FFFFFF", fontSize: 17, lineHeight: 19, fontWeight: "600" }}>+</Text>
+          </View>
+          .
+        </Text>
+        <Text style={{ ...typography.body, color: palette.text, marginTop: spacing[1] }}>
+          {t("onboarding.firstItemTipAisle", {
+            fruit: t("categories.fruit"),
+            dairy: t("categories.dairy"),
+          })}
+        </Text>
+      </View>
       <Pressable
         onPress={onDismiss}
         accessibilityRole="button"

@@ -1352,7 +1352,8 @@
       "createList": "Créer une liste",
       "stepOf": "{{step}} sur {{total}}"
     },
-    "firstItemTip": "Saisissez un produit et touchez +. Kangur choisit le rayon pour vous, par exemple {{fruit}} ou {{dairy}}. Maintenez un produit pour ajouter une quantité ou une note.",
+    "firstItemTipTap": "Saisissez un produit et touchez",
+    "firstItemTipAisle": "Kangur choisit le rayon pour vous, par exemple {{fruit}} ou {{dairy}}.",
     "ok": "OK",
     "startShoppingTitle": "Quand vous êtes au magasin",
     "startShoppingBody": "Touchez « {{start}} ». Les produits se rangent par rayon, et votre foyer voit ce qui est déjà acheté.",

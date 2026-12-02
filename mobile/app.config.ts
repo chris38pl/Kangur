@@ -190,7 +190,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         { supportedLocales: { ios: IOS_LANGUAGES } },
       ],
       "expo-secure-store",
-      "expo-notifications",
+      [
+        // Android status bar and notification header: the white Kangur head,
+        // not the launcher icon (owner, 3 XII: it showed the old logo).
+        "expo-notifications",
+        { icon: "./assets/images/notification-icon.png", color: "#1E7F6E" },
+      ],
       "expo-iap",
       [
         "expo-image-picker",

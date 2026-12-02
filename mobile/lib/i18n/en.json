@@ -1352,7 +1352,8 @@
       "createList": "Create a list",
       "stepOf": "{{step}} of {{total}}"
     },
-    "firstItemTip": "Type a product and tap +. Kangur picks the aisle for you, for example {{fruit}} or {{dairy}}. Hold a product to add an amount or a note.",
+    "firstItemTipTap": "Type a product and tap",
+    "firstItemTipAisle": "Kangur picks the aisle for you, for example {{fruit}} or {{dairy}}.",
     "ok": "OK",
     "startShoppingTitle": "When you are in the shop",
     "startShoppingBody": "Tap “{{start}}”. Products line up by aisle, and your household sees what is already bought.",
