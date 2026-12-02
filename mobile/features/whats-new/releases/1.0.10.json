@@ -17,8 +17,8 @@
     {
       "type": "improvement",
       "text": {
-        "pl": "Nowy ekran listy: na górze zakładki „Ręcznie”, „Tekst, zdjęcie” i „Przepis”, więc produkty mają więcej miejsca. Nowe produkty pojawiają się na górze i na chwilę się podświetlają. Ilość, notatkę albo dział zmienisz, przytrzymując produkt.",
-        "en": "A new list screen: the tabs “Manual”, “Text, photo” and “Recipe” sit on top, so your products get more room. New products appear at the top and light up for a moment. Hold a product to change its amount, note or aisle."
+        "pl": "Nowy ekran listy: na górze zakładki „Ręcznie”, „Tekst, zdjęcie” i „Historia”, więc produkty mają więcej miejsca. Danie wpiszesz po stuknięciu „Danie” w zakładce tekstu. Nowe produkty pojawiają się na górze i na chwilę się podświetlają. Ilość, notatkę albo dział zmienisz, przytrzymując produkt.",
+        "en": "A new list screen: the tabs “Manual”, “Text, photo” and “History” sit on top, so your products get more room. Tap “Dish” in the text tab to type a dish. New products appear at the top and light up for a moment. Hold a product to change its amount, note or aisle."
       }
     },
     {
