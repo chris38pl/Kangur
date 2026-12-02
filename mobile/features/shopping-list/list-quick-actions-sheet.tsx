@@ -64,7 +64,7 @@ export function ListQuickActionsSheet({
             {listName}
           </Text>
           <CreateListOptionRow
-            icon="🗃️"
+            icon="📥"
             title={t("list.finishList")}
             subtitle={t("list.finishListHint")}
             onPress={onFinish}
