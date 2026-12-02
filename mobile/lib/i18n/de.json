@@ -393,7 +393,8 @@
     "textReviewRejectWish": "Vorschläge verwerfen",
     "textReviewRejected": "{{name}}: verworfen",
     "textReviewRestore": "Wiederherstellen",
-    "textReviewAddNothing": "Nichts hinzufügen"
+    "textReviewAddNothing": "Nichts hinzufügen",
+    "textReviewMoreBelow": "Scrollen, da kommt noch mehr"
   },
   "categories": {
     "fruit": "Obst",

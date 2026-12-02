@@ -393,7 +393,8 @@
     "textReviewRejectWish": "Scarta le proposte",
     "textReviewRejected": "{{name}}: scartato",
     "textReviewRestore": "Ripristina",
-    "textReviewAddNothing": "Non aggiungere nulla"
+    "textReviewAddNothing": "Non aggiungere nulla",
+    "textReviewMoreBelow": "Scorri, c'è altro"
   },
   "categories": {
     "fruit": "Frutta",

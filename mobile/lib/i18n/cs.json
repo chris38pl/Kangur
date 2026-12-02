@@ -427,7 +427,8 @@
     "textReviewRejectWish": "Zahodit návrhy",
     "textReviewRejected": "{{name}}: zahozeno",
     "textReviewRestore": "Obnovit",
-    "textReviewAddNothing": "Nic nepřidávat"
+    "textReviewAddNothing": "Nic nepřidávat",
+    "textReviewMoreBelow": "Posuň dolů, je toho víc"
   },
   "categories": {
     "fruit": "Ovoce",

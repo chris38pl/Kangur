@@ -393,7 +393,8 @@
     "textReviewRejectWish": "Descartar sugerencias",
     "textReviewRejected": "{{name}}: descartado",
     "textReviewRestore": "Restaurar",
-    "textReviewAddNothing": "No añadir nada"
+    "textReviewAddNothing": "No añadir nada",
+    "textReviewMoreBelow": "Desliza, hay más"
   },
   "categories": {
     "fruit": "Fruta",

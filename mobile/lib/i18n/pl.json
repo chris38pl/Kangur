@@ -427,7 +427,8 @@
     "textReviewRejectWish": "Odrzuć propozycje",
     "textReviewRejected": "{{name}}: odrzucone",
     "textReviewRestore": "Przywróć",
-    "textReviewAddNothing": "Nic nie dodawaj"
+    "textReviewAddNothing": "Nic nie dodawaj",
+    "textReviewMoreBelow": "Przewiń, jest więcej"
   },
   "categories": {
     "fruit": "Owoce",

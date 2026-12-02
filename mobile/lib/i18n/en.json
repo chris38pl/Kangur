@@ -393,7 +393,8 @@
     "textReviewRejectWish": "Discard suggestions",
     "textReviewRejected": "{{name}}: discarded",
     "textReviewRestore": "Restore",
-    "textReviewAddNothing": "Add nothing"
+    "textReviewAddNothing": "Add nothing",
+    "textReviewMoreBelow": "Scroll, there is more"
   },
   "categories": {
     "fruit": "Fruit",

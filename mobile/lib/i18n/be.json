@@ -427,7 +427,8 @@
     "textReviewRejectWish": "Адхіліць прапановы",
     "textReviewRejected": "{{name}}: адхілена",
     "textReviewRestore": "Вярнуць",
-    "textReviewAddNothing": "Нічога не дадаваць"
+    "textReviewAddNothing": "Нічога не дадаваць",
+    "textReviewMoreBelow": "Пракруці, ёсць яшчэ"
   },
   "categories": {
     "fruit": "Садавіна",

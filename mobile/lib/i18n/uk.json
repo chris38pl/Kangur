@@ -427,7 +427,8 @@
     "textReviewRejectWish": "Відхилити пропозиції",
     "textReviewRejected": "{{name}}: відхилено",
     "textReviewRestore": "Повернути",
-    "textReviewAddNothing": "Нічого не додавати"
+    "textReviewAddNothing": "Нічого не додавати",
+    "textReviewMoreBelow": "Прокрутіть, є ще"
   },
   "categories": {
     "fruit": "Фрукти",
