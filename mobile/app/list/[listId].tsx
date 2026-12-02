@@ -294,10 +294,6 @@ export default function ShoppingListScreen() {
     setItemFooterToast({ kind: "sort", sortMode, nonce: Date.now() });
   }, []);
 
-  const showAiImportFooterToast = useCallback((count: number) => {
-    if (count < 1) return;
-    setItemFooterToast({ kind: "ai-import", count, nonce: Date.now() });
-  }, []);
   const [aiText, setAiText] = useState("");
   const {
     isAvailable: isDictateAvailable,
@@ -628,7 +624,6 @@ export default function ShoppingListScreen() {
     workspaceId: listQuery.data?.workspaceId ?? null,
     appendToListId: typeof listId === "string" ? listId : undefined,
     onApplied: ({ applied }) => {
-      showAiImportFooterToast(applied);
       requestScrollToItems();
     },
   });
@@ -838,7 +833,6 @@ export default function ShoppingListScreen() {
         void refreshWorkspaceListIndex(queryClient, workspaceId);
       }
       if (result.applied >= 1) {
-        showAiImportFooterToast(result.applied);
         requestScrollToItems();
         offerPremium({
           workspaceId,
@@ -1280,9 +1274,6 @@ export default function ShoppingListScreen() {
     if (importCount == null && !shouldScroll) return;
     // Defer so we don't sync-setState inside the effect body (react-hooks/set-state-in-effect).
     queueMicrotask(() => {
-      if (importCount != null) {
-        showAiImportFooterToast(importCount);
-      }
       if (shouldScroll) {
         requestScrollToItems();
       }
@@ -1295,7 +1286,6 @@ export default function ShoppingListScreen() {
     listId,
     itemsQuery.isSuccess,
     requestScrollToItems,
-    showAiImportFooterToast,
   ]);
 
   const fastPathReady =
@@ -1712,13 +1702,6 @@ export default function ShoppingListScreen() {
           setAmount("");
           setNote("");
           setCategory("other");
-          showItemFooterToast({
-            kind: "added",
-            name: addedName,
-            category: addedCategory,
-            ...(addedAmount ? { amount: addedAmount } : {}),
-            ...(addedNote ? { note: addedNote } : {}),
-          });
           if (typeof listId === "string") {
             clearListProvisional(listId);
           }
@@ -1847,13 +1830,6 @@ export default function ShoppingListScreen() {
                               setAmount("");
                               setNote("");
                               setCategory("other");
-                              showItemFooterToast({
-                                kind: "added",
-                                name: addedName,
-                                category: addedCategory,
-                                ...(addedAmount ? { amount: addedAmount } : {}),
-                                ...(addedNote ? { note: addedNote } : {}),
-                              });
                               if (typeof listId === "string") {
                                 clearListProvisional(listId);
                               }
@@ -2896,11 +2872,13 @@ export default function ShoppingListScreen() {
                     height: 56,
                     maxHeight: 56,
                     backgroundColor: theme.surface,
-                    borderRadius: radius.xl,
+                    // Same pill as "Zacznij zakupy": the button turns into the
+                    // message and back (owner, 2 XII).
+                    borderRadius: radius.full,
                     borderWidth: 1,
                     borderColor: theme.border,
                     paddingVertical: spacing[2],
-                    paddingHorizontal: spacing[3],
+                    paddingHorizontal: spacing[5],
                     // No elevation/shadow here: parent uses overflow:"hidden" for the
                     // L→R slide, which clips shadows into harsh side bands on Android.
                   }}
