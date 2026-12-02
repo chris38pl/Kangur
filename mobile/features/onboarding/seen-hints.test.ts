@@ -3,10 +3,12 @@ import { describe, it } from "node:test";
 
 import {
   HINTS,
+  REPLAYED_WITH_GUIDE,
   parseSeenHints,
   seenHintsStorageKey,
   shouldShowStartShoppingTip,
   withSeenHint,
+  withoutSeenHints,
 } from "./seen-hints.ts";
 
 describe("seen hints", () => {
@@ -29,6 +31,11 @@ describe("seen hints", () => {
   it("adds a name once", () => {
     const once = withSeenHint([], HINTS.listFirstItem);
     assert.deepEqual(withSeenHint(once, HINTS.listFirstItem), [HINTS.listFirstItem]);
+  });
+
+  it("replaying the guide brings back the list tips", () => {
+    const seen = [HINTS.homeTour, HINTS.listFirstItem, HINTS.listStartShopping];
+    assert.deepEqual(withoutSeenHints(seen, REPLAYED_WITH_GUIDE), [HINTS.homeTour]);
   });
 });
 

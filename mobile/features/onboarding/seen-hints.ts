@@ -38,6 +38,19 @@ export function withSeenHint(seen: readonly HintName[], name: HintName): HintNam
   return seen.includes(name) ? [...seen] : [...seen, name];
 }
 
+/** "Pokaż przewodnik" in Help: the list tips show again with the guide. */
+export const REPLAYED_WITH_GUIDE: readonly HintName[] = [
+  HINTS.listFirstItem,
+  HINTS.listStartShopping,
+];
+
+export function withoutSeenHints(
+  seen: readonly HintName[],
+  names: readonly HintName[],
+): HintName[] {
+  return seen.filter((name) => !names.includes(name));
+}
+
 /**
  * Tip 4.2 ("Zacznij zakupy"): after the person adds a product and the list
  * has at least three. Not on the first render of a list that already had them.

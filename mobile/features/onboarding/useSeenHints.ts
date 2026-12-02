@@ -8,6 +8,7 @@ import {
   parseSeenHints,
   seenHintsStorageKey,
   withSeenHint,
+  withoutSeenHints,
 } from "./seen-hints";
 
 const seenHintsQueryKey = (userId: string | null | undefined) =>
@@ -62,5 +63,17 @@ export function useSeenHints() {
     [queryClient, userId],
   );
 
-  return { ready: query.isSuccess, isSeen, markSeen };
+  /** Shows these tips again (Help › "Pokaż przewodnik"). */
+  const markUnseen = useCallback(
+    (names: readonly HintName[]) => {
+      if (!userId) return;
+      const key = seenHintsQueryKey(userId);
+      const next = withoutSeenHints(queryClient.getQueryData<HintName[]>(key) ?? [], names);
+      queryClient.setQueryData(key, next);
+      void writeSeenHints(userId, next);
+    },
+    [queryClient, userId],
+  );
+
+  return { ready: query.isSuccess, isSeen, markSeen, markUnseen };
 }
