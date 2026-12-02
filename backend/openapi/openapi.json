@@ -1118,6 +1118,9 @@
           "unavailableCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "quiet": {
+            "type": "boolean"
           }
         },
         "required": [

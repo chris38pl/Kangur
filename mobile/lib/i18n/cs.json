@@ -189,7 +189,13 @@
     "categoryOrderHintWeb": "Použij šipky k nastavení pořadí uliček v obchodě.",
     "composerTabManual": "Ručně",
     "composerTabText": "Text, fotka",
-    "composerTabRecipe": "Recept"
+    "composerTabRecipe": "Recept",
+    "finishList": "Ukončit seznam",
+    "finishListHint": "Do Dokončených, bez nákupu",
+    "finishListTitle": "Ukončit seznam?",
+    "finishListBody": "„{{name}}“ se přesune do Dokončených. Později ho můžeš zopakovat nebo obnovit. Domácnost nedostane oznámení.",
+    "finishListConfirm": "Ukončit seznam",
+    "finishListFailed": "Seznam se nepodařilo ukončit. Zkus to znovu."
   },
   "catalogHold": {
     "hint": "Podrž pro doplnění množství nebo poznámky",

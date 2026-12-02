@@ -189,7 +189,13 @@
     "categoryOrderHintWeb": "Используйте стрелки, чтобы задать порядок рядов в магазине.",
     "composerTabManual": "Вручную",
     "composerTabText": "Текст, фото",
-    "composerTabRecipe": "Рецепт"
+    "composerTabRecipe": "Рецепт",
+    "finishList": "Завершить список",
+    "finishListHint": "В завершённые, без покупок",
+    "finishListTitle": "Завершить список?",
+    "finishListBody": "«{{name}}» перейдёт в завершённые. Его можно потом повторить или восстановить. Домашние не получат уведомление.",
+    "finishListConfirm": "Завершить список",
+    "finishListFailed": "Не удалось завершить список. Попробуйте ещё раз."
   },
   "catalogHold": {
     "hint": "Удерживайте, чтобы добавить количество или заметку",

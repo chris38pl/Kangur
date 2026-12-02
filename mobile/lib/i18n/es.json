@@ -177,7 +177,13 @@
     "categoryOrderHintWeb": "Usa las flechas para definir el orden de pasillos en la tienda.",
     "composerTabManual": "Manual",
     "composerTabText": "Texto, foto",
-    "composerTabRecipe": "Receta"
+    "composerTabRecipe": "Receta",
+    "finishList": "Terminar lista",
+    "finishListHint": "A Terminadas, sin hacer la compra",
+    "finishListTitle": "¿Terminar la lista?",
+    "finishListBody": "«{{name}}» pasa a Terminadas. Puedes repetirla o restaurarla después. Los de casa no reciben aviso.",
+    "finishListConfirm": "Terminar lista",
+    "finishListFailed": "No se pudo terminar la lista. Inténtalo de nuevo."
   },
   "catalogHold": {
     "hint": "Mantén pulsado para añadir cantidad o nota",

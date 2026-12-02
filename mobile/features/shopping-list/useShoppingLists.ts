@@ -4,6 +4,7 @@ import { resolveShoppingCategoryOrder } from "@shared/shopping-categories";
 
 import {
   archiveShoppingList,
+  closeShoppingList,
   createShoppingList,
   getShoppingList,
   listShoppingLists,
@@ -95,6 +96,38 @@ export function useCreateShoppingList(workspaceId: string | null) {
       await queryClient.invalidateQueries({
         queryKey: ["shopping-lists", workspaceId],
       });
+    },
+  });
+}
+
+/** "Zakończ listę": to History without shopping and without a notification. */
+export function useCloseShoppingList(workspaceId: string | null) {
+  const { getToken } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (listId: string) => {
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Missing auth token");
+      }
+      await closeShoppingList(token, listId);
+      return listId;
+    },
+    onSuccess: async (listId) => {
+      if (workspaceId) {
+        queryClient.setQueryData(
+          ["shopping-lists", workspaceId],
+          (prev: ShoppingList[] | undefined) =>
+            prev?.filter((list) => list.id !== listId) ?? prev,
+        );
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["shopping-lists", workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ["shopping-lists-history", workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ["shopping-sessions"] }),
+        queryClient.invalidateQueries({ queryKey: ["shopping-list", listId] }),
+      ]);
     },
   });
 }

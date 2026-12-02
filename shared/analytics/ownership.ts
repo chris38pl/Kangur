@@ -87,6 +87,7 @@ export const EVENT_OWNERSHIP = {
   onboarding_tour_shown: "mobile",
   onboarding_tour_closed: "mobile",
   onboarding_hint_shown: "mobile",
+  list_closed: "mobile",
   push_permission_result: "mobile",
   push_registered: "mobile",
   push_opened: "mobile",

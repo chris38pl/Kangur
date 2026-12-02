@@ -189,7 +189,13 @@
     "categoryOrderHintWeb": "Użyj strzałek, żeby ustawić kolejność alejek w sklepie.",
     "composerTabManual": "Ręcznie",
     "composerTabText": "Tekst, zdjęcie",
-    "composerTabRecipe": "Przepis"
+    "composerTabRecipe": "Przepis",
+    "finishList": "Zakończ listę",
+    "finishListHint": "Do Zakończonych, bez zakupów",
+    "finishListTitle": "Zakończyć listę?",
+    "finishListBody": "„{{name}}” trafi do Zakończonych. Możesz ją potem powtórzyć albo przywrócić. Domownicy nie dostaną powiadomienia.",
+    "finishListConfirm": "Zakończ listę",
+    "finishListFailed": "Nie udało się zakończyć listy. Spróbuj ponownie."
   },
   "catalogHold": {
     "hint": "Przytrzymaj, żeby dopisać ilość lub notatkę",

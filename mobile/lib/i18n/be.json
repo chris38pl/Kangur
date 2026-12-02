@@ -189,7 +189,13 @@
     "categoryOrderHintWeb": "Выкарыстоўвайце стрэлкі, каб задаць парадак радоў у краме.",
     "composerTabManual": "Уручную",
     "composerTabText": "Тэкст, фота",
-    "composerTabRecipe": "Рэцэпт"
+    "composerTabRecipe": "Рэцэпт",
+    "finishList": "Завяршыць спіс",
+    "finishListHint": "У завершаныя, без пакупак",
+    "finishListTitle": "Завяршыць спіс?",
+    "finishListBody": "«{{name}}» пяройдзе ў завершаныя. Яго можна потым паўтарыць або аднавіць. Хатнія не атрымаюць апавяшчэнне.",
+    "finishListConfirm": "Завяршыць спіс",
+    "finishListFailed": "Не ўдалося завяршыць спіс. Паспрабуй яшчэ раз."
   },
   "catalogHold": {
     "hint": "Утрымлівайце, каб дадаць колькасць або нататку",

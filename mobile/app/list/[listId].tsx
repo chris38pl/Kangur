@@ -109,6 +109,7 @@ import {
 } from "@/features/shopping-item/useShoppingItems";
 import { getShoppingList } from "@/features/shopping-list/api";
 import { ComposerTabs, type ComposerTab } from "@/features/shopping-list/composer-tabs";
+import { useFinishListFlow } from "@/features/shopping-list/use-finish-list";
 import { CreateListOptionRow } from "@/features/shopping-list/create-list-option-row";
 import { DeleteListDialog } from "@/features/shopping-list/delete-list-dialog";
 import {
@@ -1608,6 +1609,14 @@ export default function ShoppingListScreen() {
     setDeleteOpen(true);
   };
 
+  // "Zakończ listę" without shopping (owner, 2 XII): to History, no push.
+  const { requestFinish: requestFinishList, finishDialog: finishListDialog } =
+    useFinishListFlow({
+      workspaceId: listQuery.data?.workspaceId ?? null,
+      place: "list",
+      onFinished: () => goRoot(),
+    });
+
   const performDeleteList = () => {
     if (typeof listId !== "string") return;
     void archiveList.mutateAsync(listId).then(() => {
@@ -2621,6 +2630,17 @@ export default function ShoppingListScreen() {
             />
 
             <View style={{ marginTop: isFinishedList || hasAnyItems ? spacing[8] : 0 }}>
+              {!isFinishedList && hasAnyItems && typeof listId === "string" ? (
+                <CreateListOptionRow
+                  icon="✅"
+                  title={t("list.finishList")}
+                  subtitle={t("list.finishListHint")}
+                  disabled={archiveList.isPending}
+                  onPress={() =>
+                    requestFinishList({ id: listId, name: listQuery.data?.name ?? "" })
+                  }
+                />
+              ) : null}
               {/* A new empty list needs no delete button (owner, 2 XII): it fits the screen. */}
               {isFinishedList || hasAnyItems ? (
                 <CreateListOptionRow
@@ -2990,6 +3010,8 @@ export default function ShoppingListScreen() {
         ) : null}
       </View>
 
+
+      {finishListDialog}
 
       <RenameListSheet
         key={renameOpen ? `rename-${listId}` : "rename-closed"}

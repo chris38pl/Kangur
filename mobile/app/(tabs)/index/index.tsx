@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -36,7 +37,10 @@ import { refreshNotifications } from "@/features/notifications/refreshNotificati
 import { perfEnd, perfStart } from "@/lib/performance";
 import { useResumableSessions } from "@/features/shopping-list/session/useResumableSessions";
 import { refreshWorkspaceListIndexIfStale } from "@/features/shopping-list/refresh-workspace-list-index";
-import { useShoppingLists } from "@/features/shopping-list/useShoppingLists";
+import { useArchiveShoppingList, useShoppingLists } from "@/features/shopping-list/useShoppingLists";
+import { DeleteListDialog } from "@/features/shopping-list/delete-list-dialog";
+import { ListQuickActionsSheet } from "@/features/shopping-list/list-quick-actions-sheet";
+import { useFinishListFlow } from "@/features/shopping-list/use-finish-list";
 import { useAiCredits } from "@/features/billing/useAiCredits";
 import { refreshAiCredits } from "@/features/billing/ai-credits-query";
 import { useActiveWorkspace } from "@/features/workspace/useActiveWorkspace";
@@ -185,11 +189,14 @@ function RecentListRow({
   status,
   updatedLabel,
   onPress,
+  onLongPress,
 }: {
   list: ShoppingList;
   status: ListLifecycleStatus;
   updatedLabel: string;
   onPress: () => void;
+  /** Hold: finish or delete the list without opening it. */
+  onLongPress: () => void;
 }) {
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
@@ -198,6 +205,8 @@ function RecentListRow({
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={350}
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -284,6 +293,12 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [quickActionsWidth, setQuickActionsWidth] = useState(0);
   const { isBrandSplashActive } = useAppStartup();
+  // A held list in "Ostatnie listy": finish it or delete it (owner, 2 XII).
+  const [heldList, setHeldList] = useState<ShoppingList | null>(null);
+  const [deleteHeldList, setDeleteHeldList] = useState<ShoppingList | null>(null);
+  const archiveHeldList = useArchiveShoppingList(workspaceIdForQueries ?? null);
+  const { requestFinish: requestFinishList, finishDialog: finishListDialog } =
+    useFinishListFlow({ workspaceId: workspaceIdForQueries ?? null, place: "home" });
   const softUpdateVisible = useSyncExternalStore(
     subscribeSoftUpdateSheetVisible,
     getSoftUpdateSheetVisible,
@@ -761,11 +776,44 @@ export default function HomeScreen() {
                 status={resumableIds.has(list.id) ? "shopping" : "waiting"}
                 updatedLabel={updatedLabel(list.updatedAt)}
                 onPress={() => router.push(`/list/${list.id}` as never)}
+                onLongPress={() => {
+                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setHeldList(list);
+                }}
               />
             ))
           )}
         </View>
       </ScrollView>
+
+      <ListQuickActionsSheet
+        visible={heldList !== null}
+        listName={heldList?.name ?? ""}
+        onClose={() => setHeldList(null)}
+        onFinish={() => {
+          if (!heldList) return;
+          const list = heldList;
+          setHeldList(null);
+          requestFinishList({ id: list.id, name: list.name });
+        }}
+        onDelete={() => {
+          if (!heldList) return;
+          const list = heldList;
+          setHeldList(null);
+          setDeleteHeldList(list);
+        }}
+      />
+      {finishListDialog}
+      <DeleteListDialog
+        visible={deleteHeldList !== null}
+        listName={deleteHeldList?.name ?? ""}
+        busy={archiveHeldList.isPending}
+        onCancel={() => setDeleteHeldList(null)}
+        onConfirm={() => {
+          if (!deleteHeldList) return;
+          void archiveHeldList.mutateAsync(deleteHeldList.id).finally(() => setDeleteHeldList(null));
+        }}
+      />
 
       <HomeTour
         ready={

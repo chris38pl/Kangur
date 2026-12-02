@@ -189,7 +189,13 @@
     "categoryOrderHintWeb": "Використовуйте стрілки, щоб задати порядок проходів у магазині.",
     "composerTabManual": "Вручну",
     "composerTabText": "Текст, фото",
-    "composerTabRecipe": "Рецепт"
+    "composerTabRecipe": "Рецепт",
+    "finishList": "Завершити список",
+    "finishListHint": "До завершених, без покупок",
+    "finishListTitle": "Завершити список?",
+    "finishListBody": "«{{name}}» перейде до завершених. Його можна потім повторити або відновити. Домашні не отримають сповіщення.",
+    "finishListConfirm": "Завершити список",
+    "finishListFailed": "Не вдалося завершити список. Спробуйте ще раз."
   },
   "catalogHold": {
     "hint": "Утримуйте, щоб додати кількість або нотатку",

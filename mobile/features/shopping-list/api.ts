@@ -57,6 +57,18 @@ export async function finishShoppingList(
   });
 }
 
+/**
+ * "Zakończ listę" without shopping (1.0.10): the list moves to History, open
+ * trips on it end, and the household gets no "finished" notification.
+ */
+export async function closeShoppingList(token: string, listId: string): Promise<void> {
+  await apiFetch<unknown>(`/api/v1/lists/${listId}/finish`, {
+    token,
+    method: "POST",
+    body: { unavailableCount: 0, quiet: true },
+  });
+}
+
 export async function createShoppingList(
   token: string,
   workspaceId: string,

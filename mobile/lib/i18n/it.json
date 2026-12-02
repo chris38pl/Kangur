@@ -177,7 +177,13 @@
     "categoryOrderHintWeb": "Usa le frecce per impostare l'ordine dei corridoi in negozio.",
     "composerTabManual": "Manuale",
     "composerTabText": "Testo, foto",
-    "composerTabRecipe": "Ricetta"
+    "composerTabRecipe": "Ricetta",
+    "finishList": "Chiudi lista",
+    "finishListHint": "Tra le Completate, senza spesa",
+    "finishListTitle": "Chiudere la lista?",
+    "finishListBody": "«{{name}}» passa tra le Completate. Puoi ripeterla o ripristinarla più tardi. Chi vive con te non riceve notifiche.",
+    "finishListConfirm": "Chiudi lista",
+    "finishListFailed": "Impossibile chiudere la lista. Riprova."
   },
   "catalogHold": {
     "hint": "Tieni premuto per aggiungere quantità o nota",

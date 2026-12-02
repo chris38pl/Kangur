@@ -177,7 +177,13 @@
     "categoryOrderHintWeb": "Utilisez les flèches pour définir l'ordre des rayons en magasin.",
     "composerTabManual": "Manuel",
     "composerTabText": "Texte, photo",
-    "composerTabRecipe": "Recette"
+    "composerTabRecipe": "Recette",
+    "finishList": "Terminer la liste",
+    "finishListHint": "Vers Terminées, sans courses",
+    "finishListTitle": "Terminer la liste ?",
+    "finishListBody": "« {{name}} » passe dans Terminées. Vous pourrez la refaire ou la restaurer. Votre foyer ne reçoit pas de notification.",
+    "finishListConfirm": "Terminer la liste",
+    "finishListFailed": "Impossible de terminer la liste. Réessayez."
   },
   "catalogHold": {
     "hint": "Maintenez appuyé pour ajouter une quantité ou une note",

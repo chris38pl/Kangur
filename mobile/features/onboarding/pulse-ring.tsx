@@ -5,6 +5,7 @@ import Animated, {
   cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
@@ -15,10 +16,12 @@ import { useReducedMotion } from "@/lib/motion";
 /** How far the ring grows outside the field, in points. */
 const SPREAD = 8;
 const PULSE_MS = 1200;
+/** The screen settles first (skeleton → list), then the field starts to pulse. */
+const START_DELAY_MS = 600;
 
 /**
  * A soft mint ring that pulses around a field to say "tap here" (the product
- * name on a person's first empty list). With reduced motion it stays still.
+ * name on a list that opened empty). With reduced motion it stays still.
  */
 export function PulseRing({
   active,
@@ -32,29 +35,36 @@ export function PulseRing({
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(0);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  // Only once the field has a size: the scale is relative to it, and a ring
+  // drawn at size 0 covered the whole screen for a frame (2 XII).
+  const ready = active && size.width > 0 && size.height > 0;
 
   useEffect(() => {
-    if (active && !reduceMotion) {
+    if (ready && !reduceMotion) {
       progress.value = 0;
-      progress.value = withRepeat(
-        withTiming(1, { duration: PULSE_MS, easing: Easing.out(Easing.quad) }),
-        -1,
-        false,
+      progress.value = withDelay(
+        START_DELAY_MS,
+        withRepeat(
+          withTiming(1, { duration: PULSE_MS, easing: Easing.out(Easing.quad) }),
+          -1,
+          false,
+        ),
       );
     } else {
       cancelAnimation(progress);
       progress.value = 0;
     }
     return () => cancelAnimation(progress);
-  }, [active, reduceMotion, progress]);
+  }, [ready, reduceMotion, progress]);
 
   const ringStyle = useAnimatedStyle(() => {
-    const width = Math.max(size.width, 1);
-    const height = Math.max(size.height, 1);
     const grow = progress.value * SPREAD * 2;
     return {
       opacity: reduceMotion ? 0.6 : 0.9 * (1 - progress.value),
-      transform: [{ scaleX: 1 + grow / width }, { scaleY: 1 + grow / height }],
+      transform: [
+        { scaleX: 1 + grow / Math.max(size.width, 1) },
+        { scaleY: 1 + grow / Math.max(size.height, 1) },
+      ],
     };
   });
 
@@ -66,7 +76,7 @@ export function PulseRing({
       }}
     >
       {children}
-      {active ? (
+      {ready ? (
         <Animated.View
           pointerEvents="none"
           style={[

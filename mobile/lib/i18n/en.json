@@ -177,7 +177,13 @@
     "categoryOrderHintWeb": "Use the arrows to set aisle order for the store.",
     "composerTabManual": "Manual",
     "composerTabText": "Text, photo",
-    "composerTabRecipe": "Recipe"
+    "composerTabRecipe": "Recipe",
+    "finishList": "Finish list",
+    "finishListHint": "Move to Finished without shopping",
+    "finishListTitle": "Finish this list?",
+    "finishListBody": "“{{name}}” moves to Finished. You can repeat or restore it later. Your household gets no notification.",
+    "finishListConfirm": "Finish list",
+    "finishListFailed": "Could not finish the list. Please try again."
   },
   "catalogHold": {
     "hint": "Hold to add an amount or a note",

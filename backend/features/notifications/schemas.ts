@@ -131,6 +131,11 @@ export const FinishShoppingSessionResponseSchema = z
 export const FinishShoppingListBodySchema = z
   .object({
     unavailableCount: z.number().int().nonnegative(),
+    /**
+     * "Zakończ listę" without shopping (app 1.0.10): the list moves to History,
+     * every open trip on it closes, and the household gets no notification.
+     */
+    quiet: z.boolean().optional(),
   })
   .openapi("FinishShoppingListBody");
 

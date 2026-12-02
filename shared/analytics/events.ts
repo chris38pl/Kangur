@@ -65,6 +65,8 @@ export type InviteOpenedStep = "peek" | "preview";
 export type OnboardingTourResult = "completed" | "skipped";
 /** One-time tips on the list screen (features/onboarding). */
 export type OnboardingHint = "list_first_item" | "list_start_shopping";
+/** Where "Zakończ listę" (to History without shopping) was used. */
+export type ListClosedPlace = "list" | "home" | "history";
 
 type WorkspaceIdProps = { workspace_id: string };
 type ListIdProps = { list_id: string };
@@ -338,6 +340,8 @@ export type EventPropsMap = {
   };
   /** A one-time list tip appeared. */
   onboarding_hint_shown: { hint: OnboardingHint };
+  /** "Zakończ listę": the list went to History without shopping, no notification. */
+  list_closed: { place: ListClosedPlace };
   /** The answer to the system dialog for notifications. */
   push_permission_result: PhonePlatformProps & {
     status: "granted" | "denied" | "undetermined";

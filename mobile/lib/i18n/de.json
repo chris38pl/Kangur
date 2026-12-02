@@ -177,7 +177,13 @@
     "categoryOrderHintWeb": "Mit den Pfeilen die Gangreihenfolge für den Laden festlegen.",
     "composerTabManual": "Manuell",
     "composerTabText": "Text, Foto",
-    "composerTabRecipe": "Rezept"
+    "composerTabRecipe": "Rezept",
+    "finishList": "Liste beenden",
+    "finishListHint": "Zu „Abgeschlossen“, ohne Einkauf",
+    "finishListTitle": "Liste beenden?",
+    "finishListBody": "„{{name}}“ kommt zu „Abgeschlossen“. Du kannst sie später wiederholen oder wiederherstellen. Dein Haushalt bekommt keine Benachrichtigung.",
+    "finishListConfirm": "Liste beenden",
+    "finishListFailed": "Die Liste konnte nicht beendet werden. Bitte versuche es erneut."
   },
   "catalogHold": {
     "hint": "Halte gedrückt, um Menge oder Notiz hinzuzufügen",
