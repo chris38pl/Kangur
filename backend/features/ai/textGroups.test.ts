@@ -211,6 +211,48 @@ test("a dish kept as a product and made-up ingredients next to a dish go", () =>
   );
 });
 
+test("typed products stay even when the model ties them to the dish", () => {
+  // The owner's sentence on dev (3 XII): "Ser" and "Pomidor" came back with
+  // the reason "składnik na pierogi" and were dropped as the dish again.
+  const tied = "Produkt wymieniony jako składnik na pierogi";
+  const result = assembleTextGroups({
+    operations: [
+      { ...product("1", "Ser", "dairy"), reason: tied },
+      { ...product("2", "Pomidor", "vegetables"), reason: tied },
+      {
+        ...product("3", "Gazeta", "office"),
+        reason: "Produkt wymieniony oddzielnie, nie jest składnikiem potrawy",
+      },
+      { ...product("4", "Składniki na pierogi"), note: "na pierogi" },
+    ],
+    inputText: "składniki na pierogi, ser, pomidory, gazeta",
+    dishes: [{ title: "Pierogi", servings: null, alreadyHave: [], readyCategory: "frozen" }],
+    dishIngredients: [
+      {
+        title: "Pierogi",
+        ingredients: [
+          { name: "Mąka pszenna", category: "pantry" },
+          { name: "Twaróg", category: "dairy" },
+        ],
+      },
+    ],
+    wishes: [],
+    existingNames: [],
+    dishNote,
+  });
+
+  assert.deepEqual(
+    result.operations.map((op) => [op.name, op.groupId ?? null]),
+    [
+      ["Ser", null],
+      ["Pomidor", null],
+      ["Gazeta", null],
+      ["Mąka pszenna", "d1"],
+      ["Twaróg", "d1"],
+    ],
+  );
+});
+
 test("a wish turned into a generic product with the wish in its note goes", () => {
   const drinks: GroupRow = { ...product("8", "Napoje", "drinks"), note: "coś do picia" };
   const result = assembleTextGroups({

@@ -194,20 +194,27 @@ export function dropDuplicatedRows(input: {
   return input.operations.filter((op) => {
     if (op.op !== "create") return true;
     const key = productKey(op.name);
-    // "Napoje" with the note "coś do picia" is the wish again under another name.
-    const texts = [key, productKey(op.note ?? ""), productKey(op.reason ?? "")];
+    // The dish or wish itself kept as a product ("Składniki na rosół").
+    if (groupKeys.some((groupKey) => containsWords(key, groupKey))) return false;
+    const grounded = key
+      .split(" ")
+      .filter((word) => word.length >= 3)
+      .some((word) => inputStems.has(word.slice(0, 3)));
+    // "Napoje" with the note "coś do picia" is the wish again under another
+    // name. Only for rows the user did not type: next to "ser" typed by the
+    // user the model also wrote "składnik na pierogi", and "Ser" was lost
+    // (owner, 3 XII).
+    const comments = [productKey(op.note ?? ""), productKey(op.reason ?? "")];
     if (
+      !grounded &&
       groupKeys.some((groupKey) =>
-        texts.some((text) => containsWords(text, groupKey)),
+        comments.some((text) => containsWords(text, groupKey)),
       )
     ) {
       return false;
     }
     if (!checkGrounding) return true;
-    return key
-      .split(" ")
-      .filter((word) => word.length >= 3)
-      .some((word) => inputStems.has(word.slice(0, 3)));
+    return grounded;
   });
 }
 
