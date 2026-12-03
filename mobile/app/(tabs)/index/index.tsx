@@ -1,7 +1,9 @@
+import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  Dimensions,
   Image,
   Pressable,
   RefreshControl,
@@ -11,6 +13,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AiBadgeOnIcon } from "@/components/ai-badge";
 import { Screen } from "@/components/Screen";
 import { HomeSkeleton } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -34,7 +37,10 @@ import { refreshNotifications } from "@/features/notifications/refreshNotificati
 import { perfEnd, perfStart } from "@/lib/performance";
 import { useResumableSessions } from "@/features/shopping-list/session/useResumableSessions";
 import { refreshWorkspaceListIndexIfStale } from "@/features/shopping-list/refresh-workspace-list-index";
-import { useShoppingLists } from "@/features/shopping-list/useShoppingLists";
+import { useArchiveShoppingList, useShoppingLists } from "@/features/shopping-list/useShoppingLists";
+import { DeleteListDialog } from "@/features/shopping-list/delete-list-dialog";
+import { ListQuickActionsSheet } from "@/features/shopping-list/list-quick-actions-sheet";
+import { useFinishListFlow } from "@/features/shopping-list/use-finish-list";
 import { useAiCredits } from "@/features/billing/useAiCredits";
 import { refreshAiCredits } from "@/features/billing/ai-credits-query";
 import { useActiveWorkspace } from "@/features/workspace/useActiveWorkspace";
@@ -49,6 +55,18 @@ import {
 } from "@/lib/featureGates";
 import { useTabBarClearance } from "@/hooks/useSafeAreaLayout";
 import { premiumHref } from "@/features/billing/premium-source";
+import {
+  getSoftUpdateSheetVisible,
+  subscribeSoftUpdateSheetVisible,
+} from "@/features/app-update/soft-update-session";
+import { HomeTour } from "@/features/onboarding/home-tour";
+import { getTourBusy, subscribeTourStatus } from "@/features/onboarding/tour-session";
+import {
+  measureTourTarget,
+  useTourTarget,
+  type TourTargetName,
+} from "@/features/onboarding/tour-targets";
+import { useAppStartup } from "@/features/startup/AppStartupController";
 
 const QUICK_ACTION_GAP = spacing[2];
 const QUICK_ACTIONS_VISIBLE = 4;
@@ -89,14 +107,18 @@ function SectionHeader({
 function QuickAction({
   icon,
   label,
+  ai,
   onPress,
   width,
 }: {
   icon: string;
   label: string;
+  /** Uses a free AI use: small "AI" pill on the icon. */
+  ai: boolean;
   onPress: () => void;
   width: number;
 }) {
+  const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
 
@@ -106,7 +128,7 @@ function QuickAction({
       pressedScale={0.92}
       style={{ width, alignItems: "center", gap: spacing[2] }}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={ai ? `${label}, ${t("common.aiBadge")}` : label}
     >
       <View
         style={{
@@ -119,6 +141,7 @@ function QuickAction({
         }}
       >
         <Text style={{ fontSize: 26 }}>{icon}</Text>
+        {ai ? <AiBadgeOnIcon ringColor={theme.section} /> : null}
       </View>
       <Text
         style={{
@@ -161,93 +184,19 @@ function ListBagIcon({ size = 48 }: { size?: number }) {
   );
 }
 
-function ResumeCard({
-  list,
-  updatedLabel,
-  onResume,
-}: {
-  list: ShoppingList;
-  updatedLabel: string;
-  onResume: () => void;
-}) {
-  const { t } = useTranslation();
-  const scheme = useColorScheme() ?? "light";
-  const theme = colors[scheme];
-
-  return (
-    <Pressable
-      onPress={onResume}
-      accessibilityRole="button"
-      accessibilityLabel={t("home.resume")}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing[3],
-        backgroundColor: theme.surface,
-        borderRadius: radius.xl,
-        padding: spacing[4],
-        marginBottom: spacing[3],
-        borderWidth: 1,
-        borderColor: theme.border,
-      }}
-    >
-      <ListBagIcon size={52} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text
-          style={{ ...typography.headline, color: theme.text }}
-          numberOfLines={1}
-        >
-          {list.name}
-        </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: spacing[2],
-            marginTop: 2,
-          }}
-        >
-          <Text
-            style={{
-              ...typography.caption,
-              color: theme.textBody,
-              fontWeight: "500",
-            }}
-            numberOfLines={1}
-          >
-            {t("home.productCount", { count: list.itemCount ?? 0 })}
-          </Text>
-          <ListStatusBadge status="shopping" />
-        </View>
-        <Text
-          style={{
-            ...typography.caption,
-            color: theme.textMuted,
-            marginTop: 1,
-          }}
-          numberOfLines={1}
-        >
-          {updatedLabel}
-        </Text>
-      </View>
-      <Text style={{ fontSize: 22, color: theme.textMuted, fontWeight: "300" }}>
-        ›
-      </Text>
-    </Pressable>
-  );
-}
-
 function RecentListRow({
   list,
   status,
   updatedLabel,
   onPress,
+  onLongPress,
 }: {
   list: ShoppingList;
   status: ListLifecycleStatus;
   updatedLabel: string;
   onPress: () => void;
+  /** Hold: finish or delete the list without opening it. */
+  onLongPress: () => void;
 }) {
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
@@ -256,6 +205,8 @@ function RecentListRow({
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={350}
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -337,10 +288,61 @@ export default function HomeScreen() {
   );
   const sessionsQuery = useResumableSessions(hydrated);
   const creditsQuery = useAiCredits(workspaceIdForQueries);
-  const { createAndOpen } = useCreateList();
+  const { createAndOpen, openCreateList, sheetOpen } = useCreateList();
   const tabClearance = useTabBarClearance();
   const [refreshing, setRefreshing] = useState(false);
   const [quickActionsWidth, setQuickActionsWidth] = useState(0);
+  const { isBrandSplashActive } = useAppStartup();
+  // A held list in "Ostatnie listy": finish it or delete it (owner, 2 XII).
+  const [heldList, setHeldList] = useState<ShoppingList | null>(null);
+  const [deleteHeldList, setDeleteHeldList] = useState<ShoppingList | null>(null);
+  const archiveHeldList = useArchiveShoppingList(workspaceIdForQueries ?? null);
+  const { requestFinish: requestFinishList, finishDialog: finishListDialog } =
+    useFinishListFlow({ workspaceId: workspaceIdForQueries ?? null, place: "home" });
+  const softUpdateVisible = useSyncExternalStore(
+    subscribeSoftUpdateSheetVisible,
+    getSoftUpdateSheetVisible,
+    () => false,
+  );
+  const tourBusy = useSyncExternalStore(subscribeTourStatus, getTourBusy, () => false);
+  const [focused, setFocused] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollYRef = useRef(0);
+  const quickActionsTarget = useTourTarget("quickActions");
+  const emptyActionTarget = useTourTarget("emptyAction");
+  const quickActionsScrollRef = useRef<ScrollView>(null);
+  const workspaceTarget = useTourTarget("workspace");
+
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+
+  /** Scrolls Start so a guide target sits in the upper part of the screen. */
+  const ensureTourTargetVisible = useCallback(async (name: TourTargetName) => {
+    if (name === "fab") return;
+    // "Pusta lista" is the first quick action: the row starts at the left edge.
+    if (name === "emptyAction" || name === "quickActions") {
+      quickActionsScrollRef.current?.scrollTo({ x: 0, animated: false });
+    }
+    const rect = await measureTourTarget(name);
+    if (!rect) return;
+    const { height } = Dimensions.get("window");
+    const fits = rect.y >= 96 && rect.y + rect.height <= height - 150;
+    if (fits) return;
+    scrollRef.current?.scrollTo({
+      y: Math.max(0, scrollYRef.current + rect.y - height * 0.3),
+      animated: true,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+  }, []);
+
+  /** After the guide: back to the top, where Start was before it scrolled. */
+  const scrollStartToTop = useCallback(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, []);
 
   const workspaceId = workspaceIdForQueries;
   const credits = creditsQuery.data;
@@ -364,26 +366,6 @@ export default function HomeScreen() {
     }
     return ids;
   }, [sessionsQuery.data]);
-
-  const resumable = useMemo(() => {
-    const sessions = sessionsQuery.data ?? [];
-    const rows = sessions.flatMap((session) => {
-      const list = (listsQuery.data ?? []).find((l) => l.id === session.listId);
-      if (!list || list.status !== "active") return [];
-      // Hide empty abandoned lists from continue section too
-      if ((list.itemCount ?? 0) === 0) return [];
-      return [{ session, list }];
-    });
-    // Newest shopping activity first (session touch > list updatedAt).
-    return rows.sort((a, b) => {
-      const aAt = Date.parse(a.session.updatedAt) || 0;
-      const bAt = Date.parse(b.session.updatedAt) || 0;
-      if (bAt !== aAt) return bAt - aAt;
-      const aList = Date.parse(a.list.updatedAt) || 0;
-      const bList = Date.parse(b.list.updatedAt) || 0;
-      return bList - aList;
-    });
-  }, [sessionsQuery.data, listsQuery.data]);
 
   // Empty untitled lists are hidden from Home UI already - do not auto-archive
   // them here (races with AI create / provisional editing and deletes the list mid-ingest).
@@ -466,33 +448,38 @@ export default function HomeScreen() {
   const welcomeTitleBrand =
     welcomeTitleSplit >= 0 ? welcomeTitle.slice(welcomeTitleSplit + 1) : "";
 
+  // "Pusta lista" first (it was sixth and off screen); every other action uses
+  // a free AI use and carries the "AI" pill. Same order as the new-list sheet.
   const quickActions: {
     path: CreateListPath;
     icon: string;
     label: string;
+    ai: boolean;
   }[] = [
-    { path: "screenshot", icon: "📷", label: t("home.createScreenshot") },
-    { path: "clipboard", icon: "🛒", label: t("home.quickClipboard") },
-    { path: "describe", icon: "📝", label: t("home.quickText") },
+    { path: "empty", icon: "🗒️", label: t("home.createEmpty"), ai: false },
+    { path: "screenshot", icon: "📷", label: t("home.createImage"), ai: true },
+    { path: "describe", icon: "📝", label: t("home.quickText"), ai: true },
     ...(isMealProposalEnabled()
       ? [
           {
             path: "fromRecipe" as const,
             icon: "🍽️",
             label: t("home.quickFromRecipe"),
+            ai: true,
           },
         ]
       : []),
+    { path: "clipboard", icon: "🛒", label: t("home.quickClipboard"), ai: true },
     ...(isHistorySuggestionsEnabled()
       ? [
           {
             path: "fromHistory" as const,
             icon: "🕒",
             label: t("home.quickHistory"),
+            ai: true,
           },
         ]
       : []),
-    { path: "empty", icon: "✨", label: t("home.createEmpty") },
   ];
 
   const quickActionWidth =
@@ -512,6 +499,11 @@ export default function HomeScreen() {
   return (
     <Screen edges={["top"]} style={{ backgroundColor: theme.section }}>
       <ScrollView
+        ref={scrollRef}
+        onScroll={(event) => {
+          scrollYRef.current = event.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: spacing[6],
@@ -617,67 +609,54 @@ export default function HomeScreen() {
           />
         </View>
 
-        {resumable.length > 0 ? (
-          <View style={{ marginBottom: spacing[3] }}>
-            <SectionHeader
-              title={t("home.continueShopping")}
-              actionLabel={
-                resumable.length > 2 ? t("home.seeAll") : undefined
-              }
-              onAction={
-                resumable.length > 2
-                  ? () =>
-                      router.push({
-                        pathname: "/(tabs)/history",
-                        params: { segment: "shopping" },
-                      } as never)
-                  : undefined
-              }
-            />
-            {resumable.slice(0, 2).map(({ list }) => (
-              <ResumeCard
-                key={list.id}
-                list={list}
-                updatedLabel={updatedLabel(list.updatedAt)}
-                onResume={() =>
-                  router.push(`/list/${list.id}/shop` as never)
-                }
-              />
-            ))}
-          </View>
-        ) : null}
-
-        <PushPromptCard workspace={activeWorkspace} />
+        {/* Notifications are asked about after the first list, never over the guide. */}
+        {lists.length > 0 && !tourBusy ? <PushPromptCard workspace={activeWorkspace} /> : null}
 
         <View style={{ marginBottom: spacing[6] }}>
           <SectionHeader title={t("home.quickActions")} />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            nestedScrollEnabled
-            onLayout={(e) => setQuickActionsWidth(e.nativeEvent.layout.width)}
-            contentContainerStyle={{ gap: QUICK_ACTION_GAP }}
-          >
-            {quickActions.map((action) => (
-              <QuickAction
-                key={action.path}
-                icon={action.icon}
-                label={action.label}
-                width={quickActionWidth}
-                onPress={() => void createAndOpen(action.path)}
-              />
-            ))}
-          </ScrollView>
+          <View ref={quickActionsTarget} collapsable={false}>
+            <ScrollView
+              ref={quickActionsScrollRef}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              nestedScrollEnabled
+              onLayout={(e) => setQuickActionsWidth(e.nativeEvent.layout.width)}
+              // Room above the circles: the "AI" pill sticks out and a ScrollView clips it.
+              contentContainerStyle={{ gap: QUICK_ACTION_GAP, paddingTop: spacing[2] }}
+            >
+              {quickActions.map((action) => {
+                const item = (
+                  <QuickAction
+                    key={action.path}
+                    icon={action.icon}
+                    label={action.label}
+                    ai={action.ai}
+                    width={quickActionWidth}
+                    onPress={() => void createAndOpen(action.path)}
+                  />
+                );
+                return action.path === "empty" ? (
+                  <View key={action.path} ref={emptyActionTarget} collapsable={false}>
+                    {item}
+                  </View>
+                ) : (
+                  item
+                );
+              })}
+            </ScrollView>
+          </View>
         </View>
 
         {activeWorkspace ? (
           <View style={{ marginBottom: spacing[6] }}>
             <SectionHeader title={t("home.activeWorkspace")} />
-            <HomeWorkspaceBanner
-              workspace={activeWorkspace}
-              members={membersQuery.data ?? []}
-              onPress={() => router.push("/(tabs)/workspace" as never)}
-            />
+            <View ref={workspaceTarget} collapsable={false}>
+              <HomeWorkspaceBanner
+                workspace={activeWorkspace}
+                members={membersQuery.data ?? []}
+                onPress={() => router.push("/(tabs)/workspace" as never)}
+              />
+            </View>
             {credits && !credits.unlimited ? (
               <Pressable
                 onPress={() => router.push(premiumHref("home_credits"))}
@@ -797,11 +776,61 @@ export default function HomeScreen() {
                 status={resumableIds.has(list.id) ? "shopping" : "waiting"}
                 updatedLabel={updatedLabel(list.updatedAt)}
                 onPress={() => router.push(`/list/${list.id}` as never)}
+                onLongPress={() => {
+                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setHeldList(list);
+                }}
               />
             ))
           )}
         </View>
       </ScrollView>
+
+      <ListQuickActionsSheet
+        visible={heldList !== null}
+        listName={heldList?.name ?? ""}
+        onClose={() => setHeldList(null)}
+        onFinish={() => {
+          if (!heldList) return;
+          const list = heldList;
+          setHeldList(null);
+          requestFinishList({ id: list.id, name: list.name });
+        }}
+        onDelete={() => {
+          if (!heldList) return;
+          const list = heldList;
+          setHeldList(null);
+          setDeleteHeldList(list);
+        }}
+      />
+      {finishListDialog}
+      <DeleteListDialog
+        visible={deleteHeldList !== null}
+        listName={deleteHeldList?.name ?? ""}
+        busy={archiveHeldList.isPending}
+        onCancel={() => setDeleteHeldList(null)}
+        onConfirm={() => {
+          if (!deleteHeldList) return;
+          void archiveHeldList.mutateAsync(deleteHeldList.id).finally(() => setDeleteHeldList(null));
+        }}
+      />
+
+      <HomeTour
+        ready={
+          focused &&
+          !isBrandSplashActive &&
+          !softUpdateVisible &&
+          !sheetOpen &&
+          Boolean(activeWorkspace) &&
+          listsQuery.isSuccess
+        }
+        hasLists={lists.length > 0}
+        workspaceName={activeWorkspace?.name ?? ""}
+        sharedWorkspace={(activeWorkspace?.memberCount ?? 1) > 1}
+        ensureVisible={ensureTourTargetVisible}
+        onCreateList={openCreateList}
+        onFinished={scrollStartToTop}
+      />
     </Screen>
   );
 }

@@ -108,7 +108,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: "kangur",
     owner: "chris38pl",
     // The server tells app versions apart by this (X-Kangur-App-Version).
-    version: "1.0.9",
+    version: "1.0.10",
     orientation: "portrait",
     icon: variant.icon,
     scheme: variant.scheme,
@@ -190,7 +190,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         { supportedLocales: { ios: IOS_LANGUAGES } },
       ],
       "expo-secure-store",
-      "expo-notifications",
+      [
+        // Android status bar and notification header: the white Kangur head,
+        // not the launcher icon (owner, 3 XII: it showed the old logo).
+        "expo-notifications",
+        { icon: "./assets/images/notification-icon.png", color: "#1E7F6E" },
+      ],
       "expo-iap",
       [
         "expo-image-picker",
@@ -216,6 +221,35 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           organization: process.env.SENTRY_ORG ?? undefined,
           project: process.env.SENTRY_PROJECT ?? undefined,
           // Source-map upload: SENTRY_ORG + SENTRY_PROJECT + SENTRY_AUTH_TOKEN on EAS.
+          // The Sentry Gradle plugin uploads native symbols and puts a ProGuard UUID
+          // into the app. It does not upload mapping.txt: that upload answered 404
+          // "Project does not exist" on EAS (1 XII) and failed the build, while JS
+          // source maps and native symbols with the same token went through.
+          // mapping.txt stays an EAS build artifact (eas.json) for Play Console and
+          // can be sent to Sentry by hand: sentry-cli upload-proguard --uuid <UUID>.
+          experimental_android: {
+            enableAndroidGradlePlugin: true,
+            includeProguardMapping: true,
+            autoUploadProguardMapping: false,
+          },
+        },
+      ],
+      [
+        "expo-build-properties",
+        {
+          android: {
+            // R8 shrinks and optimises the release code: Play Console flags
+            // DEX optimisation at 1% (Google's threshold 25%, deadline
+            // February 2027) and 1.0.9 downloads 32 MB against a 16 MB median.
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
+            // A class R8 strips here would break Premium only in release
+            // builds, so the purchase bridge stays whole.
+            extraProguardRules: [
+              "-keep class expo.modules.iap.** { *; }",
+              "-keep class dev.hyo.openiap.** { *; }",
+            ].join("\n"),
+          },
         },
       ],
     ],

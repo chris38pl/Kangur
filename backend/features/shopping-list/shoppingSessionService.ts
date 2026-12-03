@@ -7,6 +7,8 @@ import { getMetrics } from "@/lib/metrics";
 import { prisma } from "@/lib/prisma";
 import { MetricNames } from "@shared/metrics/names";
 
+import { waitUntilNoPendingItems } from "./waitForTicks";
+
 export type StartSessionInput = {
   listId: string;
   actorUserId: string;
@@ -25,6 +27,8 @@ export type FinishListInput = {
   listId: string;
   actorUserId: string;
   unavailableCount: number;
+  /** Close the list without shopping: no "finished" notification. */
+  quiet?: boolean;
 };
 
 /**
@@ -137,6 +141,15 @@ export async function notifyShoppingFinished(input: FinishSessionInput) {
     throw notFound("Shopping session not found.");
   }
 
+  // The button shows only when the phone has everything ticked: a pending
+  // item here is a tick still on its way (app 1.0.9 and older do not wait).
+  await waitUntilNoPendingItems({
+    countPending: () =>
+      prisma.shoppingItem.count({
+        where: { listId: list.id, status: "pending" },
+      }),
+  });
+
   await publishShoppingFinished({
     list,
     workspace,
@@ -184,7 +197,8 @@ export async function finishShoppingSession(input: FinishSessionInput) {
     };
   }
 
-  // Publish again is safe - notification handler dedups by sessionId.
+  // Publish again is safe - notification handler dedups by sessionId and
+  // corrects the counts of a notification sent before the last ticks.
   await publishShoppingFinished({
     list,
     workspace,
@@ -241,6 +255,19 @@ export async function finishShoppingList(input: FinishListInput) {
 
   if (list.status === "archived") {
     return { listId: list.id, sessionId: null, alreadyFinished: true };
+  }
+
+  if (input.quiet) {
+    // Nobody shopped: every trip left open on the list ends without a
+    // "finished" push (it would say "0 z 11"), and the list moves to History.
+    await prisma.shoppingSession.updateMany({
+      where: { listId: list.id, finishedAt: null },
+      data: { finishedAt: new Date() },
+    });
+    await archiveShoppingList(list.id, input.actorUserId, {
+      outcome: "archived",
+    });
+    return { listId: list.id, sessionId: null, alreadyFinished: false };
   }
 
   const open = await prisma.shoppingSession.findFirst({

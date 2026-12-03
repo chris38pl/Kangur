@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColorScheme } from "@/components/useColorScheme";
 import { brand, colors, shadows, typography } from "@/design-system/tokens";
+import { useTourTarget } from "@/features/onboarding/tour-targets";
 
 import {
   TabIconArchive,
@@ -55,6 +56,7 @@ export function KangurTabBar({
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
   const padBottom = Math.max(insets.bottom, 8);
+  const fabTarget = useTourTarget("fab");
 
   const left = state.routes.slice(0, 2);
   const right = state.routes.slice(2);
@@ -143,6 +145,8 @@ export function KangurTabBar({
         }}
       >
         <Pressable
+          ref={fabTarget}
+          collapsable={false}
           onPress={onCreatePress}
           accessibilityRole="button"
           accessibilityLabel="Create shopping list"

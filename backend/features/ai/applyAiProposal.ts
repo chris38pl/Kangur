@@ -40,8 +40,16 @@ function storedOperationsByRowId(
 ): Map<string, ProposalOperation> {
   const listProposal = AiProposalSchema.safeParse(proposalJson);
   if (listProposal.success) {
+    // A group's alternative row ("Rosół" instead of its ingredients) is
+    // stored on the group, not among the operations.
+    const alternatives = (listProposal.data.groups ?? []).map(
+      (group) => group.alternative,
+    );
     return new Map(
-      listProposal.data.operations.map((op) => [op.proposalRowId, op]),
+      [...listProposal.data.operations, ...alternatives].map((op) => [
+        op.proposalRowId,
+        op,
+      ]),
     );
   }
 

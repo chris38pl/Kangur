@@ -14,7 +14,8 @@
     "continue": "Continue",
     "back": "Back",
     "return": "Go back",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "aiBadge": "AI"
   },
   "appUpdate": {
     "title": "A new version of Kangur is available",
@@ -38,11 +39,11 @@
     "seeAll": "See all",
     "quickActions": "Quick actions",
     "quickClipboard": "Clipboard",
-    "quickText": "Text",
+    "quickText": "Write",
     "quickHistory": "History",
     "quickFromRecipe": "From recipe",
-    "recentLists": "Recent lists",
-    "recentEmpty": "You have no active lists. Use the quick actions above to create a shopping list",
+    "recentLists": "Open lists",
+    "recentEmpty": "You have no open lists. Use the quick actions above to create a shopping list.",
     "workspaceBannerA11y": "Workspace {{name}}. Open spaces.",
     "activeWorkspace": "Active workspace",
     "updatedPrefix": "Updated {{time}}",
@@ -60,7 +61,7 @@
     "onboardingCta": "New list",
     "onboardingAi": "Import with AI",
     "createSheetTitle": "How would you like to create your shopping list?",
-    "createSheetSubtitle": "From a screenshot, a note, a dish or a few words.",
+    "createSheetSubtitle": "Start with an empty list or let AI fill it in.",
     "createAiSection": "AI Import",
     "createImage": "Image",
     "createImageHint": "Photo or screenshot of a list",
@@ -78,8 +79,8 @@
     "createAnalyzingImage": "Analyzing photo…",
     "createFailedTitle": "Couldn't create list",
     "createFailedBody": "Check your connection and try again.",
-    "createDescribe": "Describe the list",
-    "createDescribeHint": "Type products separated by commas",
+    "createDescribe": "Write what to buy",
+    "createDescribeHint": "Describe your shopping list",
     "createFromHistory": "Previous lists",
     "createFromHistoryHint": "From your recent shopping lists",
     "createFromRecipe": "From a recipe",
@@ -87,7 +88,7 @@
     "mealListName": "For a meal",
     "createOr": "OR",
     "createEmpty": "Empty list",
-    "createEmptyHint": "Start with a new, empty list",
+    "createEmptyHint": "Type the products yourself, no AI",
     "createVoice": "Voice (soon)",
     "createVoiceHint": "Add products by speaking",
     "comingSoon": "Coming soon",
@@ -173,7 +174,18 @@
     "categoryOrderDragHandle": "Reorder category",
     "categoryOrderMoveUp": "Move category up",
     "categoryOrderMoveDown": "Move category down",
-    "categoryOrderHintWeb": "Use the arrows to set aisle order for the store."
+    "categoryOrderHintWeb": "Use the arrows to set aisle order for the store.",
+    "composerTabManual": "Manual",
+    "composerTabText": "Text, photo",
+    "composerDish": "Dish",
+    "historyTabBody": "Kangur gathers products from your previous lists. You pick which ones to add.",
+    "historyTabCta": "Suggest products",
+    "finishList": "Finish list",
+    "finishListHint": "Move to Finished without shopping",
+    "finishListTitle": "Finish this list?",
+    "finishListBody": "“{{name}}” moves to Finished. You can repeat or restore it later. Your household gets no notification.",
+    "finishListConfirm": "Finish list",
+    "finishListFailed": "Could not finish the list. Please try again."
   },
   "catalogHold": {
     "hint": "Hold to add an amount or a note",
@@ -275,9 +287,9 @@
   "ai": {
     "title": "AI import",
     "quickAddTitle": "Create list with AI ✨",
-    "addWithAiTitle": "Add with AI ✨",
-    "quickAddSubtitle": "Enter products separated by commas, and AI will organize them for you.",
-    "textPlaceholder": "e.g. milk, eggs, bananas, chicken, rice, olive oil...",
+    "addWithAiTitle": "Add from text or an image",
+    "quickAddSubtitle": "Type products separated by commas or enter a dish. We turn dishes into ingredients.",
+    "textPlaceholder": "e.g. milk, eggs or ingredients for pancakes",
     "dictateStart": "Dictate with microphone",
     "dictateStop": "Stop dictation",
     "dictateUnavailable": "Speech recognition is not available on this device or browser.",
@@ -368,8 +380,23 @@
     "mealProposalBackToList": "Back to list",
     "mealProposalGenerating": "Generating…",
     "mealProposalSectionTitle": "Create list from a recipe with AI ✨",
-    "addFromRecipeTitle": "Add from a recipe with AI ✨",
-    "mealProposalUncheckHint": "Uncheck ingredients you already have at home."
+    "addFromRecipeTitle": "Add from a recipe",
+    "mealProposalUncheckHint": "Uncheck ingredients you already have at home.",
+    "textReviewTitle": "Check before adding",
+    "textReviewSubtitle": "Untick what you don't want.",
+    "textReviewProducts": "Products",
+    "textReviewGroups": "Dishes and ideas",
+    "textReviewWishCaption": "AI suggestion. Untick what you don't want.",
+    "textReviewOneItem": "One item on the list",
+    "textReviewSwapToDish": "Replace with the dish",
+    "textReviewSwapToItem": "Replace with “{{name}}”",
+    "textReviewSwapBackDish": "Replace with ingredients",
+    "textReviewSwapBackWish": "Replace with products",
+    "textReviewRejectWish": "Discard suggestions",
+    "textReviewRejected": "{{name}}: discarded",
+    "textReviewRestore": "Restore",
+    "textReviewAddNothing": "Add nothing",
+    "textReviewMoreBelow": "Scroll, there is more"
   },
   "categories": {
     "fruit": "Fruit",
@@ -1139,7 +1166,9 @@
     "reportBug": "Report a bug",
     "reportBugSubtitle": "Help us improve the app",
     "sendFeedback": "Send feedback",
-    "sendFeedbackSubtitle": "Your opinion matters to us"
+    "sendFeedbackSubtitle": "Your opinion matters to us",
+    "showGuide": "Show the guide",
+    "showGuideSubtitle": "A short introduction to Kangur"
   },
   "workspaceBrowser": {
     "title": "Workspace browser",
@@ -1297,5 +1326,39 @@
     "joinedChip": "You are in {{workspace}}",
     "saveAndOpen": "Save and open lists",
     "later": "Later"
+  },
+  "listLink": {
+    "fromSite": "List from getkangur.com",
+    "brokenTitle": "This link is broken",
+    "broken": "Go back to the page and tap “Open in Kangur” again.",
+    "failedTitle": "Could not create the list",
+    "failed": "Check your connection and try again.",
+    "retry": "Try again",
+    "back": "Back to Kangur",
+    "target": "It goes to the space “{{name}}”. Want another one? Cancel, switch the space and tap the link again."
+  },
+  "onboarding": {
+    "tour": {
+      "fabTitle": "Create a list here",
+      "fabBody": "The plus at the bottom opens a new shopping list. It is on every screen.",
+      "emptyBody": "You type the products yourself, like on paper. This option does not use AI.",
+      "aiTitle": "AI fills the list for you",
+      "aiBody": "Options with the AI badge make a list from a photo of a note, a screenshot, a few words or a recipe.",
+      "householdTitle": "Shopping with your household",
+      "householdBodyInvite": "Invite your household to “{{name}}”. Everyone sees the same list and what is already bought.",
+      "householdBodyShared": "Everyone in “{{name}}” sees the same list and what is already bought.",
+      "next": "Next",
+      "skip": "Skip",
+      "later": "Later",
+      "createFirstList": "Create your first list",
+      "createList": "Create a list",
+      "stepOf": "{{step}} of {{total}}"
+    },
+    "firstItemTipTap": "Type a product and tap",
+    "firstItemTipAisle": "Kangur picks the category for you",
+    "ok": "OK",
+    "startShoppingTitle": "When you are in the shop",
+    "startShoppingBody": "Tap “{{start}}”. Products line up by aisle, and your household sees what is already bought.",
+    "gotIt": "Got it"
   }
 }

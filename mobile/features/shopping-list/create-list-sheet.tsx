@@ -166,22 +166,25 @@ export function CreateListSheet({
               />
             </View>
 
+            {/* "Pusta lista" first, without AI; every option below uses a free AI use. */}
+            <CreateListOptionRow
+              icon="🗒️"
+              title={t("home.createEmpty")}
+              subtitle={t("home.createEmptyHint")}
+              disabled={preparing}
+              onPress={() => select("empty")}
+            />
             <CreateListOptionRow
               icon="📷"
+              ai
               title={t("home.createImage")}
               subtitle={t("home.createImageHint")}
               disabled={preparing}
               onPress={() => select("photo")}
             />
             <CreateListOptionRow
-              icon="🛒"
-              title={t("home.createClipboard")}
-              subtitle={t("home.createClipboardHint")}
-              disabled={preparing}
-              onPress={() => select("clipboard")}
-            />
-            <CreateListOptionRow
               icon="✏️"
+              ai
               title={t("home.createDescribe")}
               subtitle={t("home.createDescribeHint")}
               disabled={preparing}
@@ -190,64 +193,31 @@ export function CreateListSheet({
             {showFromRecipe ? (
               <CreateListOptionRow
                 icon="🍽️"
+                ai
                 title={t("home.createFromRecipe")}
                 subtitle={t("home.createFromRecipeHint")}
                 disabled={preparing}
                 onPress={() => select("fromRecipe")}
               />
             ) : null}
+            <CreateListOptionRow
+              icon="🛒"
+              ai
+              title={t("home.createClipboard")}
+              subtitle={t("home.createClipboardHint")}
+              disabled={preparing}
+              onPress={() => select("clipboard")}
+            />
             {showFromHistory ? (
               <CreateListOptionRow
                 icon="✨"
+                ai
                 title={t("home.createFromHistory")}
                 subtitle={t("home.createFromHistoryHint")}
                 disabled={preparing}
                 onPress={() => select("fromHistory")}
               />
             ) : null}
-
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing[3],
-                marginVertical: spacing[4],
-              }}
-            >
-              <View
-                style={{ flex: 1, height: 1, backgroundColor: theme.border }}
-              />
-              <Text
-                style={{
-                  ...typography.caption,
-                  color: theme.textMuted,
-                  fontWeight: "700",
-                  letterSpacing: 1,
-                }}
-              >
-                {t("home.createOr")}
-              </Text>
-              <View
-                style={{ flex: 1, height: 1, backgroundColor: theme.border }}
-              />
-            </View>
-
-            <CreateListOptionRow
-              icon="☰"
-              title={t("home.createEmpty")}
-              subtitle={t("home.createEmptyHint")}
-              disabled={preparing}
-              onPress={() => select("empty")}
-            />
-            <CreateListOptionRow
-              icon="🎤"
-              title={t("home.createVoice")}
-              subtitle={t("home.createVoiceHint")}
-              disabled
-              soon
-              soonLabel={t("home.comingSoonBadge")}
-              onPress={() => {}}
-            />
           </ScrollView>
         </View>
       </View>

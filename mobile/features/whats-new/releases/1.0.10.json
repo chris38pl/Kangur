@@ -1,0 +1,60 @@
+{
+  "version": "1.0.10",
+  "releaseDate": "2026-12-03",
+  "highlight": true,
+  "title": {
+    "pl": "Prostsza lista zakupów",
+    "en": "A simpler shopping list"
+  },
+  "changes": [
+    {
+      "type": "feature",
+      "text": {
+        "pl": "W „Napisz co kupić” wpisz produkty albo zwykłe zdanie. Danie, na przykład „składniki na rosół”, Kangur rozpisze na składniki, a do „coś na grilla” podsunie produkty. Zanim trafią na listę, odznaczysz to, co masz w domu.",
+        "en": "In “Write what to buy”, type products or a plain sentence. Kangur turns a dish, like “ingredients for chicken soup”, into ingredients and suggests products for “something for the grill”. Before they go on the list, you untick what you have at home."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
+        "pl": "Nowy ekran listy: na górze zakładki „Ręcznie”, „Tekst, zdjęcie” i „Historia”, więc produkty mają więcej miejsca. Danie wpiszesz po stuknięciu „Danie” w zakładce tekstu. Nowe produkty pojawiają się na górze i na chwilę się podświetlają. Ilość, notatkę albo dział zmienisz, przytrzymując produkt.",
+        "en": "A new list screen: the tabs “Manual”, “Text, photo” and “History” sit on top, so your products get more room. Tap “Dish” in the text tab to type a dish. New products appear at the top and light up for a moment. Hold a product to change its amount, note or aisle."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Łatwiejszy start: „Pusta lista” jest pierwsza, a opcje z AI mają plakietkę AI. Krótki przewodnik pokaże, co gdzie jest. Obejrzysz go znowu w Profil › Pomoc i wsparcie.",
+        "en": "An easier start: “Empty list” comes first and the options that use AI carry an AI badge. A short guide shows where things are. Watch it again in Profile › Help & support."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Listę, której już nie potrzebujesz, zakończysz bez zakupów: „Zakończ listę” na ekranie listy albo po przytrzymaniu listy. Domownicy nie dostaną powiadomienia.",
+        "en": "Finish a list you no longer need without shopping: “Finish list” on the list screen or by holding a list. Your household gets no notification."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Listę z narzędzi na getkangur.com, na przykład na Wigilię, wczytasz przyciskiem „Otwórz w Kangurze”. Bez kopiowania i bez użycia AI.",
+        "en": "Load a list from the tools on getkangur.com, for example for Christmas Eve, with the “Open in Kangur” button. No copying and no AI use."
+      }
+    },
+    {
+      "type": "fix",
+      "text": {
+        "pl": "Powiadomienie „zakupy zakończone” pokazuje dobrą liczbę kupionych produktów, także gdy ostatnie odhaczysz tuż przed zakończeniem.",
+        "en": "The “shopping finished” notification shows the right number of bought items, even when you tick the last ones just before you finish."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
+        "pl": "Aplikacja na Androidzie jest mniejsza do pobrania.",
+        "en": "The Android app is a smaller download."
+      }
+    }
+  ]
+}

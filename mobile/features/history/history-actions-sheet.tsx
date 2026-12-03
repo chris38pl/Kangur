@@ -31,6 +31,8 @@ type Props = {
   onRepeat: () => void;
   onRestore: () => void;
   onTogglePreferred: () => void;
+  /** "Zakończ listę": to History without shopping (active lists only). */
+  onFinish?: () => void;
   onDelete: () => void;
 };
 
@@ -164,6 +166,7 @@ export function HistoryActionsSheet({
   onRepeat,
   onRestore,
   onTogglePreferred,
+  onFinish,
   onDelete,
 }: Props) {
   const { t } = useTranslation();
@@ -344,6 +347,16 @@ export function HistoryActionsSheet({
                     fallback="↺"
                   />
                 </>
+              ) : null}
+              {(mode === "shopping" || mode === "waiting") && onFinish ? (
+                <ActionRow
+                  label={t("list.finishList")}
+                  subtitle={t("list.finishListHint")}
+                  onPress={onFinish}
+                  tone="neutral"
+                  fallback="✕"
+                  iconColor="#1E7F6E"
+                />
               ) : null}
               <ActionRow
                 label={t("list.delete")}

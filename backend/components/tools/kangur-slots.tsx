@@ -8,6 +8,7 @@ import { homeCopy } from "@/lib/marketing/content/home";
 import { HANDOFF } from "@/lib/marketing/content/topics/handoff";
 import { SCREENS } from "@/lib/marketing/images.generated";
 import { routeHref } from "@/lib/marketing/routes";
+import { showOpenInKangur } from "@/lib/marketing/list-link";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/marketing/site";
 
 import styles from "./ToKangur.module.css";
@@ -18,6 +19,7 @@ const SIZES = "(max-width: 899px) 86vw, 480px";
 export function kangurSlots(page: string): KangurSlots {
   const { hero } = homeCopy("pl");
   return {
+    openInKangur: showOpenInKangur(),
     kangur: <Sticker name="kciuki" className={styles.kangur} />,
     quick: (
       <Picture image={SCREENS.pl.startQuick} alt={HANDOFF.open.alt} sizes={SIZES} className={styles.screen} />

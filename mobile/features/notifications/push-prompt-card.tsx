@@ -160,18 +160,20 @@ export function PushPromptCardView({
           accessibilityRole="button"
           accessibilityLabel={t("pushPermission.promptLater")}
           accessibilityState={{ disabled: asking }}
-          style={({ pressed }) => ({
+          android_ripple={{ color: theme.section }}
+          style={{
             flex: 1,
             minHeight: BUTTON_MIN_HEIGHT,
             borderRadius: radius.md,
             borderWidth: 1,
             borderColor: theme.border,
-            backgroundColor: pressed ? theme.section : theme.surface,
+            backgroundColor: theme.surface,
             alignItems: "center",
             justifyContent: "center",
             paddingHorizontal: spacing[3],
             paddingVertical: spacing[2],
-          })}
+            overflow: "hidden",
+          }}
         >
           <Text
             style={{
@@ -190,16 +192,20 @@ export function PushPromptCardView({
           accessibilityLabel={t("pushPermission.promptEnable")}
           accessibilityHint={t("pushPermission.askHint")}
           accessibilityState={{ disabled: asking, busy: asking }}
-          style={({ pressed }) => ({
+          // Static style: the "Włącz" button had no background on Android with a
+          // style function (seen in Expo Go, 1 and 2 XII), so only "Nie teraz" showed.
+          android_ripple={{ color: theme.primaryPressed }}
+          style={{
             flex: 1,
             minHeight: BUTTON_MIN_HEIGHT,
             borderRadius: radius.md,
-            backgroundColor: pressed ? theme.primaryPressed : theme.primary,
+            backgroundColor: theme.primary,
             alignItems: "center",
             justifyContent: "center",
             paddingHorizontal: spacing[3],
             paddingVertical: spacing[2],
-          })}
+            overflow: "hidden",
+          }}
         >
           {asking ? (
             <ActivityIndicator color={theme.onPrimary} />

@@ -1118,6 +1118,9 @@
           "unavailableCount": {
             "type": "integer",
             "minimum": 0
+          },
+          "quiet": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1360,6 +1363,19 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "CreateListFromLinkBody": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 30000
+          }
+        },
+        "required": [
+          "link"
         ]
       },
       "UpdateShoppingListBody": {
@@ -1800,6 +1816,12 @@
             "items": {
               "$ref": "#/components/schemas/AiProposalOperation"
             }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextProposalGroup"
+            }
           }
         },
         "required": [
@@ -1926,6 +1948,12 @@
               "string",
               "null"
             ]
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1934,6 +1962,36 @@
           "name",
           "category",
           "confidence"
+        ]
+      },
+      "TextProposalGroup": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "dish",
+              "wish"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "alternative": {
+            "$ref": "#/components/schemas/AiProposalOperation"
+          }
+        },
+        "required": [
+          "groupId",
+          "kind",
+          "title",
+          "alternative"
         ]
       },
       "ApplyAiProposalResponse": {
@@ -5364,6 +5422,81 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HistoryListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not a member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/lists/from-link": {
+      "post": {
+        "summary": "Create a shopping list from a getkangur.com list link",
+        "description": "\"Otwórz w Kangurze\" on a site tool: the app forwards the end of kangur://lista#l=…; the server unpacks it (shared/list-link.ts) and adds the products without AI.",
+        "tags": [
+          "Shopping Lists"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateListFromLinkBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created shopping list with the products from the link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or broken link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }

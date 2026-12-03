@@ -12,15 +12,144 @@ import {
 import { withReservedAiCredits } from "@/lib/aiCredits";
 import { prisma } from "@/lib/prisma";
 
+import { applyCategoryCorrectionsToProposal } from "./applyCategoryCorrections";
+import { applyCatalogMatchToProposal } from "./applyCatalogMatch";
 import { applyUntitledListTitleFromProposal } from "./applyUntitledListTitle";
+import { buildMealProposal } from "./buildMealProposal";
 import { buildProposalFromText } from "./buildProposal";
+import { noteForOneMeal } from "./mealIngredientOperations";
 import { resolveListOutputLanguage } from "./outputLanguage";
+import type { AiOutputLanguage } from "./outputLanguage";
+import type { ProposalOperation, TextProposalGroup } from "./schemas";
+import { assembleTextGroups, type DishIngredients } from "./textGroups";
+
+type ExistingItem = {
+  id: string;
+  name: string;
+  amount: string | null;
+  note: string | null;
+  category: string;
+  status: string;
+};
+
+type TextProposal = Awaited<
+  ReturnType<typeof buildProposalFromText>
+>["proposal"];
+
+/**
+ * Dishes from a text import get their ingredients from the meal generator,
+ * the same one "Z przepisu" uses. One credit covers both calls. When the
+ * generator fails, each dish stays as one row, so the import still works.
+ */
+async function withDishesAndWishes(input: {
+  built: Awaited<ReturnType<typeof buildProposalFromText>>;
+  inputText: string;
+  existingItems: ExistingItem[];
+  outputLanguage: AiOutputLanguage;
+  workspaceId: string;
+  userId: string;
+}): Promise<{
+  proposal: TextProposal;
+  mealRawResponse: Record<string, unknown> | null;
+}> {
+  const { built } = input;
+  const { dishes, wishes } = built.extras;
+  if (dishes.length === 0 && wishes.length === 0) {
+    return { proposal: built.proposal, mealRawResponse: null };
+  }
+
+  let dishIngredients: DishIngredients[] | null = null;
+  let mealRawResponse: Record<string, unknown> | null = null;
+  if (dishes.length > 0) {
+    const startedAt = Date.now();
+    try {
+      const meal = await buildMealProposal({
+        dishes: dishes.map((dish) => dish.title),
+        existingItems: input.existingItems,
+        outputLanguage: input.outputLanguage,
+      });
+      mealRawResponse = meal.rawResponse;
+      dishIngredients = meal.ai.meals.map((m) => ({
+        title: m.title,
+        ingredients: m.ingredients,
+      }));
+      const usage = usageFromTokenCounts(meal.usage);
+      Analytics.track(
+        "ai_model_completed",
+        {
+          workspace_id: input.workspaceId,
+          provider: meal.provider,
+          model: meal.model,
+          latency_ms: Date.now() - startedAt,
+          tokens: usage.tokens,
+          estimated_cost_usd: estimateAiCostUsd({
+            model: meal.model,
+            promptTokens: usage.promptTokens,
+            completionTokens: usage.completionTokens,
+          }),
+          used_fallback: meal.timing.usedFallback,
+          fallback_provider: meal.timing.fallbackProvider,
+          fallback_reason: meal.timing.fallbackReason,
+          provider_attempt_order: meal.timing.providerAttemptOrder,
+          ok: true,
+        },
+        input.userId,
+      );
+    } catch (error) {
+      console.error("[ai]", "TextDishIngredientsFailed", error);
+      dishIngredients = null;
+    }
+  }
+
+  const assembled = assembleTextGroups({
+    operations: built.proposal.operations,
+    inputText: input.inputText,
+    dishes,
+    dishIngredients,
+    wishes,
+    existingNames: input.existingItems.map((item) => item.name),
+    dishNote: (title) => noteForOneMeal(title, input.outputLanguage),
+  });
+
+  // Suggested wish products, new single rows and the alternatives ("Ciasto
+  // śliwkowe" as one item) get the same catalog names and aisle fixes as the
+  // typed products.
+  const corrected = applyCategoryCorrectionsToProposal(
+    applyCatalogMatchToProposal(
+      {
+        shoppingContext: built.proposal.shoppingContext,
+        operations: assembled.operations as ProposalOperation[],
+      },
+      input.outputLanguage,
+    ),
+  );
+  const correctedAlternatives = applyCategoryCorrectionsToProposal({
+    shoppingContext: built.proposal.shoppingContext,
+    operations: assembled.groups.map(
+      (group) => group.alternative as ProposalOperation,
+    ),
+  }).operations;
+
+  return {
+    proposal: {
+      shoppingContext: built.proposal.shoppingContext,
+      operations: corrected.operations,
+      groups: assembled.groups.map((group, index) => ({
+        ...group,
+        alternative: correctedAlternatives[index] ?? group.alternative,
+      })) as TextProposalGroup[],
+    },
+    mealRawResponse,
+  };
+}
 
 export async function ingestText(input: {
   listId: string;
   userId: string;
   source: "text" | "clipboard";
   text: string;
+  /** App 1.0.10+ shows dishes and wishes as groups on a review screen. */
+  groups?: boolean;
 }) {
   const startedAt = Date.now();
 
@@ -58,6 +187,7 @@ export async function ingestText(input: {
         rawInput: input.text,
         existingItems,
         outputLanguage,
+        groups: input.groups,
       });
     } catch (error) {
       const durationMs = Date.now() - startedAt;
@@ -110,6 +240,18 @@ export async function ingestText(input: {
       input.userId,
     );
 
+    const { proposal, mealRawResponse } = input.groups
+      ? await withDishesAndWishes({
+          built: proposalResult,
+          inputText: input.text,
+          existingItems,
+          outputLanguage,
+          workspaceId: list.workspaceId,
+          userId: input.userId,
+        })
+      : { proposal: proposalResult.proposal, mealRawResponse: null };
+    const totalDurationMs = Date.now() - startedAt;
+
     const run = await prisma.aiProposalRun.create({
       data: {
         workspaceId: list.workspaceId,
@@ -121,15 +263,17 @@ export async function ingestText(input: {
         provider: proposalResult.provider,
         status: "proposed",
         model: proposalResult.model,
-        durationMs,
-        rawResponse: proposalResult.rawResponse as Prisma.InputJsonValue,
-        proposal: proposalResult.proposal as Prisma.InputJsonValue,
+        durationMs: totalDurationMs,
+        rawResponse: (mealRawResponse
+          ? { ...proposalResult.rawResponse, kangur_meal_step: mealRawResponse }
+          : proposalResult.rawResponse) as Prisma.InputJsonValue,
+        proposal: proposal as Prisma.InputJsonValue,
       },
     });
 
     await applyUntitledListTitleFromProposal({
       listId: input.listId,
-      proposal: proposalResult.proposal,
+      proposal,
     });
 
     return {
@@ -138,12 +282,14 @@ export async function ingestText(input: {
       provider: proposalResult.provider,
       proposalType: IMPORT_PROPOSAL_TYPE,
       proposalVersion: IMPORT_PROPOSAL_VERSION,
-      durationMs,
-      proposal: proposalResult.proposal,
-      fastPath: proposalResult.proposal.operations.every(
-        (operation) =>
-          operation.op === "merge" && operation.confidence >= 0.85,
-      ),
+      durationMs: totalDurationMs,
+      proposal,
+      fastPath:
+        !proposal.groups?.length &&
+        proposal.operations.every(
+          (operation) =>
+            operation.op === "merge" && operation.confidence >= 0.85,
+        ),
     };
   });
 }

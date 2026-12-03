@@ -33,6 +33,7 @@ async function handlePost(request: Request, context: RouteContext) {
       listId,
       actorUserId: user.id,
       unavailableCount: parsed.data.unavailableCount,
+      quiet: parsed.data.quiet ?? false,
     });
 
     return NextResponse.json(FinishShoppingListResponseSchema.parse(result));

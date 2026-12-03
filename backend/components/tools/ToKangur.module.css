@@ -235,6 +235,41 @@
   font-size: 1.05rem;
 }
 
+/* "Otwórz w Kangurze" is a link that looks like the buttons next to it. */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+a.button:not([href]) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.single {
+  display: grid;
+  gap: 10px;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.compact {
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.openHint {
+  margin: 10px 0 0;
+  color: var(--kangur-text-muted);
+  font-size: 0.95rem;
+}
+
 .step .message {
   margin: 10px 0 0;
   padding: 12px 16px;

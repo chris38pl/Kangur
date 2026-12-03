@@ -13,14 +13,19 @@ export const HANDOFF = typesetCopy({
   back: "Przywróć poprzednią listę",
 
   copy: {
-    title: "Skopiuj listę",
+    title: "Wczytaj listę do Kangura",
+    /** kangur://lista: the list goes in at once, without AI. */
+    open: "Otwórz w Kangurze",
+    openShort: "Otwórz",
+    openHint:
+      "„Otwórz w Kangurze” od razu zakłada listę, bez użycia AI. Nie otwiera się? Zaktualizuj Kangura albo skopiuj listę i stuknij w nim „Schowek”.",
     titleComputer: "Weź listę do telefonu",
     home: "Masz coś w domu? Zaznacz to wyżej na liście, a nie trafi do Kangura.",
     ticked: "Zaznaczonych produktów nie kopiujemy, bo masz je w domu.",
     all: "Zaznaczone jest wszystko, więc kopiujemy całą listę. Odznacz to, czego brakuje.",
     trips: {
-      2: "Dwa wyjścia do sklepu, dwie listy w Kangurze, dwa użycia AI.",
-      3: "Trzy wyjścia do sklepu, trzy listy w Kangurze, trzy użycia AI.",
+      2: "Dwa wyjścia do sklepu, dwie listy w Kangurze.",
+      3: "Trzy wyjścia do sklepu, trzy listy w Kangurze.",
     } as Readonly<Record<number, string>>,
     parts: "Ta lista jest długa, więc Kangur wczyta ją w częściach.",
     one: "Kopiuj listę",
