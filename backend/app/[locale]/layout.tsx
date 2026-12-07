@@ -14,6 +14,7 @@ import { SiteFonts } from "@/components/marketing/SiteFonts";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { HashHistory } from "@/components/marketing/HashHistory";
 import { UtmCapture } from "@/components/marketing/UtmCapture";
+import { VisitCounter } from "@/components/marketing/VisitCounter";
 import {
   APP_LOCALE_IDS,
   SITE_DEFAULT_LOCALE,
@@ -145,6 +146,7 @@ export default async function LocaleLayout({
 
           <SiteFooter locale={locale} />
         </div>
+        <VisitCounter />
       </body>
     </html>
   );

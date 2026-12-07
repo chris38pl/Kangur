@@ -21,7 +21,7 @@ export function PrivacyContent({ locale }: Props) {
     return (
       <article className="mkt-legal">
         <h1>Polityka prywatności</h1>
-        <p className="mkt-meta">Ostatnia aktualizacja: 28 listopada 2026</p>
+        <p className="mkt-meta">Ostatnia aktualizacja: 3 grudnia 2026</p>
 
         <p>
           Niniejsza polityka opisuje, jak Kangur („my”, „aplikacja”) przetwarza
@@ -97,7 +97,7 @@ export function PrivacyContent({ locale }: Props) {
         <p>
           Dane mogą być przetwarzane przez zaufanych dostawców wyłącznie w
           zakresie niezbędnym do działania aplikacji: Clerk (logowanie), Neon
-          (baza danych), Vercel (hosting), Google Play i App Store (płatności),
+          (baza danych), Vercel (hosting i licznik odwiedzin strony), Google Play i App Store (płatności),
           OpenAI (funkcje AI), PostHog (statystyki), Sentry (błędy), Expo
           (powiadomienia), UploadThing (zdjęcie w profilu i załączniki do
           zgłoszeń), Resend (e-mail). Nie sprzedajemy Twoich danych osobowych.
@@ -128,8 +128,13 @@ export function PrivacyContent({ locale }: Props) {
 
         <h2>7. Strona internetowa</h2>
         <p>
-          Strona internetowa wykorzystuje wyłącznie technologie niezbędne do
-          jej działania. Gdy wchodzisz z linku z oznaczeniem kampanii, na
+          Strona internetowa liczy odwiedziny przez Vercel Web Analytics, bez
+          plików cookies. Do licznika trafia adres podstrony z oznaczeniem
+          kampanii, ale bez reszty adresu, a także strona, z której przyszła
+          wizyta, kraj, rodzaj urządzenia, system i przeglądarka. Widzimy z tego
+          tylko zbiorcze liczby i nie łączymy ich z kontem w Kangurze. Robimy to
+          w uzasadnionym interesie, żeby wiedzieć, które strony są czytane i skąd
+          przychodzą odwiedzający. Gdy wchodzisz z linku z oznaczeniem kampanii, na
           przykład z reklamy, strona pamięta to oznaczenie w tej karcie
           przeglądarki, żeby przekazać je do sklepu z aplikacjami. Darmowe
           narzędzia i kalkulatory zapisują Twoją listę tylko w pamięci Twojej
@@ -163,7 +168,7 @@ export function PrivacyContent({ locale }: Props) {
     <article className="mkt-legal" lang={locale === lang ? undefined : lang}>
       <h1>Privacy Policy</h1>
       <p className="mkt-meta">
-        Last updated: 28 November 2026
+        Last updated: 3 December 2026
         {locale !== "en" ? <> · English</> : null}
       </p>
 
@@ -239,7 +244,8 @@ export function PrivacyContent({ locale }: Props) {
       <h2>4. Sharing</h2>
       <p>
         Data may be processed by trusted providers only as needed to run the
-        app: Clerk (sign-in), Neon (database), Vercel (hosting), Google Play and
+        app: Clerk (sign-in), Neon (database), Vercel (hosting and website visit
+        counts), Google Play and
         the App Store (payments), OpenAI (AI features), PostHog (statistics),
         Sentry (errors), Expo (notifications), UploadThing (profile picture and
         attachments to reports), Resend (email). We do not sell your personal
@@ -270,8 +276,12 @@ export function PrivacyContent({ locale }: Props) {
 
       <h2>7. Website</h2>
       <p>
-        The website uses only technologies that are necessary for it to work.
-        When you come from a link with a campaign tag, for example from an ad,
+        The website counts visits with Vercel Web Analytics, without cookies.
+        The counter receives the page address with its campaign tag but without
+        the rest of the address, plus the referring site, country, device type,
+        operating system, and browser. We only see totals and do not link them
+        to a Kangur account. We do this in our legitimate interest, to know which
+        pages are read and where visitors come from. When you come from a link with a campaign tag, for example from an ad,
         the website remembers the tag in that browser tab to pass it on to the
         app store. The free tools and calculators keep your list only in the
         memory of your browser and do not send it. If we later introduce
