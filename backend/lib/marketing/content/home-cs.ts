@@ -76,7 +76,7 @@ export const homeCs: HomeCopy = {
     lines: ["Dva telefony,", "jeden seznam."],
     body: "Někdo z gauče přidá máslo, někdo cestou do obchodu kávu. Za chvíli je obojí na seznamu u obou.",
     points: [
-      "Pozveš e-mailem, kolik lidí chceš",
+      "Pozveš kódem nebo odkazem, kolik lidí chceš",
       "Pozvánky nic nestojí",
       "iPhone a Android na jednom seznamu",
       "Telefon dá vědět, když někdo začne nakupovat",

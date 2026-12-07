@@ -76,7 +76,7 @@ export const homeFr: HomeCopy = {
     lines: ["Deux téléphones,", "une seule liste."],
     body: "Quelqu’un ajoute du beurre depuis le canapé, quelqu’un d’autre du café sur le chemin du magasin. Un instant plus tard, tout est sur vos deux téléphones.",
     points: [
-      "Invitez par e-mail autant de personnes que vous voulez",
+      "Invitez par code ou par lien autant de personnes que vous voulez",
       "Les invitations sont gratuites",
       "iPhone et Android sur la même liste",
       "Le téléphone prévient quand quelqu’un commence les courses",

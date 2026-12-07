@@ -89,7 +89,7 @@ export const homePl: HomeCopy = {
     lines: ["Dwa telefony,", "jedna lista."],
     body: "Ktoś z kanapy dopisuje masło, ktoś w drodze do sklepu kawę. Po chwili jedno i drugie jest na liście u obojga.",
     points: [
-      "Zapraszasz e-mailem tyle osób, ile chcesz",
+      "Zapraszasz kodem albo linkiem tyle osób, ile chcesz",
       "Zaproszenia nic nie kosztują",
       "iPhone i Android na jednej liście",
       "Telefon da znać, gdy ktoś zacznie zakupy",
