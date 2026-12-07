@@ -106,6 +106,17 @@ export type EventPropsMap = {
     screen: AuthScreen;
     step: SignUpStep;
     code: string;
+    /**
+     * With `oauth_no_session` (from 1.0.11): why, as a kind (`browser_cancel`,
+     * `not_ready`, `sign_up_missing_requirements`…), the iOS window's error
+     * number, Clerk's first-factor status, the fields a new account lacks, and
+     * the time from the tap (mobile/features/auth/oauth-outcome.ts).
+     */
+    reason?: string;
+    browser_error?: string;
+    verification?: string;
+    missing?: string;
+    elapsed_ms?: number;
   };
   workspace_created: { is_default_home: boolean } & WorkspaceIdProps;
   first_list_created: WorkspaceIdProps & ListIdProps;

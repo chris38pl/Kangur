@@ -428,7 +428,7 @@ Props and owners live in `shared/analytics/events.ts` and `ownership.ts` (the bu
 | Opening | `app_opened` | Start (`cold_start`) and every return from the background; `first_open`, `updated_from`. Our own event: PostHog's `captureAppLifecycleEvents` stays off, its "Application Opened" carries the opening link (an invitation token) | app |
 | | `install_attributed` | Android Play install referrer, once per install | app |
 | Sign-up | `auth_screen_viewed` | Welcome, sign-in, sign-up screen (`screen`, `invite`) | app |
-| | `sign_up_started` / `sign_up_failed` | Form sent or Google / Apple tapped; failure with `method`, `step`, Clerk `code` or `oauth_no_session` | app |
+| | `sign_up_started` / `sign_up_failed` | Form sent or Google / Apple tapped; failure with `method`, `step`, Clerk `code` or `oauth_no_session`. From 1.0.11 `oauth_no_session` adds `reason` (`browser_cancel`, `browser_dismiss`, `not_ready`, `sign_in_<status>`, `sign_up_<status>`), `browser_error` (iOS window error number), `verification`, `missing` and `elapsed_ms`. Store review devices show up here too: Play pre-launch robots (Android 11, US, random `en-XX` locales) and Apple's (iPhone 16 Pro Max, US) | app |
 | | `account_created` | First account upsert | backend |
 | | `forgot_password_*` | Password reset steps | app |
 | Lists | `list_created` | Every new list, `path`: `empty`, `camera`, `gallery`, `clipboard`, `text`, `recipe`, `history`, `repeat`, `link` (“Otwórz w Kangurze” on a site tool, from 1.0.10) | app |

@@ -8,6 +8,8 @@ import type {
   SignUpStep,
 } from "@shared/analytics/events";
 
+import type { OAuthNoSession } from "@/features/auth/oauth-outcome";
+
 /**
  * Props of the app's analytics events, worked out from what the screens know.
  * Pure (no React Native, no PostHog), so `pnpm test:analytics` covers it. Only
@@ -48,19 +50,32 @@ export function clerkErrorCode(error: unknown): string {
     : "unknown";
 }
 
-/** `sign_up_failed`: Clerk's code, or the reason the app set (`oauth_no_session`). */
+/**
+ * `sign_up_failed`: Clerk's code, or the reason the app set (`oauth_no_session`,
+ * with why from `features/auth/oauth-outcome.ts`).
+ */
 export function signUpFailedProps(input: {
   method: AuthMethod;
   screen: AuthScreen;
   step: SignUpStep;
   error?: unknown;
   code?: string;
+  noSession?: OAuthNoSession | null;
+  elapsedMs?: number;
 }): EventPropsMap["sign_up_failed"] {
+  const why = input.noSession;
   return {
     method: input.method,
     screen: input.screen,
     step: input.step,
     code: input.code ?? clerkErrorCode(input.error),
+    ...(why ? { reason: why.reason } : {}),
+    ...(why?.browserError ? { browser_error: why.browserError } : {}),
+    ...(why?.verification ? { verification: why.verification } : {}),
+    ...(why?.missing ? { missing: why.missing } : {}),
+    ...(input.elapsedMs != null && Number.isFinite(input.elapsedMs)
+      ? { elapsed_ms: Math.max(0, Math.round(input.elapsedMs)) }
+      : {}),
   };
 }
 

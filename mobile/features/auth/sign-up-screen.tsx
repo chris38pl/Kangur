@@ -32,6 +32,7 @@ import {
   MailIcon,
 } from "@/features/auth/auth-icons";
 import { logAuthSuccess, runClerkOAuth } from "@/features/auth/oauth";
+import { shouldShowOAuthFailure } from "@/features/auth/oauth-outcome";
 import { useInvitedEmailPrefill } from "@/features/auth/useInvitedEmailPrefill";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 import { Analytics } from "@/lib/analytics";
@@ -200,7 +201,7 @@ export function SignUpScreen() {
       if (!setActive) throw new Error("Clerk not ready");
       const start =
         provider === "google" ? startGoogleOAuth : startAppleOAuth;
-      const { createdSessionId } = await runClerkOAuth({
+      const { createdSessionId, noSession, elapsedMs } = await runClerkOAuth({
         startOAuthFlow: start,
       });
       if (createdSessionId) {
@@ -218,8 +219,15 @@ export function SignUpScreen() {
             screen: "sign_up",
             step: "oauth",
             code: "oauth_no_session",
+            noSession,
+            elapsedMs,
           }),
         );
+        if (noSession && shouldShowOAuthFailure(noSession, elapsedMs)) {
+          setError(
+            t(provider === "google" ? "auth.errors.googleFailed" : "auth.errors.appleFailed"),
+          );
+        }
       }
     } catch (err) {
       console.info("[auth]", "OAuthFailed", { provider, err });
