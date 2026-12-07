@@ -1326,6 +1326,18 @@
               "$ref": "#/components/schemas/HistoryPreviewItem"
             }
           },
+          "unavailableCount": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "unavailableNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -1399,6 +1411,167 @@
             }
           }
         }
+      },
+      "CarryOverStateResponse": {
+        "type": "object",
+        "properties": {
+          "carryOver": {
+            "$ref": "#/components/schemas/CarryOverDTO"
+          }
+        },
+        "required": [
+          "carryOver"
+        ]
+      },
+      "CarryOverDTO": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "listId": {
+            "type": "string"
+          },
+          "listName": {
+            "type": "string"
+          },
+          "listEmoji": {
+            "type": "string"
+          },
+          "listStatus": {
+            "$ref": "#/components/schemas/ShoppingListStatus"
+          },
+          "actorUserId": {
+            "type": "string"
+          },
+          "actorDisplayName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdNew": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "listId",
+          "listName",
+          "listEmoji",
+          "listStatus",
+          "actorUserId",
+          "actorDisplayName",
+          "itemCount",
+          "createdNew",
+          "createdAt"
+        ]
+      },
+      "CarryOverResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "added",
+              "already"
+            ]
+          },
+          "carryOver": {
+            "$ref": "#/components/schemas/CarryOverDTO"
+          },
+          "list": {
+            "$ref": "#/components/schemas/ShoppingListDTO"
+          },
+          "addedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skippedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "status",
+          "carryOver",
+          "list",
+          "addedCount",
+          "skippedCount"
+        ]
+      },
+      "CarryOverBody": {
+        "type": "object",
+        "properties": {
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "target": {
+            "$ref": "#/components/schemas/CarryOverTarget"
+          }
+        },
+        "required": [
+          "itemIds",
+          "target"
+        ]
+      },
+      "CarryOverTarget": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "new"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "kind",
+              "name"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "list"
+                ]
+              },
+              "listId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "kind",
+              "listId"
+            ]
+          }
+        ]
       },
       "ShoppingItemListResponse": {
         "type": "object",
@@ -5836,6 +6009,154 @@
           },
           "409": {
             "description": "List is not archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lists/{listId}/carry-over": {
+      "get": {
+        "summary": "Where the missing products of a finished list went (app 1.0.11)",
+        "tags": [
+          "Shopping Lists"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Null when nobody added them to a list yet, or that list was deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOverStateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not a member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add the missing products of a finished list to a new or open list (app 1.0.11)",
+        "description": "Once per source list. A second call, also by another member, adds nothing and returns status already with the list they went to. Names already on the target are skipped. Item ids may be server ids or clientIds; bought and removed products are ignored.",
+        "tags": [
+          "Shopping Lists"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "listId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarryOverBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already carried over before; nothing added now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOverResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Products added to the target list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOverResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, bad list name, or no picked product can be carried",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source or target list not found, or not a member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The target list is not open",
             "content": {
               "application/json": {
                 "schema": {

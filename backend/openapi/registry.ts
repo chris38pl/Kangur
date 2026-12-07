@@ -35,6 +35,9 @@ import {
   SuggestFromHistoryResponseSchema,
 } from "@/features/ai/schemas";
 import {
+  CarryOverBodySchema,
+  CarryOverResponseSchema,
+  CarryOverStateResponseSchema,
   CreateListFromLinkBodySchema,
   CreateShoppingListBodySchema,
   HistoryListResponseSchema,
@@ -1636,6 +1639,117 @@ registry.registerPath({
     },
     409: {
       description: "List is not archived",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/api/v1/lists/{listId}/carry-over",
+  summary: "Where the missing products of a finished list went (app 1.0.11)",
+  tags: ["Shopping Lists"],
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: z.object({
+      listId: z.string(),
+    }),
+  },
+  responses: {
+    200: {
+      description: "Null when nobody added them to a list yet, or that list was deleted",
+      content: {
+        "application/json": {
+          schema: CarryOverStateResponseSchema,
+        },
+      },
+    },
+    401: {
+      description: "Authentication failed",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+    404: {
+      description: "Not found or not a member",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/v1/lists/{listId}/carry-over",
+  summary: "Add the missing products of a finished list to a new or open list (app 1.0.11)",
+  description:
+    "Once per source list. A second call, also by another member, adds nothing and returns status already with the list they went to. Names already on the target are skipped. Item ids may be server ids or clientIds; bought and removed products are ignored.",
+  tags: ["Shopping Lists"],
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: z.object({
+      listId: z.string(),
+    }),
+    body: {
+      content: {
+        "application/json": {
+          schema: CarryOverBodySchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "Already carried over before; nothing added now",
+      content: {
+        "application/json": {
+          schema: CarryOverResponseSchema,
+        },
+      },
+    },
+    201: {
+      description: "Products added to the target list",
+      content: {
+        "application/json": {
+          schema: CarryOverResponseSchema,
+        },
+      },
+    },
+    400: {
+      description: "Invalid body, bad list name, or no picked product can be carried",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+    401: {
+      description: "Authentication failed",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+    404: {
+      description: "Source or target list not found, or not a member",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+    409: {
+      description: "The target list is not open",
       content: {
         "application/json": {
           schema: ApiErrorSchema,

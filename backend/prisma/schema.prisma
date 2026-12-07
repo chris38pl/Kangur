@@ -175,6 +175,7 @@ model User {
   shoppingSessions     ShoppingSession[]
   feedback             Feedback[]
   billingPurchases     BillingPurchase[]
+  listCarryOvers       ShoppingListCarryOver[]
 }
 
 model Workspace {
@@ -373,6 +374,10 @@ model ShoppingList {
   items     ShoppingItem[]
   aiRuns   AiProposalRun[]
   sessions ShoppingSession[]
+  /** Where the missing products of this finished list went (at most one). */
+  carryOver       ShoppingListCarryOver?  @relation("CarryOverSource")
+  /** Finished lists whose missing products were added here. */
+  carriedOverFrom ShoppingListCarryOver[] @relation("CarryOverTarget")
 
   @@index([workspaceId, status])
   @@index([workspaceId, preferredForAi, updatedAt])
@@ -410,6 +415,29 @@ model ShoppingItem {
   list ShoppingList @relation(fields: [listId], references: [id], onDelete: Cascade)
 
   @@index([listId, status])
+}
+
+/**
+ * "Nie było" after shopping (app 1.0.11): where the missing products of a finished list went.
+ * One row per source list, so a second tap, also by another person, adds nothing twice.
+ * A target deleted later (status deleted) frees the source for a new carry-over.
+ */
+model ShoppingListCarryOver {
+  id           String   @id @default(cuid())
+  sourceListId String   @unique
+  targetListId String
+  actorUserId  String
+  /** Products added to the target (names already on it are not counted). */
+  itemCount    Int
+  /** True when this carry-over created the target list. */
+  createdNew   Boolean
+  createdAt    DateTime @default(now())
+
+  sourceList ShoppingList @relation("CarryOverSource", fields: [sourceListId], references: [id], onDelete: Cascade)
+  targetList ShoppingList @relation("CarryOverTarget", fields: [targetListId], references: [id], onDelete: Cascade)
+  actor      User         @relation(fields: [actorUserId], references: [id], onDelete: Cascade)
+
+  @@index([targetListId])
 }
 
 /**

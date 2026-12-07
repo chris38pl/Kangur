@@ -41,7 +41,8 @@ import { useShoppingList } from "@/features/shopping-list/useShoppingLists";
 import { useWorkspaces } from "@/features/workspace/useWorkspaces";
 import { Analytics } from "@/lib/analytics";
 import { InviteHouseholdCard } from "./invite-household-card";
-import { navigateBack } from "@/lib/navigation";
+import { finishTaskAndOpen, navigateBack } from "@/lib/navigation";
+import { MissingCarryOverCard } from "@/features/shopping-list/carry-over/missing-carry-over-card";
 import {
   completeShoppingTask,
   dismissShoppingTask,
@@ -59,7 +60,6 @@ const BOUGHT_PREVIEW = 5;
 const SUCCESS = "#2F8F84";
 const DANGER = "#E05A5A";
 const TIME = "#E6A817";
-const UNAVAILABLE_BG = "#FDF2F2";
 const UNAVAILABLE_BADGE_BG = "#FCE4E4";
 
 function formatDurationMinutes(ms: number, t: TFunction) {
@@ -428,6 +428,18 @@ export function FinishSummaryScreen({
     }
   };
 
+  /** "Otwórz listę" on the missing products: the shopper's trip ends first, as with "Gotowe". */
+  const openCarriedList = (targetListId: string) => {
+    const href = `/list/${targetListId}` as const;
+    if (viewer) {
+      finishTaskAndOpen(href as never);
+      return;
+    }
+    void finish.mutateAsync().then(() => {
+      setTimeout(() => router.push(href as never), 0);
+    });
+  };
+
   const onHeaderBack = () => {
     if (viewer) {
       dismissShoppingTask();
@@ -692,7 +704,20 @@ export function FinishSummaryScreen({
           </View>
         </View>
 
-        {remaining > 0 ? (
+        {unavailableItems.length > 0 ? (
+          <View style={{ marginTop: spacing[4] }}>
+            <MissingCarryOverCard
+              sourceListId={listId}
+              workspaceId={summaryWorkspaceId}
+              items={itemsQuery.data ?? []}
+              place="summary"
+              role={viewer ? "member" : "shopper"}
+              onOpenList={openCarriedList}
+            />
+          </View>
+        ) : null}
+
+        {remaining > 0 && unavailableItems.length === 0 ? (
           <Text
             style={{
               ...typography.caption,
@@ -802,68 +827,6 @@ export function FinishSummaryScreen({
           ) : null}
         </View>
 
-        {unavailableItems.length > 0 ? (
-          <View style={{ marginTop: spacing[6] }}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing[2],
-                marginBottom: spacing[3],
-              }}
-            >
-              <CircleGlyph background={DANGER} size={24}>
-                <CrossMark color="#fff" size={9} />
-              </CircleGlyph>
-              <Text style={{ ...typography.headline, color: theme.text, flex: 1 }}>
-                {t("shoppingMode.unavailableSection")}
-              </Text>
-              <View
-                style={{
-                  backgroundColor: UNAVAILABLE_BADGE_BG,
-                  borderRadius: radius.full,
-                  paddingHorizontal: spacing[3],
-                  paddingVertical: spacing[1],
-                }}
-              >
-                <Text
-                  style={{
-                    ...typography.caption,
-                    color: DANGER,
-                    fontWeight: "600",
-                  }}
-                >
-                  {t("notifications.productCount", { count: unavailableItems.length })}
-                </Text>
-              </View>
-            </View>
-
-            <View
-              style={{
-                backgroundColor: UNAVAILABLE_BG,
-                borderRadius: radius.xl,
-                borderWidth: 1,
-                borderColor: UNAVAILABLE_BADGE_BG,
-                overflow: "hidden",
-              }}
-            >
-              {unavailableItems.map((item, index) => (
-                <View key={item.id}>
-                  {index > 0 ? (
-                    <View
-                      style={{
-                        height: 1,
-                        backgroundColor: UNAVAILABLE_BADGE_BG,
-                        marginLeft: 56,
-                      }}
-                    />
-                  ) : null}
-                  <SummaryItemRow item={item} variant="unavailable" />
-                </View>
-              ))}
-            </View>
-          </View>
-        ) : null}
       </ScrollView>
 
       <View
