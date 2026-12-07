@@ -29,7 +29,7 @@ const copy: TopicCopy = {
         },
         {
           title: "Wczytaj do Kangura",
-          body: "Skopiuj listę, w aplikacji stuknij „Schowek” i zaproś domowników. Od tej pory macie jedną listę.",
+          body: "Skopiuj listę, w aplikacji stuknij plus i „Tekst ze schowka”, a potem zaproś domowników. Od tej pory macie jedną listę.",
         },
       ],
     },
@@ -72,7 +72,7 @@ const copy: TopicCopy = {
         },
         {
           q: "Czy mogę przenieść tę listę do Kangura?",
-          a: "Tak, po to jest. Skopiuj ją i na ekranie Start w aplikacji stuknij „Schowek”. Przejdą produkty i ilości, a kolejność alejek ustawisz w Kangurze. To jedno użycie AI. Przy komputerze zeskanuj kod, ta sama lista otworzy się w telefonie.",
+          a: "Tak, po to jest. Skopiuj ją, a w aplikacji stuknij plus i „Tekst ze schowka”. Przejdą produkty i ilości, a kolejność alejek ustawisz w Kangurze. To jedno użycie AI. Przy komputerze zeskanuj kod, ta sama lista otworzy się w telefonie.",
         },
       ],
     },

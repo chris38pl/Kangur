@@ -31,7 +31,7 @@ const copy: TopicCopy = {
       tone: "cream",
       title: "Lista z wpisanego tekstu, krok po kroku",
       body: [
-        "Stukasz plus na dole i wybierasz „Opisz listę”. Wpisujesz produkty po przecinku, a po „Utwórz listę” każdy trafia do swojej alejki.",
+        "Stukasz plus na dole i wybierasz „Napisz co kupić”. Wpisujesz produkty po przecinku, a po „Utwórz listę” każdy trafia do swojej alejki.",
       ],
       film: "L04",
     },
@@ -47,7 +47,7 @@ const copy: TopicCopy = {
         },
         {
           title: "„Na grilla” to nie produkt",
-          body: "Taki dopisek staje się nazwą listy, a nie pięcioma produktami do zgadnięcia.",
+          body: "Na zrzucie i zdjęciu taki dopisek staje się nazwą listy. W „Napisz co kupić” Kangur podsunie kilka produktów, a Ty odznaczysz zbędne.",
         },
         {
           title: "Pomija gadanie",

@@ -29,8 +29,8 @@ const copy: TopicCopy = {
           body: "Cała lista na jednym obrazku. Jeśli wolisz, przytnij górę z imieniem.",
         },
         {
-          title: "Wybierz „Zrzut ekranu” albo „Obraz”",
-          body: "Pierwszy przycisk jest na ekranie głównym Kangura, drugi w oknie nowej listy. Potem „Wybierz z galerii” albo „Zrób zdjęcie”. Jeden obrazek naraz.",
+          title: "Wybierz „Obraz”",
+          body: "Jest na ekranie Start w „Szybkich akcjach” i po stuknięciu plusa. Potem „Wybierz z galerii” albo „Zrób zdjęcie”. Jeden obrazek naraz.",
         },
         {
           title: "Rzuć okiem na listę",
@@ -104,7 +104,7 @@ const copy: TopicCopy = {
         },
         {
           q: "Czy da się bez zrzutu?",
-          a: "Tak. Skopiuj wiadomość i na ekranie Start stuknij „Schowek”, zmieści się do 8000 znaków.",
+          a: "Tak. Skopiuj wiadomość, a w Kangurze stuknij plus i „Tekst ze schowka”. Zmieści się do 8000 znaków.",
         },
         {
           q: "Ile kosztuje lista ze zdjęcia?",

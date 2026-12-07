@@ -54,7 +54,7 @@ const copy: {
   after: {
     tag: "A potem",
     title: "Wczytaj do Kangura",
-    body: "Kopiujesz listę, w aplikacji stukasz „Schowek” i zapraszasz domowników. Dalej lista jest wspólna, w telefonach.",
+    body: "Kopiujesz listę, w aplikacji stukasz plus i „Tekst ze schowka”, a potem zapraszasz domowników. Dalej lista jest wspólna, w telefonach.",
     link: "Jak działa wspólna lista",
   },
   topicsTitle: "Jak to robi Kangur",
