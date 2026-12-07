@@ -86,6 +86,25 @@ test("sign_up_failed: Clerk's code, else the app's reason, else unknown", () => 
     }).code,
     "oauth_no_session",
   );
+  assert.deepEqual(
+    signUpFailedProps({
+      method: "apple",
+      screen: "sign_in",
+      step: "oauth",
+      code: "oauth_no_session",
+      noSession: { reason: "browser_cancel", browserError: "3" },
+      elapsedMs: 412.6,
+    }),
+    {
+      method: "apple",
+      screen: "sign_in",
+      step: "oauth",
+      code: "oauth_no_session",
+      reason: "browser_cancel",
+      browser_error: "3",
+      elapsed_ms: 413,
+    },
+  );
   assert.equal(clerkErrorCode(new Error("Network request failed")), "unknown");
   assert.equal(clerkErrorCode(null), "unknown");
 });
