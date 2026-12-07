@@ -22,11 +22,11 @@ const COPY: Record<"pl" | "en", FaqPageCopy> = {
         items: [
           {
             q: "Jak zrobić listę zakupów ze zrzutu ekranu czatu?",
-            a: "Zrób zrzut rozmowy, w Kangurze wybierz „Obraz” albo „Zrzut ekranu”, a potem ten obrazek z galerii. Kangur założy listę, wypisze produkty i ilości, jeśli są, i przydzieli je do alejek. Jeden obrazek naraz, może być na nim kilka wiadomości.",
+            a: "Zrób zrzut rozmowy, w Kangurze wybierz „Obraz”, a potem ten obrazek z galerii. Kangur założy listę, wypisze produkty i ilości, jeśli są, i przydzieli je do alejek. Jeden obrazek naraz, może być na nim kilka wiadomości.",
           },
           {
             q: "Czy muszę zatwierdzać to, co odczytało AI?",
-            a: "Nie. Produkty ze zdjęcia, zrzutu i tekstu trafiają od razu na listę, a Ty możesz każdy zmienić, przenieść albo usunąć. Przy przepisach i poprzednich listach najpierw odznaczasz to, czego nie potrzebujesz.",
+            a: "Zwykle nie. Produkty ze zdjęcia, zrzutu i tekstu trafiają od razu na listę, a Ty możesz każdy zmienić, przenieść albo usunąć. Wyjątek to tekst z daniem albo życzeniem, na przykład „coś na grilla”. Wtedy najpierw odznaczasz to, czego nie chcesz. Tak samo jest przy przepisach i poprzednich listach.",
           },
           {
             q: "Czy Kangur odczyta odręczną kartkę?",
@@ -34,7 +34,7 @@ const COPY: Record<"pl" | "en", FaqPageCopy> = {
           },
           {
             q: "Czy mogę dyktować?",
-            a: "Tak. Wybierz „Opisz listę” i stuknij mikrofon w polu tekstowym. Mowę na tekst zamienia usługa Twojego telefonu, zwykle Apple albo Google, a Kangur robi z niego listę.",
+            a: "Tak. Wybierz „Napisz co kupić” i stuknij mikrofon w polu tekstowym. Mowę na tekst zamienia usługa Twojego telefonu, zwykle Apple albo Google, a Kangur robi z niego listę.",
           },
           {
             q: "Jak działa lista z przepisu?",
@@ -147,10 +147,10 @@ const COPY: Record<"pl" | "en", FaqPageCopy> = {
       {
         title: "Making a list",
         items: [
-          { q: "How do I make a grocery list from a chat screenshot?", a: "Take a screenshot of the conversation, choose “Image” or “Screenshot” in Kangur and pick that image from the gallery. Kangur creates the list, writes out the items, with amounts if there are any, and puts them in aisles. One image at a time, and it may hold several messages." },
-          { q: "Do I have to confirm what AI has read?", a: "No. Items from a photo, a screenshot or text go straight to the list, and you can change, move or delete each one. With recipes and previous lists you first uncheck what you do not need." },
+          { q: "How do I make a grocery list from a chat screenshot?", a: "Take a screenshot of the conversation, choose “Image” in Kangur and pick that image from the gallery. Kangur creates the list, writes out the items, with amounts if there are any, and puts them in aisles. One image at a time, and it may hold several messages." },
+          { q: "Do I have to confirm what AI has read?", a: "Usually not. Items from a photo, a screenshot or text go straight to the list, and you can change, move or delete each one. The exception is text with a dish or a wish, such as “something for the grill”. Then you first uncheck what you do not want. The same goes for recipes and previous lists." },
           { q: "Can Kangur read a handwritten note?", a: "Usually, yes. It may still miss, mix up or add something, so give the list a quick look after taking the photo." },
-          { q: "Can I dictate?", a: "Yes. Choose “Describe the list” and tap the microphone in the text field. A service of your phone, usually Apple’s or Google’s, turns speech into text, and Kangur turns the text into a list." },
+          { q: "Can I dictate?", a: "Yes. Choose “Write what to buy” and tap the microphone in the text field. A service of your phone, usually Apple’s or Google’s, turns speech into text, and Kangur turns the text into a list." },
           { q: "How does a list from a recipe work?", a: "You type the names of dishes, up to five at once. Kangur gives the ingredients of each, merges the ones that repeat, and you uncheck what you have at home. It does not read recipe links, the name of the dish is enough." },
           { q: "How does Kangur know what I always buy?", a: "From your lists. It collects items from the last five and shows which ones repeat most. Star the lists that should come first." },
         ],

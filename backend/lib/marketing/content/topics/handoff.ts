@@ -18,7 +18,7 @@ export const HANDOFF = typesetCopy({
     open: "Otwórz w Kangurze",
     openShort: "Otwórz",
     openHint:
-      "„Otwórz w Kangurze” od razu zakłada listę, bez użycia AI. Nie otwiera się? Zaktualizuj Kangura albo skopiuj listę i stuknij w nim „Schowek”.",
+      "„Otwórz w Kangurze” od razu zakłada listę, bez użycia AI. Nie otwiera się? Zaktualizuj Kangura albo skopiuj listę i stuknij w nim plus, a potem „Tekst ze schowka”.",
     titleComputer: "Weź listę do telefonu",
     home: "Masz coś w domu? Zaznacz to wyżej na liście, a nie trafi do Kangura.",
     ticked: "Zaznaczonych produktów nie kopiujemy, bo masz je w domu.",
@@ -34,9 +34,9 @@ export const HANDOFF = typesetCopy({
     whole: "Wolisz jedną listę? Kopiuj wszystko",
     share: "Wyślij w wiadomości",
     here: "Nie zeskanujesz? Skopiuj listę i wyślij ją sobie.",
-    next: "Teraz w Kangurze stuknij „Schowek”.",
-    more: "Teraz w Kangurze stuknij „Schowek”, a potem wróć tu po następną listę.",
-    computer: "Wyślij ją sobie, a w telefonie skopiuj i stuknij „Schowek”.",
+    next: "Teraz w Kangurze stuknij plus i „Tekst ze schowka”.",
+    more: "Teraz w Kangurze stuknij plus i „Tekst ze schowka”, a potem wróć tu po następną listę.",
+    computer: "Wyślij ją sobie. W telefonie skopiuj ją, a w Kangurze stuknij plus i „Tekst ze schowka”.",
     refused:
       "Ta przeglądarka nie pozwala kopiować przyciskiem. Przytrzymaj tekst poniżej i wybierz „Kopiuj”.",
     manual: "Lista do skopiowania",
@@ -45,7 +45,7 @@ export const HANDOFF = typesetCopy({
 
   open: {
     title: "W Kangurze stuknij „Schowek”",
-    body: "To kafelek z wózkiem na ekranie Start, w „Szybkich akcjach”. Kangur wczyta listę i ułoży ją według alejek. Na iPhonie pozwól mu wkleić. Jeśli napisze, że schowek jest pusty, stuknij jeszcze raz.",
+    body: "To kafelek z wózkiem na ekranie Start, w „Szybkich akcjach”. Żeby go zobaczyć, przesuń je w lewo. Możesz też stuknąć plus i „Tekst ze schowka”. Kangur wczyta listę i ułoży ją według alejek. Na iPhonie pozwól mu wkleić. Jeśli napisze, że schowek jest pusty, stuknij jeszcze raz.",
     alt: "Ekran Start w Kangurze, Szybkie akcje: Zrzut ekranu, Schowek, Tekst i Z przepisu",
     stores: "Nie masz jeszcze Kangura? To darmowa aplikacja do wspólnej listy zakupów. Pobierz ją, załóż konto i wróć tu po listę.",
   },
