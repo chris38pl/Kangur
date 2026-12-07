@@ -68,8 +68,8 @@ export const SCREENS = {
       "height": 1565
     },
     "importDone": {
-      "avif": "/img/ekrany/pl/importDone-360.5d38b5d1.avif 360w, /img/ekrany/pl/importDone-720.39110955.avif 720w",
-      "src": "/img/ekrany/pl/importDone-720.34fbeae5.webp",
+      "avif": "/img/ekrany/pl/importDone-360.00dd1948.avif 360w, /img/ekrany/pl/importDone-720.7f9e5f6b.avif 720w",
+      "src": "/img/ekrany/pl/importDone-720.3979b29e.webp",
       "width": 720,
       "height": 1565
     },
@@ -80,10 +80,10 @@ export const SCREENS = {
       "height": 1565
     },
     "startQuick": {
-      "avif": "/img/ekrany/pl/startQuick-480.13dd0142.avif 480w, /img/ekrany/pl/startQuick-960.a1b33603.avif 960w",
-      "src": "/img/ekrany/pl/startQuick-960.c066481e.webp",
+      "avif": "/img/ekrany/pl/startQuick-480.dea2fec5.avif 480w, /img/ekrany/pl/startQuick-960.41d09f2c.avif 960w",
+      "src": "/img/ekrany/pl/startQuick-960.08d232c2.webp",
       "width": 960,
-      "height": 368
+      "height": 365
     },
     "startSpace": {
       "avif": "/img/ekrany/pl/startSpace-480.74d90af0.avif 480w, /img/ekrany/pl/startSpace-960.6626ca9d.avif 960w",
