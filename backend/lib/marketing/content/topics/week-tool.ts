@@ -64,7 +64,7 @@ const copy: TopicCopy = {
       kind: "text",
       title: "Drugi tydzień jest łatwiejszy",
       body: [
-        "Po kilku listach w Kangurze nie zaczynasz od zera. „Poprzednie listy” (kafelek „Historia” na ekranie Start) zbierają produkty z pięciu ostatnich list i pokazują, które wracają najczęściej. Zostawiasz te, których trzeba. To jedno użycie AI, choć liczy sam Kangur.",
+        "Po kilku listach w Kangurze nie zaczynasz od zera. „Poprzednie listy” (pod plusem, a na gotowej liście w zakładce „Historia”) zbierają produkty z pięciu ostatnich list i pokazują, które wracają najczęściej. Zostawiasz te, których trzeba. To jedno użycie AI, choć liczy sam Kangur.",
       ],
       slot: "history",
       flip: true,
@@ -79,7 +79,7 @@ const copy: TopicCopy = {
         },
         {
           q: "Jak zrobić listę zakupów na tydzień dla dwóch osób?",
-          a: "Ustaw w kalkulatorze dwie osoby i tyle obiadów, ile naprawdę jecie w domu. Potem wczytaj listę do Kangura przez „Schowek” i zróbcie z niej [[sharedList|wspólną]], żeby nikt nie kupił drugiego masła.",
+          a: "Ustaw w kalkulatorze dwie osoby i tyle obiadów, ile naprawdę jecie w domu. Potem skopiuj listę i wczytaj ją w Kangurze przez plus i „Tekst ze schowka”. Zróbcie z niej [[sharedList|wspólną]], żeby nikt nie kupił drugiego masła.",
         },
         {
           q: "Jak zrobić tańszą listę na tydzień?",
