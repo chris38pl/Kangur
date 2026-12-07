@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { FallbackSymbol } from "@/components/FallbackSymbol";
 import { useColorScheme } from "@/components/useColorScheme";
+import { PlusGlyph } from "@/features/shopping-list/carry-over/carry-over-glyphs";
 import { brandAssets } from "@/design-system/brand-assets";
 import {
   brand,
@@ -29,6 +30,9 @@ type Props = {
   onEdit: () => void;
   onShop: () => void;
   onRepeat: () => void;
+  /** Finished list with "Nie było" products: names for the highlighted row (1.0.11). */
+  missingNames?: string[];
+  onCarryOverMissing?: () => void;
   onRestore: () => void;
   onTogglePreferred: () => void;
   /** "Zakończ listę": to History without shopping (active lists only). */
@@ -150,6 +154,66 @@ function ActionRow({
   );
 }
 
+/** S2: the one highlighted row, for the products that were missing. */
+function CarryOverActionRow({
+  label,
+  subtitle,
+  onPress,
+}: {
+  label: string;
+  subtitle: string;
+  onPress: () => void;
+}) {
+  const scheme = useColorScheme() ?? "light";
+  const theme = colors[scheme];
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={subtitle}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing[3],
+        marginVertical: spacing[1],
+        marginHorizontal: -10,
+        paddingHorizontal: 10,
+        paddingVertical: spacing[3],
+        borderWidth: 1.5,
+        borderColor: "#BFE9DF",
+        borderRadius: 16,
+        backgroundColor: "#F2FBF8",
+      }}
+    >
+      <View
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: radius.full,
+          backgroundColor: brand.accent,
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        }}
+      >
+        <PlusGlyph size={20} color="#1E7F6E" />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ ...typography.label, color: "#1E7F6E", fontWeight: "700" }}>
+          {label}
+        </Text>
+        <Text
+          numberOfLines={1}
+          style={{ ...typography.caption, color: theme.textBody, marginTop: 2 }}
+        >
+          {subtitle}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
 /**
  * List overflow - Preview / Edit / Shop / Repeat / Restore / Delete.
  */
@@ -164,6 +228,8 @@ export function HistoryActionsSheet({
   onEdit,
   onShop,
   onRepeat,
+  missingNames = [],
+  onCarryOverMissing,
   onRestore,
   onTogglePreferred,
   onFinish,
@@ -291,6 +357,13 @@ export function HistoryActionsSheet({
                 tone="neutral"
                 fallback="👁"
               />
+              {mode === "archived" && onCarryOverMissing && missingNames.length > 0 ? (
+                <CarryOverActionRow
+                  label={t("carryOver.historyAction")}
+                  subtitle={missingNames.join(", ")}
+                  onPress={onCarryOverMissing}
+                />
+              ) : null}
               {mode === "shopping" || mode === "waiting" ? (
                 <ActionRow
                   label={t("history.editList")}

@@ -51,6 +51,19 @@ export async function listHistoryLists(
     take,
   });
 
+  const missing = await prisma.shoppingItem.findMany({
+    where: {
+      listId: { in: lists.map((list) => list.id) },
+      status: "unavailable",
+    },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { listId: true, name: true },
+  });
+  const missingByList = new Map<string, string[]>();
+  for (const item of missing) {
+    missingByList.set(item.listId, [...(missingByList.get(item.listId) ?? []), item.name]);
+  }
+
   return lists.map((list) =>
     toHistoryListDto({
       ...list,
@@ -61,6 +74,7 @@ export async function listHistoryLists(
         name: item.name,
         category: item.category,
       })),
+      unavailableNames: missingByList.get(list.id) ?? [],
     }),
   );
 }

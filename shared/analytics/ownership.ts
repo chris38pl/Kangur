@@ -68,6 +68,8 @@ export const EVENT_OWNERSHIP = {
   history_repeat: "mobile",
   history_repeat_completed: "mobile",
   history_restore: "mobile",
+  missing_carry_over_shown: "mobile",
+  missing_carry_over_done: "mobile",
   meal_proposal_generated: "backend",
   meal_proposal_accepted: "mobile",
   meal_proposal_failed: "mobile_or_backend_failure",

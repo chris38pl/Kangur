@@ -29,6 +29,7 @@ import {
   completeNotificationTaskAndOpen,
   dismissNotificationTask,
 } from "@/features/notifications/notification-task-intent";
+import { MissingCarryOverQuick } from "@/features/shopping-list/carry-over/missing-carry-over-quick";
 
 type ShoppingFinishedPayload = {
   listId?: string;
@@ -161,6 +162,8 @@ export function ShoppingFinishedNotificationScreen() {
       ? payload.unavailableCount
       : 0;
   const progress = itemCount > 0 ? Math.min(1, boughtCount / itemCount) : 0;
+  /** 1.0.11: what was missing, with one button to add it to a list. */
+  const showMissing = unavailableCount > 0 && listId.length > 0;
 
   const subtitle =
     unavailableCount > 0
@@ -195,6 +198,11 @@ export function ShoppingFinishedNotificationScreen() {
     await markRead();
     setMarking(false);
     goHome();
+  };
+
+  const onOpenCarriedList = (targetListId: string) => {
+    void markRead();
+    completeNotificationTaskAndOpen(`/list/${targetListId}` as never);
   };
 
   const onOpenSummary = async () => {
@@ -288,7 +296,11 @@ export function ShoppingFinishedNotificationScreen() {
         >
           <Image
             source={brandAssets.shoppingFinished}
-            style={{ width: 220, height: 220, resizeMode: "contain" }}
+            style={{
+              width: showMissing ? 150 : 220,
+              height: showMissing ? 150 : 220,
+              resizeMode: "contain",
+            }}
             accessibilityLabel=""
           />
 
@@ -416,10 +428,20 @@ export function ShoppingFinishedNotificationScreen() {
             </View>
           </View>
 
+          {showMissing ? (
+            <View style={{ width: "100%", marginTop: spacing[3] }}>
+              <MissingCarryOverQuick
+                sourceListId={listId}
+                workspaceId={payload.workspaceId}
+                onOpenList={onOpenCarriedList}
+              />
+            </View>
+          ) : null}
+
           <Pressable
             onPress={() => void onOpenSummary()}
             style={{
-              marginTop: spacing[8],
+              marginTop: showMissing ? spacing[5] : spacing[8],
               alignSelf: "stretch",
               backgroundColor: theme.primary,
               borderRadius: radius.full,
