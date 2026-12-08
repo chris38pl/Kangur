@@ -32,6 +32,7 @@ import {
 import { BackIcon, LockFieldIcon } from "@/features/auth/auth-icons";
 import { BillingService, isBillingUserCancelled, isSubscriptionLinkedElsewhere } from "@/features/billing/billing-service";
 import type { PurchaseState } from "@/features/billing/types";
+import { premiumActiveDisplay } from "@/features/billing/premium-active-display";
 import { PurchaseCancelledSheet } from "@/features/billing/purchase-cancelled-sheet";
 import { StripeTestCardHelper } from "@/features/billing/stripe-test-card-helper";
 import { usePremiumPrice } from "@/features/billing/usePremiumPrice";
@@ -174,13 +175,15 @@ function BenefitCheckRow({ label }: { label: string }) {
 
 function PremiumActiveView({
   billingStatus,
-  currentPeriodEnd,
+  currentPeriodEnd: workspacePeriodEnd,
+  premiumSource,
   canManage,
   busy,
   onPortal,
 }: {
   billingStatus: string;
   currentPeriodEnd: string | null;
+  premiumSource: "store" | "manual" | null;
   canManage: boolean;
   busy: boolean;
   onPortal: () => void;
@@ -188,8 +191,15 @@ function PremiumActiveView({
   const { t, i18n } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
+  const display = premiumActiveDisplay({
+    billingStatus,
+    currentPeriodEnd: workspacePeriodEnd,
+    premiumSource,
+  });
+  const currentPeriodEnd = display.periodEnd;
   const isTrialing = billingStatus === "trialing";
-  const isCancelled = billingStatus === "cancelled";
+  const isCancelled = display.box === "cancelled";
+  const isManual = display.box === "manual";
   const daysLeft = daysUntil(currentPeriodEnd);
   const progress = isTrialing ? trialProgress(currentPeriodEnd) : 0;
   const endLabel = currentPeriodEnd
@@ -257,11 +267,13 @@ function PremiumActiveView({
                 textAlign: "center",
               }}
             >
-              {isCancelled
-                ? t("billing.cancelledRemainingLabel")
-                : isTrialing
-                  ? t("billing.trialRemainingLabel")
-                  : t("billing.activeRenewalLabel")}
+              {isManual
+                ? t("billing.manualRemainingLabel")
+                : isCancelled
+                  ? t("billing.cancelledRemainingLabel")
+                  : isTrialing
+                    ? t("billing.trialRemainingLabel")
+                    : t("billing.activeRenewalLabel")}
             </Text>
             <Text
               style={{
@@ -321,13 +333,13 @@ function PremiumActiveView({
               label={t("billing.activeBenefitPaymentIn", { count: daysLeft })}
             />
           ) : null}
-          {!isCancelled ? (
+          {display.cancelAnytime ? (
             <BenefitCheckRow label={t("billing.activeBenefitCancel")} />
           ) : null}
         </View>
       </ScrollView>
 
-      {canManage ? (
+      {canManage && display.manage ? (
         <View
           style={{
             paddingHorizontal: spacing[5],
@@ -1628,6 +1640,7 @@ export function PremiumScreen() {
         <PremiumActiveView
           billingStatus={workspace.billingStatus ?? "active"}
           currentPeriodEnd={workspace.currentPeriodEnd ?? null}
+          premiumSource={workspace.premiumSource}
           canManage={canManage}
           busy={busy}
           onPortal={() => void onPortal()}

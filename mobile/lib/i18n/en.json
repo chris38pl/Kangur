@@ -770,6 +770,7 @@
     "cancelledBadgeUntil": "Plan cancelled - ends {{date}}",
     "cancelledRemainingLabel": "Cancelled - expires in",
     "cancelledEndsOn": "until {{date}}",
+    "manualRemainingLabel": "Premium lasts",
     "hintCreditsLow": "{{count}} free AI uses left · Premium = unlimited",
     "hintCreditsFootnote": "AI Credits: {{remaining}} left",
     "hintGenerateFromHistoryTitle": "Lists from your history",

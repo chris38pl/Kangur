@@ -818,6 +818,7 @@
     "cancelledBadgeUntil": "План скасовано - закінчиться {{date}}",
     "cancelledRemainingLabel": "Скасовано - закінчиться через",
     "cancelledEndsOn": "до {{date}}",
+    "manualRemainingLabel": "Premium ще триває",
     "hintCreditsLow": "Залишилось {{count}} безкоштовних використань AI · Premium без ліміту",
     "hintCreditsFootnote": "AI-кредити: залишилось {{remaining}}",
     "hintGenerateFromHistoryTitle": "Списки з історії",

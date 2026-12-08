@@ -24,6 +24,7 @@ const space = (id: string, memberCount: number): Workspace => ({
   plan: "free",
   billingStatus: "none",
   currentPeriodEnd: null,
+  premiumSource: null,
   createdAt: "2026-11-29T10:00:00.000Z",
   updatedAt: "2026-11-29T10:00:00.000Z",
 });

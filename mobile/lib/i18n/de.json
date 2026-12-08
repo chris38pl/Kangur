@@ -770,6 +770,7 @@
     "cancelledBadgeUntil": "Abo gekündigt - endet am {{date}}",
     "cancelledRemainingLabel": "Gekündigt - endet in",
     "cancelledEndsOn": "bis {{date}}",
+    "manualRemainingLabel": "Premium läuft noch",
     "hintCreditsLow": "Noch {{count}} kostenlose KI-Nutzungen · Premium = unbegrenzt",
     "hintCreditsFootnote": "KI-Credits: noch {{remaining}}",
     "hintGenerateFromHistoryTitle": "Listen aus deinem Verlauf",

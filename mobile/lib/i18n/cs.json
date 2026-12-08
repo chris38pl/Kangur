@@ -818,6 +818,7 @@
     "cancelledBadgeUntil": "Plán zrušen - skončí {{date}}",
     "cancelledRemainingLabel": "Zrušeno - vyprší za",
     "cancelledEndsOn": "do {{date}}",
+    "manualRemainingLabel": "Premium ještě trvá",
     "hintCreditsLow": "Zbývá {{count}} bezplatných použití AI · Premium = bez limitu",
     "hintCreditsFootnote": "AI kredity: zbývá {{remaining}}",
     "hintGenerateFromHistoryTitle": "Seznamy z historie",
