@@ -818,6 +818,7 @@
     "cancelledBadgeUntil": "Plan anulowany - zakończy się {{date}}",
     "cancelledRemainingLabel": "Plan anulowany - wygaśnie za",
     "cancelledEndsOn": "do {{date}}",
+    "manualRemainingLabel": "Premium trwa jeszcze",
     "hintCreditsLow": "Pozostało {{count}} darmowych użyć AI · Premium = bez limitu",
     "hintCreditsFootnote": "Kredyty AI: pozostało {{remaining}}",
     "hintGenerateFromHistoryTitle": "Listy z Twojej historii",

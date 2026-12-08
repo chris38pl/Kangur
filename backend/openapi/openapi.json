@@ -245,6 +245,9 @@
             ],
             "format": "date-time"
           },
+          "premiumSource": {
+            "$ref": "#/components/schemas/PremiumSource"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -264,6 +267,7 @@
           "plan",
           "billingStatus",
           "currentPeriodEnd",
+          "premiumSource",
           "createdAt",
           "updatedAt"
         ]
@@ -292,6 +296,17 @@
           "past_due",
           "cancelled",
           "expired"
+        ]
+      },
+      "PremiumSource": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "store",
+          "manual",
+          null
         ]
       },
       "CreateWorkspaceBody": {
@@ -3316,6 +3331,9 @@
                 ],
                 "format": "date-time"
               },
+              "premiumSource": {
+                "$ref": "#/components/schemas/PremiumSource"
+              },
               "createdAt": {
                 "type": "string",
                 "format": "date-time"
@@ -3335,6 +3353,7 @@
               "plan",
               "billingStatus",
               "currentPeriodEnd",
+              "premiumSource",
               "createdAt",
               "updatedAt"
             ]

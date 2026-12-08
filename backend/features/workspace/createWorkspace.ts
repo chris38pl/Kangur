@@ -4,7 +4,7 @@ import { isWorkspaceIconId } from "@shared/workspace-icons";
 
 import { settingsLanguageFromUserLocale } from "./locale";
 import { normalizeWorkspaceName } from "./normalizeName";
-import { toWorkspaceDto, workspaceSubscriptionSelect } from "./toWorkspaceDto";
+import { toWorkspaceDto, workspaceDtoInclude } from "./toWorkspaceDto";
 import type { WorkspaceDTO } from "./schemas";
 
 export type CreateWorkspaceInput = {
@@ -45,10 +45,7 @@ export async function createWorkspace(
           },
         },
       },
-      include: {
-        subscription: { select: workspaceSubscriptionSelect },
-        _count: { select: { members: true } },
-      },
+      include: workspaceDtoInclude,
     });
     return created;
   });

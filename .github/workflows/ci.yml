@@ -77,3 +77,5 @@ jobs:
         run: pnpm test:notification-icons
       - name: A list that is gone says so (no endless skeleton)
         run: pnpm test:list-gone
+      - name: Premium given by hand is not a cancelled plan
+        run: pnpm test:premium-active

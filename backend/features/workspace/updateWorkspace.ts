@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isWorkspaceIconId } from "@shared/workspace-icons";
 
 import { normalizeWorkspaceName } from "./normalizeName";
-import { toWorkspaceDto, workspaceSubscriptionSelect } from "./toWorkspaceDto";
+import { toWorkspaceDto, workspaceDtoInclude } from "./toWorkspaceDto";
 import type { WorkspaceDTO } from "./schemas";
 
 export type UpdateWorkspaceInput = {
@@ -48,10 +48,7 @@ export async function updateWorkspace(
   const workspace = await prisma.workspace.update({
     where: { id: input.workspaceId },
     data,
-    include: {
-      subscription: { select: workspaceSubscriptionSelect },
-      _count: { select: { members: true } },
-    },
+    include: workspaceDtoInclude,
   });
 
   return toWorkspaceDto(workspace, membership.role);

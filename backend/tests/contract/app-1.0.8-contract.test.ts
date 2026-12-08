@@ -30,8 +30,11 @@ import {
   InvitationListResponseSchema,
   InvitationPreviewResponseSchema,
   InviteMemberResultSchema,
+  WorkspaceListResponseSchema,
   WorkspaceMemberListResponseSchema,
 } from "@/features/workspace/schemas";
+import { toWorkspaceDto } from "@/features/workspace/toWorkspaceDto";
+import { manualSubscriptionFields } from "@/lib/billing/manualPremium";
 import { nameWords } from "@/lib/names/words";
 
 import * as app108 from "./app-1.0.8-schemas";
@@ -178,6 +181,71 @@ test("push about a new member goes only to devices with 1.0.9", () => {
   assert.equal(deviceGetsPush("WORKSPACE_MEMBER_JOINED", "1.0.9"), true);
   assert.equal(deviceGetsPush("SHOPPING_FINISHED", "1.0.8"), true);
   assert.equal(deviceGetsPush("SHOPPING_FINISHED", null), true);
+});
+
+test("workspaces: Premium given by hand says so, and 1.0.8 still reads it as Premium", () => {
+  const household = (
+    id: string,
+    subscription: Parameters<typeof toWorkspaceDto>[0]["subscription"],
+    premiumGrants: { endsAt: Date | null; revokedAt: Date | null }[],
+  ) =>
+    toWorkspaceDto(
+      {
+        id,
+        name: `Dom ${id}`,
+        icon: "home",
+        createdByUserId: "owner",
+        createdAt: T0,
+        updatedAt: T0,
+        subscription,
+        _count: { members: 2 },
+        premiumGrants,
+      },
+      "owner",
+      T1,
+    );
+  const manual = (endsAt: Date | null) => {
+    const { status, currentPeriodEnd, productId, billingOwnerUserId, activePurchaseId } =
+      manualSubscriptionFields(endsAt);
+    return { status, currentPeriodEnd, productId, billingOwnerUserId, activePurchaseId };
+  };
+
+  const body = WorkspaceListResponseSchema.parse({
+    workspaces: [
+      household("manual-until", manual(LATER), [{ endsAt: LATER, revokedAt: null }]),
+      household("manual-forever", manual(null), [{ endsAt: null, revokedAt: null }]),
+      household(
+        "store-cancelled",
+        {
+          status: "cancelled",
+          currentPeriodEnd: LATER,
+          productId: "PREMIUM_MONTHLY",
+          billingOwnerUserId: "owner",
+          activePurchaseId: "purchase-1",
+        },
+        [],
+      ),
+      household("manual-ended", manual(T0), [{ endsAt: T0, revokedAt: null }]),
+      household("free", null, []),
+    ],
+  });
+  assert.deepEqual(
+    body.workspaces.map((w) => [w.billingStatus, w.premiumSource]),
+    [
+      ["cancelled", "manual"],
+      ["active", "manual"],
+      ["cancelled", "store"],
+      ["expired", null],
+      ["none", null],
+    ],
+  );
+
+  const parsed = app108.WorkspaceListSchema.parse(body);
+  assert.deepEqual(
+    parsed.workspaces.map((w) => w.plan),
+    ["premium", "premium", "premium", "free", "free"],
+  );
+  assert.equal("premiumSource" in parsed.workspaces[0]!, false);
 });
 
 test("me: new fields do not disturb 1.0.8", () => {

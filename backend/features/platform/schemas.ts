@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 
+import { PremiumSourceSchema } from "@/features/workspace/schemas";
+
 extendZodWithOpenApi(z);
 
 export const PlatformStatusSchema = z
@@ -186,6 +188,7 @@ export const PlatformWorkspaceDetailResponseSchema = z
         "expired",
       ]),
       currentPeriodEnd: z.string().datetime().nullable(),
+      premiumSource: PremiumSourceSchema.nullable(),
       createdAt: z.string().datetime(),
       updatedAt: z.string().datetime(),
     }),

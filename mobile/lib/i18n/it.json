@@ -770,6 +770,7 @@
     "cancelledBadgeUntil": "Piano annullato - termina il {{date}}",
     "cancelledRemainingLabel": "Annullato - scade tra",
     "cancelledEndsOn": "fino al {{date}}",
+    "manualRemainingLabel": "Premium dura ancora",
     "hintCreditsLow": "{{count}} usi AI gratuiti rimasti · Premium = illimitato",
     "hintCreditsFootnote": "Crediti AI: {{remaining}} rimasti",
     "hintGenerateFromHistoryTitle": "Liste dalla cronologia",
