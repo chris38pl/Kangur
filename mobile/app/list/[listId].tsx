@@ -10,7 +10,7 @@ import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import { openSettings } from "expo-linking";
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
   Alert,
@@ -107,7 +107,15 @@ import {
   useShoppingItems,
   useUpdateShoppingItem,
 } from "@/features/shopping-item/useShoppingItems";
-import { getShoppingList } from "@/features/shopping-list/api";
+import {
+  isFinalListError,
+  listAvailability,
+} from "@/features/shopping-list/list-availability";
+import { ListUnavailableNotice } from "@/features/shopping-list/list-unavailable-notice";
+import {
+  listErrorCode,
+  useListForScreen,
+} from "@/features/shopping-list/useListForScreen";
 import { ComposerTabs, type ComposerTab } from "@/features/shopping-list/composer-tabs";
 import { useFinishListFlow } from "@/features/shopping-list/use-finish-list";
 import { CreateListOptionRow } from "@/features/shopping-list/create-list-option-row";
@@ -656,23 +664,14 @@ export default function ShoppingListScreen() {
     }
   }, [keyboardHeight, scheduleComposerScroll]);
 
-  const listQuery = useQuery({
-    queryKey: ["shopping-list", listId, "allow-archived"],
-    enabled: Boolean(isSignedIn) && typeof listId === "string",
-    retry: (failureCount, error) => {
-      if (error instanceof ApiClientError && error.code === "NOT_FOUND") {
-        return false;
-      }
-      return failureCount < 2;
-    },
-    queryFn: async () => {
-      const token = await getToken();
-      if (!token || typeof listId !== "string") {
-        throw new Error("Missing auth token or list id");
-      }
-      return getShoppingList(token, listId, { allowArchived: true });
-    },
-  });
+  const listQuery = useListForScreen(
+    typeof listId === "string" ? listId : null,
+  );
+  const listErrorCodeNow = listQuery.isError
+    ? listErrorCode(listQuery.error)
+    : null;
+  /** Deleted, household left, or past the Free history limit: nothing more to load. */
+  const listFinal = isFinalListError(listErrorCodeNow);
 
   const historySuggest = useSuggestFromHistory({
     workspaceId: listQuery.data?.workspaceId ?? null,
@@ -723,10 +722,13 @@ export default function ShoppingListScreen() {
 
   useListRealtime(typeof listId === "string" ? listId : null, {
     workspaceId: listQuery.data?.workspaceId ?? null,
+    enabled: !listFinal,
   });
+  // Products wait for the list (History lists ask with allowArchived). A list that is
+  // gone has none to ask for: the screen must not wait for them (owner, 8 XII 2026).
   const itemsQuery = useShoppingItems(
     typeof listId === "string" ? listId : null,
-    Boolean(isSignedIn) && !listQuery.isError && listQuery.isSuccess,
+    Boolean(isSignedIn) && listQuery.data !== undefined && !listFinal,
     { allowArchived: listQuery.data?.status === "archived" },
   );
   const createItem = useCreateShoppingItem(
@@ -1093,11 +1095,26 @@ export default function ShoppingListScreen() {
     applyMutation.isPending,
   ]);
 
-  const isPending = listQuery.isPending || itemsQuery.isPending;
-  const listMissing =
-    listQuery.isError &&
-    listQuery.error instanceof ApiClientError &&
-    listQuery.error.code === "NOT_FOUND";
+  const availability = listAvailability({
+    status: listQuery.status,
+    errorCode: listErrorCodeNow,
+    hasList: listQuery.data !== undefined,
+    itemsPending: itemsQuery.isPending,
+  });
+  const isPending = availability === "loading";
+  const unavailableKind =
+    availability === "gone" ||
+    availability === "locked" ||
+    availability === "failed"
+      ? availability
+      : null;
+  const listUnavailable = unavailableKind !== null;
+
+  useEffect(() => {
+    if (availability !== "gone") return;
+    // Start may still show the list from its cache: refresh it there too.
+    void queryClient.invalidateQueries({ queryKey: ["shopping-lists"] });
+  }, [availability, queryClient]);
 
   useEffect(() => {
     if (typeof listId !== "string") return;
@@ -1106,12 +1123,12 @@ export default function ShoppingListScreen() {
 
   useEffect(() => {
     if (typeof listId !== "string") return;
-    if (isPending) return;
+    if (availability !== "ready") return;
     perfEnd("list.open", {
       id: listId,
       warm: Boolean(itemsQuery.dataUpdatedAt && !itemsQuery.isFetching),
     });
-  }, [listId, isPending, itemsQuery.dataUpdatedAt, itemsQuery.isFetching]);
+  }, [listId, availability, itemsQuery.dataUpdatedAt, itemsQuery.isFetching]);
 
   const goHome = () => {
     goRoot();
@@ -1989,7 +2006,7 @@ export default function ShoppingListScreen() {
 
             {isPending ? (
               <ListHeaderTitleSkeleton />
-            ) : (
+            ) : listUnavailable ? null : (
               <Pressable
                 onPress={() => setRenameOpen(true)}
                 disabled={!listQuery.data || isFinishedList}
@@ -2052,51 +2069,13 @@ export default function ShoppingListScreen() {
           loading={isPending}
           skeleton={<ListDetailSkeleton />}
         >
-        {listMissing || listQuery.isError ? (
-          <View
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              paddingVertical: spacing[16],
-              paddingHorizontal: spacing[4],
-            }}
-          >
-            <Text
-              style={{
-                ...typography.title,
-                color: theme.text,
-                textAlign: "center",
-              }}
-            >
-              {t("list.missingTitle")}
-            </Text>
-            <Text
-              style={{
-                ...typography.body,
-                color: theme.textMuted,
-                textAlign: "center",
-                marginTop: spacing[2],
-              }}
-            >
-              {t("list.missingBody")}
-            </Text>
-            <Pressable
-              onPress={goHome}
-              style={{
-                marginTop: spacing[6],
-                alignSelf: "stretch",
-                backgroundColor: theme.primary,
-                borderRadius: radius.full,
-                paddingVertical: spacing[4],
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ ...typography.label, color: theme.onPrimary }}>
-                {t("invite.goHome")}
-              </Text>
-            </Pressable>
-          </View>
+        {unavailableKind ? (
+          <ListUnavailableNotice
+            kind={unavailableKind}
+            onHome={goHome}
+            onRetry={() => void listQuery.refetch()}
+            retrying={listQuery.isFetching}
+          />
         ) : (
           <>
             <ComposerTabs
@@ -2778,7 +2757,7 @@ export default function ShoppingListScreen() {
         </LoadingTransition>
         </NestableScreenScroll>
 
-        {startTipVisible && !hideStickyForComposer && footerHeight > 0 ? (
+        {startTipVisible && !listUnavailable && !hideStickyForComposer && footerHeight > 0 ? (
           <View
             accessibilityViewIsModal
             style={{
@@ -2813,7 +2792,8 @@ export default function ShoppingListScreen() {
           </View>
         ) : null}
 
-        {!hideStickyForComposer ? (
+        {/* Nothing to shop from a list that is gone: no "Zacznij zakupy". */}
+        {!hideStickyForComposer && !listUnavailable ? (
         <View
           onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
           style={{

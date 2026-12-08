@@ -75,3 +75,5 @@ jobs:
         run: pnpm test:invites
       - name: Notification panel icons
         run: pnpm test:notification-icons
+      - name: A list that is gone says so (no endless skeleton)
+        run: pnpm test:list-gone
