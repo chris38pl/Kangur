@@ -33,6 +33,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:marketing
       - run: pnpm test:unit
+      - name: Admin panel numbers and labels
+        run: pnpm test:admin
       - name: Names, invitations and the app 1.0.8 contract
         run: pnpm test:invites
       - env:
