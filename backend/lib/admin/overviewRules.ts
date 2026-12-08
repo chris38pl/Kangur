@@ -303,6 +303,11 @@ export function warsawTime(at: Date): string {
   return WARSAW_TIME.format(at);
 }
 
+/** "Stan na wt 8 XII, 8:12." for the tables, where the account switch is in sight. */
+export function stateTime(now: Date): string {
+  return `Stan na ${dayLong(warsawDay(now))}, ${warsawTime(now)}.`;
+}
+
 /** "Stan na wt 8 XII, 8:12, bez kont testowych i Twoich." */
 export function stateSentence(now: Date, includeTagged: boolean): string {
   const scope = includeTagged ? "z kontami testowymi i Twoimi" : "bez kont testowych i Twoich";

@@ -1,41 +1,112 @@
 import type { Metadata } from "next";
 
+import { EventsTable, PeopleTable } from "@/components/admin/AdminTables";
 import { OverviewBoard } from "@/components/admin/OverviewBoard";
 import { PresenceCard } from "@/components/admin/PresenceCard";
+import { MoreLink, TableCard } from "@/components/admin/TableParts";
 import { requireAdminPage } from "@/features/admin/auth";
+import { listEvents } from "@/features/admin/events";
 import { getOverviewSeries } from "@/features/admin/overview";
+import { loadPeople } from "@/features/admin/people";
 import { getPresence } from "@/features/admin/presence";
-import { stateSentence } from "@/lib/admin/overviewRules";
+import { eventsHref, eventView } from "@/lib/admin/eventRules";
+import type { TaggedFilter } from "@/lib/admin/listParams";
+import { addDays, stateSentence, warsawDay } from "@/lib/admin/overviewRules";
 import { INCLUDE_TAGGED_PARAM, readIncludeTagged } from "@/lib/admin/paths";
+import {
+  accountsCount,
+  hiddenAccountsSentence,
+  peopleHref,
+  personView,
+  readPeopleQuery,
+  selectPeople,
+} from "@/lib/admin/peopleRules";
 
 import { refreshPresence } from "./actions";
 
 export const metadata: Metadata = { title: "Przegląd" };
+
+/** Rows in the previews; the full tables are one click away. */
+const PREVIEW_EVENTS = 8;
+const PREVIEW_PEOPLE = 7;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function AdminOverviewPage({ searchParams }: { searchParams: SearchParams }) {
   await requireAdminPage();
   const includeTagged = readIncludeTagged((await searchParams)[INCLUDE_TAGGED_PARAM]);
+  const tagged: TaggedFilter = includeTagged ? "show" : "hide";
   const now = new Date();
-  const [series, presence] = await Promise.all([
+  const [series, presence, recent, people] = await Promise.all([
     getOverviewSeries(now, includeTagged),
     getPresence(now, includeTagged),
+    listEvents({
+      kind: null,
+      tagged,
+      before: null,
+      since: addDays(warsawDay(now), -1),
+      limit: PREVIEW_EVENTS,
+    }),
+    loadPeople(now),
   ]);
+  const peopleQuery = { ...readPeopleQuery({}), tagged };
+  const topPeople = selectPeople(people, peopleQuery, PREVIEW_PEOPLE);
 
   return (
-    <OverviewBoard
-      data={series}
-      stateLine={stateSentence(now, includeTagged)}
-      includeTagged={includeTagged}
-      presence={
-        <PresenceCard
-          key={String(includeTagged)}
-          initial={presence}
-          includeTagged={includeTagged}
-          refresh={refreshPresence}
-        />
-      }
-    />
+    <>
+      <OverviewBoard
+        data={series}
+        stateLine={stateSentence(now, includeTagged)}
+        includeTagged={includeTagged}
+        presence={
+          <PresenceCard
+            key={String(includeTagged)}
+            initial={presence}
+            includeTagged={includeTagged}
+            refresh={refreshPresence}
+          />
+        }
+      />
+
+      <TableCard
+        id="adm-recent-title"
+        title="Co się działo"
+        note="Dziś i wczoraj, najnowsze na górze. Same liczby, bez nazw list i produktów."
+        action={
+          <MoreLink href={eventsHref({ kind: null, tagged, before: null })}>Cała aktywność</MoreLink>
+        }
+        footer={
+          recent.more ? (
+            <span className="adm-muted">
+              {PREVIEW_EVENTS} najnowszych. Resztę pokazuje cała aktywność.
+            </span>
+          ) : undefined
+        }
+      >
+        {recent.rows.length === 0 ? (
+          <p className="adm-muted adm-empty">Dziś i wczoraj nic się nie działo.</p>
+        ) : (
+          <EventsTable rows={recent.rows.map((row) => eventView(row, now))} />
+        )}
+      </TableCard>
+
+      <TableCard
+        id="adm-people-preview-title"
+        title="Ludzie"
+        note="Ostatnio w aplikacji, najnowsi na górze."
+        action={
+          <MoreLink href={peopleHref(peopleQuery)}>
+            Wszyscy, {accountsCount(topPeople.accounts)}
+          </MoreLink>
+        }
+        footer={
+          topPeople.hiddenTagged > 0 ? (
+            <span className="adm-muted">{hiddenAccountsSentence(topPeople.hiddenTagged)}</span>
+          ) : undefined
+        }
+      >
+        <PeopleTable rows={topPeople.rows.map((row) => personView(row, now))} />
+      </TableCard>
+    </>
   );
 }
