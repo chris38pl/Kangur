@@ -488,6 +488,8 @@ Brak root `package.json` / pnpm workspace / `packages/`.
 
 **Panel admina (od XII 2026):** `User.accountTag` (regular, own, test, store_review; kto i kiedy zmienił), „ostatnio w aplikacji” `User.lastSeenAt`, `lastSeenPlatform`, `lastSeenAppVersion` (zapis w `requireUser` najwyżej co 2 minuty, `lib/auth/lastSeen.ts`, bez zmiany `updatedAt`), `UserActivityDay` (osoba i dzień użycia, Europe/Warsaw), `PremiumGrant` (ręczne Premium: kto, kiedy, notatka, do kiedy, odebranie). O Premium nadal decyduje `Subscription`; ręczne nie ma `activePurchaseId`.
 
+**Strona panelu (etap 1, XII 2026):** `/admin` na getkangur.com, własny root layout (`app/admin`), logowanie Clerk w przeglądarce tylko pod `/admin` (`clerkMiddleware` w `proxy.ts`; API aplikacji zostaje przy tokenach Bearer, strona www bez ciasteczek), wejście tylko dla `platformRole` ADMIN (`features/admin/auth.ts`). Przegląd: 5 liczb z wykresem 28 dni (`features/admin/overview.ts`, reguły w `lib/admin/overviewRules.ts`), „Teraz w aplikacji” odświeżane co 30 s (`features/admin/presence.ts`), wyszukiwarka osób i domów. Domyślnie bez kont oznaczonych (`?testowe=1` je dodaje).
+
 **TODO w schema:** workspace domain events jeszcze nie modelowane.
 
 ### 7.6 Authentication & authorization

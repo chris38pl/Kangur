@@ -491,6 +491,8 @@ Platform: `User.platformRole` (`USER` | `ADMIN`). Platform Console, Workspace br
 
 Admin panel data (since 2026-12): `User.accountTag` (`regular` | `own` | `test` | `store_review`, with who and when) keeps own, test and store review accounts out of the business numbers. `requireUser` writes `User.lastSeenAt`, `lastSeenPlatform` (from the User-Agent) and `lastSeenAppVersion` (from `X-Kangur-App-Version`) at most every 2 minutes per person, in plain SQL so `updatedAt` stays as it is, plus one `UserActivityDay` row per person and day (Europe/Warsaw). `PremiumGrant` records Premium given by hand (who, when, note, end date, revocation); `Subscription` still decides entitlement, and a manual one has no `activePurchaseId`.
 
+Admin panel page (since 2026-12): `/admin` is a web page with its own root layout (`app/admin`). Only `/admin` paths run Clerk's web session (`clerkMiddleware` in `proxy.ts`): the app API keeps bearer tokens and site pages set no cookie. Pages and server actions check `platformRole` ADMIN in `features/admin/auth.ts`. Numbers come from existing tables in Warsaw days (`features/admin/activity.ts`, `overview.ts`, `presence.ts`; pure rules in `lib/admin`, `pnpm test:admin`) and leave out accounts tagged own, test or store review unless `?testowe=1`.
+
 ### Platform Admin Bootstrap
 
 `platformRole` defaults to `USER`. This is **environment configuration**, not app seed data.

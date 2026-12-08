@@ -1,5 +1,7 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
+import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server";
 
+import { isAdminPath } from "@/lib/admin/paths";
 import { corsHeaders, isOriginAllowed } from "@/lib/cors";
 import {
   MARKETING_LOCALE_COOKIE,
@@ -37,9 +39,20 @@ function isSameOrigin(request: NextRequest): boolean {
   }
 }
 
-export function proxy(request: NextRequest) {
+/**
+ * The admin panel signs in with a Clerk web session. The app's API keeps its bearer tokens
+ * (lib/auth), and the site runs no Clerk: its pages set no cookie and stay cacheable.
+ */
+const adminSession = clerkMiddleware();
+
+export function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
   const origin = request.headers.get("origin");
+
+  // Before the site's language routing, which would send /admin to /pl/admin.
+  if (isAdminPath(pathname)) {
+    return adminSession(request, event);
+  }
 
   if (pathname.startsWith("/api")) {
     if (request.method === "OPTIONS") {
