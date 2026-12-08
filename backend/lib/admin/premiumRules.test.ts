@@ -32,6 +32,7 @@ function grant(overrides: Partial<GrantRecord> = {}): GrantRecord {
     note: null,
     revokedAt: null,
     grantedBy: ADMIN,
+    grantedByName: null,
     revokedBy: null,
     ...overrides,
   };
@@ -139,6 +140,31 @@ test("a grant written before the panel says so", () => {
     NOW,
   );
   assert.equal(panel.kind === "manual" && panel.detail, "Przyznane 3 XII, przed panelem.");
+});
+
+test("a grant written in SQL by a named helper shows that name", () => {
+  const byName = grant({ grantedBy: null, grantedByName: "Claude Code" });
+  const panel = premiumPanel({ name: "Dom", plan: "manual", planEnds: null, grants: [byName] }, NOW);
+  assert.equal(panel.kind === "manual" && panel.detail, "Przyznane 3 XII, Claude Code.");
+
+  const [entry] = premiumHistory({ createdAt: NOW, creator: null, grants: [byName], purchases: [] }, NOW).filter(
+    (row) => row.key === "grant:g1",
+  );
+  assert.equal(entry?.who, "Claude Code");
+  assert.equal(entry?.whoId, null);
+  assert.equal(entry?.note, "Wpisane przed panelem");
+
+  // A panel account wins over a name, and a blank name counts as none.
+  const both = grant({ grantedByName: "Claude Code" });
+  const mine = premiumHistory({ createdAt: NOW, creator: null, grants: [both], purchases: [] }, NOW).find(
+    (row) => row.key === "grant:g1",
+  );
+  assert.equal(mine?.who, "Ola K.");
+  const blank = premiumPanel(
+    { name: "Dom", plan: "manual", planEnds: null, grants: [grant({ grantedBy: null, grantedByName: "  " })] },
+    NOW,
+  );
+  assert.equal(blank.kind === "manual" && blank.detail, "Przyznane 3 XII, przed panelem.");
 });
 
 test("a store purchase turns the form off and says why", () => {

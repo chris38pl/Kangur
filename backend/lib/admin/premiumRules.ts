@@ -139,8 +139,16 @@ export type GrantRecord = {
   revokedAt: Date | null;
   /** Null for grants written in SQL before the panel. */
   grantedBy: PersonRef | null;
+  /** Who granted it when no panel account did ("Claude Code"). */
+  grantedByName: string | null;
   revokedBy: PersonRef | null;
 };
+
+/** The person who granted it, the name written with it, or null when nobody is known. */
+function granterName(grant: GrantRecord): string | null {
+  if (grant.grantedBy) return personName(grant.grantedBy);
+  return grant.grantedByName?.trim() || null;
+}
 
 /** The newest grant still in force, if any. */
 export function grantNowInForce(grants: readonly GrantRecord[], now: Date): GrantRecord | null {
@@ -168,7 +176,7 @@ function withStop(text: string): string {
 
 /** "Przyznane 3 XII, Ola K. Notatka: za opinie." */
 function grantDetail(grant: GrantRecord, now: Date): string {
-  const by = grant.grantedBy ? personName(grant.grantedBy) : "przed panelem";
+  const by = granterName(grant) ?? "przed panelem";
   const base = withStop(`Przyznane ${dateLabel(grant.createdAt, now)}, ${by}`);
   return grant.note ? `${base} Notatka: ${withStop(grant.note)}` : base;
 }
@@ -262,6 +270,7 @@ export function premiumHistory(
       what: `Ręczne Premium, ${grantEndLabel(grant.endsAt, now)}`,
       note: grant.note ? `Notatka: ${grant.note}` : grant.grantedBy ? "" : "Wpisane przed panelem",
       ...by(grant.grantedBy),
+      ...(grant.grantedBy ? {} : { who: granterName(grant) ?? "" }),
     });
     if (grant.revokedAt) {
       entries.push({

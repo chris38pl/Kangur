@@ -315,6 +315,8 @@ model PremiumGrant {
   workspaceId     String
   /** Null for grants written in SQL before the admin panel. */
   grantedByUserId String?
+  /** Who granted it when no panel account did, e.g. "Claude Code" for a grant written in SQL. */
+  grantedByName   String?
   /** Seen only by admins. */
   note            String?
   /** Null: no end date. */

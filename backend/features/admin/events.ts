@@ -176,7 +176,7 @@ const PURCHASES = Prisma.sql`
 const GRANTS = Prisma.sql`
   SELECT 'grant:' || g."id" AS key, g."createdAt" AS at, 'grant_created' AS type,
     g."grantedByUserId" AS actor_id, NULL::text AS subject_id, w."name" AS household, w."id" AS household_id,
-    jsonb_build_object('endsAt', g."endsAt", 'note', g."note") AS data
+    jsonb_build_object('endsAt', g."endsAt", 'note', g."note", 'by', g."grantedByName") AS data
   FROM "PremiumGrant" g JOIN "Workspace" w ON w."id" = g."workspaceId"`;
 
 const REVOKES = Prisma.sql`
