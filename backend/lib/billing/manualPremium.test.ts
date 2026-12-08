@@ -6,6 +6,7 @@ import {
   manualSubscriptionFields,
   MANUAL_FEATURE_SET,
   MANUAL_PRODUCT_ID,
+  premiumSource,
   storeUpdateKeepsManual,
 } from "./manualPremium.ts";
 
@@ -51,4 +52,48 @@ test("a store purchase that gives Premium always wins", () => {
 test("a store purchase that gives no Premium leaves a grant in force in place", () => {
   assert.equal(storeUpdateKeepsManual(false, true), true);
   assert.equal(storeUpdateKeepsManual(false, false), false);
+});
+
+test("Premium given by hand is manual for the app, with or without an end", () => {
+  assert.equal(
+    premiumSource({ isPremium: true, activePurchaseId: null, grantInForce: true }),
+    "manual",
+  );
+});
+
+test("Premium from a purchase is store, even with a grant still in force", () => {
+  assert.equal(
+    premiumSource({ isPremium: true, activePurchaseId: "purchase-1", grantInForce: false }),
+    "store",
+  );
+  assert.equal(
+    premiumSource({ isPremium: true, activePurchaseId: "purchase-1", grantInForce: true }),
+    "store",
+  );
+});
+
+test("a row without a purchase and without a grant in force is not manual", () => {
+  // A purchase deleted later leaves no activePurchaseId behind.
+  assert.equal(
+    premiumSource({ isPremium: true, activePurchaseId: null, grantInForce: false }),
+    "store",
+  );
+});
+
+test("a household on Free has no source", () => {
+  // No subscription, a Stripe customer shell, or manual Premium past its end.
+  assert.equal(
+    premiumSource({ isPremium: false, activePurchaseId: null, grantInForce: false }),
+    null,
+  );
+  // A purchase that ended.
+  assert.equal(
+    premiumSource({ isPremium: false, activePurchaseId: "purchase-1", grantInForce: false }),
+    null,
+  );
+  // The subscription decides Premium, not the grant.
+  assert.equal(
+    premiumSource({ isPremium: false, activePurchaseId: null, grantInForce: true }),
+    null,
+  );
 });

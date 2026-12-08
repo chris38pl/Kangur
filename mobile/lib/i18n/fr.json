@@ -770,6 +770,7 @@
     "cancelledBadgeUntil": "Abonnement annulé - se termine le {{date}}",
     "cancelledRemainingLabel": "Annulé - expire dans",
     "cancelledEndsOn": "jusqu’au {{date}}",
+    "manualRemainingLabel": "Premium dure encore",
     "hintCreditsLow": "{{count}} usages IA gratuits restants · Premium = illimité",
     "hintCreditsFootnote": "Crédits IA : {{remaining}} restants",
     "hintGenerateFromHistoryTitle": "Listes depuis l'historique",

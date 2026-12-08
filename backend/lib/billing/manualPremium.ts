@@ -45,6 +45,26 @@ export function manualSubscriptionFields(endsAt: Date | null): ManualSubscriptio
 }
 
 /**
+ * Where a household's Premium comes from, for the app (WorkspaceDTO.premiumSource): store
+ * (a purchase in App Store, Google Play or Stripe) or manual (given by hand). Null on Free.
+ */
+export type PremiumSource = "store" | "manual";
+
+/**
+ * Manual only with no purchase on the subscription and a grant in force. A row without a
+ * purchase is not enough: a Stripe customer shell and a purchase deleted later also have
+ * none. A purchase that gives Premium always wins, as in storeUpdateKeepsManual.
+ */
+export function premiumSource(facts: {
+  isPremium: boolean;
+  activePurchaseId: string | null;
+  grantInForce: boolean;
+}): PremiumSource | null {
+  if (!facts.isPremium) return null;
+  return facts.activePurchaseId === null && facts.grantInForce ? "manual" : "store";
+}
+
+/**
  * Whether a store update leaves Premium given by hand in place. A purchase that gives
  * Premium always wins. One that does not (expired, refunded, in billing retry) must not end
  * a grant that is still in force: the app's silent restore on the Premium screen refreshes

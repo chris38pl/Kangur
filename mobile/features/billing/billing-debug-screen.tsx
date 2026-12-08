@@ -252,6 +252,7 @@ export function BillingDebugScreen() {
                     plan: activeWorkspace.plan,
                     status: activeWorkspace.billingStatus,
                     periodEnd: activeWorkspace.currentPeriodEnd,
+                    source: activeWorkspace.premiumSource,
                   },
                   null,
                   2,

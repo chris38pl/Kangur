@@ -818,6 +818,7 @@
     "cancelledBadgeUntil": "План отменён - закончится {{date}}",
     "cancelledRemainingLabel": "Отменён - истечёт через",
     "cancelledEndsOn": "до {{date}}",
+    "manualRemainingLabel": "Premium ещё длится",
     "hintCreditsLow": "Осталось {{count}} бесплатных использований AI · Premium без лимита",
     "hintCreditsFootnote": "AI-кредиты: осталось {{remaining}}",
     "hintGenerateFromHistoryTitle": "Списки из истории",

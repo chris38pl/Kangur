@@ -16,6 +16,15 @@ export const WorkspaceBillingStatusSchema = z
   .enum(["none", "active", "trialing", "past_due", "cancelled", "expired"])
   .openapi("WorkspaceBillingStatus");
 
+/**
+ * store: bought in App Store, Google Play or with Stripe. manual: given by hand in the admin
+ * panel, with no purchase (lib/billing/manualPremium.ts). Manual Premium with an end has
+ * billingStatus `cancelled` until then, so an app must not read it as a cancelled plan.
+ */
+export const PremiumSourceSchema = z
+  .enum(["store", "manual"])
+  .openapi("PremiumSource");
+
 export const WorkspaceDTOSchema = z
   .object({
     id: z.string(),
@@ -27,6 +36,8 @@ export const WorkspaceDTOSchema = z
     plan: WorkspacePlanSchema,
     billingStatus: WorkspaceBillingStatusSchema,
     currentPeriodEnd: z.string().datetime().nullable(),
+    /** Where Premium comes from; null on Free. Read from app 1.0.11, older apps ignore it. */
+    premiumSource: PremiumSourceSchema.nullable(),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
   })

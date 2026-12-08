@@ -20,6 +20,12 @@ export const WorkspaceSchema = z.object({
     .enum(["none", "active", "trialing", "past_due", "cancelled", "expired"])
     .default("none"),
   currentPeriodEnd: z.string().nullable().optional().default(null),
+  /**
+   * Where Premium comes from. "manual": given by hand, with no purchase, so there is nothing
+   * to manage or cancel; with an end its billingStatus is "cancelled" until then. Null on
+   * Free, from a server before 1.0.11 and for a value this app does not know.
+   */
+  premiumSource: z.enum(["store", "manual"]).nullable().catch(null),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
