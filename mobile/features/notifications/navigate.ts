@@ -52,14 +52,15 @@ export function navigateFromNotification(
         goRoot();
         return;
       }
+      // listId too: when the list is gone the server drops the notification, and the
+      // screen still says "Tej listy już nie ma" for a push tapped later (8 XII 2026).
+      const q = new URLSearchParams({ notificationId: notification.id, listId });
       if (payload.screen === "finish") {
-        const q = new URLSearchParams({ notificationId: notification.id });
         router.replace(
           `/notification/shopping-finished?${q.toString()}` as never,
         );
         return;
       }
-      const q = new URLSearchParams({ notificationId: notification.id });
       router.replace(
         `/notification/shopping-started?${q.toString()}` as never,
       );
@@ -67,6 +68,9 @@ export function navigateFromNotification(
     }
     case "LIST": {
       const q = new URLSearchParams({ notificationId: notification.id });
+      if (typeof payload.listId === "string" && payload.listId) {
+        q.set("listId", payload.listId);
+      }
       router.replace(`/notification/list-created?${q.toString()}` as never);
       return;
     }
