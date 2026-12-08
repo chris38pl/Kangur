@@ -67,6 +67,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: When to ask for notifications, push errors
         run: pnpm test:push-permission
+      - name: What a tapped notification opens
+        run: pnpm test:notification-open
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Invitation and site links, the Space screen, lists from a newer server
