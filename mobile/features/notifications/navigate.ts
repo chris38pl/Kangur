@@ -1,7 +1,11 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 
+import type { Workspace } from "@/features/workspace/schemas";
+import { setActiveWorkspaceId } from "@/features/workspace/useActiveWorkspace";
 import { goRoot } from "@/lib/navigation";
 
+import { joinedSpaceTarget, type JoinedSpaceTarget } from "./notification-open";
 import type { AppNotification } from "./schemas";
 
 type AppRouter = ReturnType<typeof useRouter>;
@@ -14,12 +18,17 @@ type AppRouter = ReturnType<typeof useRouter>;
 export function navigateFromNotification(
   router: AppRouter,
   notification: AppNotification,
+  queryClient: QueryClient,
 ): void {
   const payload = (notification.payload ?? {}) as Record<string, unknown>;
 
-  // Someone joined with an invitation: the members list shows them.
-  if (notification.type === "WORKSPACE_MEMBER_JOINED") {
-    router.replace("/(tabs)/workspace" as never);
+  // Someone joined with an invitation: the member list of that space shows them.
+  const joined = joinedSpaceTarget(
+    notification,
+    queryClient.getQueryData<Workspace[]>(["workspaces"]),
+  );
+  if (joined) {
+    void openJoinedSpace(router, queryClient, joined);
     return;
   }
 
@@ -43,14 +52,15 @@ export function navigateFromNotification(
         goRoot();
         return;
       }
+      // listId too: when the list is gone the server drops the notification, and the
+      // screen still says "Tej listy już nie ma" for a push tapped later (8 XII 2026).
+      const q = new URLSearchParams({ notificationId: notification.id, listId });
       if (payload.screen === "finish") {
-        const q = new URLSearchParams({ notificationId: notification.id });
         router.replace(
           `/notification/shopping-finished?${q.toString()}` as never,
         );
         return;
       }
-      const q = new URLSearchParams({ notificationId: notification.id });
       router.replace(
         `/notification/shopping-started?${q.toString()}` as never,
       );
@@ -58,6 +68,9 @@ export function navigateFromNotification(
     }
     case "LIST": {
       const q = new URLSearchParams({ notificationId: notification.id });
+      if (typeof payload.listId === "string" && payload.listId) {
+        q.set("listId", payload.listId);
+      }
       router.replace(`/notification/list-created?${q.toString()}` as never);
       return;
     }
@@ -67,6 +80,26 @@ export function navigateFromNotification(
     default:
       goRoot();
   }
+}
+
+/** The Space screen of the space someone joined, made active first; Start if the user left it. */
+async function openJoinedSpace(
+  router: AppRouter,
+  queryClient: QueryClient,
+  target: JoinedSpaceTarget,
+): Promise<void> {
+  if (target.kind === "start") {
+    goRoot();
+    return;
+  }
+  if (target.workspaceId) {
+    try {
+      await setActiveWorkspaceId(queryClient, target.workspaceId);
+    } catch {
+      // Phone storage failed: the Space screen still opens.
+    }
+  }
+  router.replace("/(tabs)/workspace" as never);
 }
 
 export function iconForNotification(notification: AppNotification): string {

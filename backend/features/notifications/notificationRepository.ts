@@ -93,4 +93,16 @@ export const notificationRepository = {
       data: { status: "READ", readAt: new Date() },
     });
   },
+
+  /** Hides notifications from the list and the unread count for good. */
+  async archive(userId: string, notificationIds: readonly string[]) {
+    return prisma.notification.updateMany({
+      where: {
+        id: { in: [...notificationIds] },
+        recipientUserId: userId,
+        archivedAt: null,
+      },
+      data: { archivedAt: new Date() },
+    });
+  },
 };
