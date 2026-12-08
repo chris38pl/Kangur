@@ -93,7 +93,7 @@ export function NotificationCenterScreen() {
     if (notification.status === "UNREAD") {
       markRead.mutate(notification.id);
     }
-    navigateFromNotification(router, notification);
+    navigateFromNotification(router, notification, queryClient);
   };
 
   return (

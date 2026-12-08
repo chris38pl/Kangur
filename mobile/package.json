@@ -28,6 +28,7 @@
     "test:invites": "node --test --experimental-strip-types --import ./scripts/node-test-register.mjs lib/invite/invite-links.test.ts lib/invite/app-links-config.test.ts features/workspace/invite-contract.test.ts features/workspace/member-refresh.test.ts features/workspace/workspace-edit.test.ts lib/site-links.test.ts",
     "test:workspace-removal": "node --test --experimental-strip-types features/workspace/workspace-removal.test.ts",
     "test:notification-icons": "node --test --experimental-strip-types --import ./scripts/node-test-register.mjs features/notifications/notification-icon-kind.test.ts",
+    "test:notification-open": "node --test --experimental-strip-types features/notifications/notification-open.test.ts",
     "test:install-referrer": "node --test --experimental-strip-types lib/analytics/install-referrer-parse.test.ts",
     "test:analytics": "node --test --experimental-strip-types lib/analytics/product-events.test.ts",
     "test:onboarding": "node --test --experimental-strip-types features/onboarding/seen-hints.test.ts",
