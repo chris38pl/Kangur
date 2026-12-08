@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { requireAdminPage } from "@/features/admin/auth";
 import { normalizeQuery, searchPanel, SEARCH_MIN_LENGTH } from "@/features/admin/search";
+import { householdHref, personHref } from "@/lib/admin/cardRules";
 import { plural } from "@/lib/admin/overviewRules";
 
 export const metadata: Metadata = { title: "Szukaj" };
@@ -58,7 +60,9 @@ export default async function AdminSearchPage({ searchParams }: { searchParams: 
                             </span>
                             <span className="adm-person">
                               <span className="adm-person-name">
-                                {person.name}
+                                <Link href={personHref(person.id)} className="adm-name-link">
+                                  {person.name}
+                                </Link>
                                 {person.tag ? <span className="adm-tag">{person.tag}</span> : null}
                               </span>
                               <span className="adm-person-meta">{person.email}</span>
@@ -97,7 +101,11 @@ export default async function AdminSearchPage({ searchParams }: { searchParams: 
                   <tbody>
                     {result.homes.map((home) => (
                       <tr key={home.id}>
-                        <td style={{ paddingLeft: 0, fontWeight: 500 }}>{home.name}</td>
+                        <td style={{ paddingLeft: 0, fontWeight: 500 }}>
+                          <Link href={householdHref(home.id)} className="adm-name-link">
+                            {home.name}
+                          </Link>
+                        </td>
                         <td className="num">{home.members}</td>
                         <td className="num">{home.lists}</td>
                         <td style={{ color: "#3f4946" }}>{home.premium}</td>
