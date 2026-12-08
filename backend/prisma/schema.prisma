@@ -149,6 +149,16 @@ enum FeedbackStatus {
   RELEASED
 }
 
+/** Admin panel: whose account it is. Anything but `regular` stays out of the business numbers. */
+enum AccountTag {
+  regular
+  /** The owner's own accounts. ADMIN accounts start here (migration 20261208120000). */
+  own
+  test
+  /** Apple and Google app review. */
+  store_review
+}
+
 model User {
   id           String       @id @default(cuid())
   clerkId      String       @unique
@@ -161,9 +171,24 @@ model User {
   displayNameSource DisplayNameSource?
   /** First letter of the Clerk last name, only to tell apart two people of one name. */
   lastNameInitial   String?
+  /** Admin panel only. Changed by an admin: who and when in the next two fields. */
+  accountTag            AccountTag @default(regular)
+  accountTagSetAt       DateTime?
+  accountTagSetByUserId String?
+  /** "Ostatnio w aplikacji": the last signed-in request, at most every 2 minutes (lib/auth/lastSeen.ts). */
+  lastSeenAt         DateTime?
+  /** ios, android, web or other, from the User-Agent (lib/auth/lastSeenRules.ts). */
+  lastSeenPlatform   String?
+  /** X-Kangur-App-Version of that request. Null for app 1.0.8, which sends none. */
+  lastSeenAppVersion String?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
+  accountTagSetBy      User?             @relation("AccountTagSetBy", fields: [accountTagSetByUserId], references: [id], onDelete: SetNull)
+  accountTagsSet       User[]            @relation("AccountTagSetBy")
+  activityDays         UserActivityDay[]
+  premiumGrantsGiven   PremiumGrant[]    @relation("PremiumGrantGrantedBy")
+  premiumGrantsRevoked PremiumGrant[]    @relation("PremiumGrantRevokedBy")
   memberships          WorkspaceMember[]
   createdWorkspaces    Workspace[]       @relation("WorkspaceCreator")
   createdShoppingLists ShoppingList[]    @relation("ShoppingListCreator")
@@ -176,6 +201,20 @@ model User {
   feedback             Feedback[]
   billingPurchases     BillingPurchase[]
   listCarryOvers       ShoppingListCarryOver[]
+}
+
+/**
+ * Days (Europe/Warsaw) on which a person used the app: "aktywne osoby" per day in the admin
+ * panel. One row per person and day, written together with User.lastSeenAt.
+ */
+model UserActivityDay {
+  userId String
+  day    DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
 }
 
 model Workspace {
@@ -198,6 +237,7 @@ model Workspace {
   notifications    Notification[]
   shoppingSessions ShoppingSession[]
   billingPurchases BillingPurchase[]
+  premiumGrants    PremiumGrant[]
 }
 
 model WorkspaceMember {
@@ -262,6 +302,32 @@ model Subscription {
 
   workspace      Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   activePurchase BillingPurchase? @relation("ActiveWorkspacePurchase", fields: [activePurchaseId], references: [id], onDelete: SetNull)
+}
+
+/**
+ * Premium given by hand, e.g. to friends who send the most feedback: who gave it, when, why
+ * and until when. The Subscription row still decides Premium (lib/premium.ts); a manual one
+ * has no activePurchaseId, because every store purchase sets it. A row stays as history
+ * after revokedAt is set.
+ */
+model PremiumGrant {
+  id              String    @id @default(cuid())
+  workspaceId     String
+  /** Null for grants written in SQL before the admin panel. */
+  grantedByUserId String?
+  /** Seen only by admins. */
+  note            String?
+  /** Null: no end date. */
+  endsAt          DateTime?
+  createdAt       DateTime  @default(now())
+  revokedAt       DateTime?
+  revokedByUserId String?
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  grantedBy User?     @relation("PremiumGrantGrantedBy", fields: [grantedByUserId], references: [id], onDelete: SetNull)
+  revokedBy User?     @relation("PremiumGrantRevokedBy", fields: [revokedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
 }
 
 enum BillingProviderId {
