@@ -5,28 +5,59 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 
-import { ADMIN_HOME, ADMIN_SEARCH } from "@/lib/admin/paths";
+import { TAGGED_ONLY } from "@/lib/admin/listParams";
+import {
+  ADMIN_ACTIVITY,
+  ADMIN_HOME,
+  ADMIN_HOUSEHOLDS,
+  ADMIN_PEOPLE,
+  ADMIN_SEARCH,
+  INCLUDE_TAGGED_PARAM,
+} from "@/lib/admin/paths";
 
 import { Icon, type IconName } from "./icons";
 import { SignOutAction } from "./SignOutAction";
 
+type Params = { get(name: string): string | null };
+
 type NavEntry =
-  | { kind: "link"; href: string; label: string; icon: IconName }
+  | {
+      kind: "link";
+      href: string;
+      label: string;
+      icon: IconName;
+      /** When the page is this entry's; by default the path equals href. */
+      current?: (pathname: string, params: Params) => boolean;
+    }
   | { kind: "soon"; label: string; icon: IconName }
   | { kind: "divider" };
 
 /** Sections of the plan. "wkrótce" ones arrive with the next stages, one PR each. */
 const NAV: NavEntry[] = [
   { kind: "link", href: ADMIN_HOME, label: "Przegląd", icon: "overview" },
-  { kind: "soon", label: "Aktywność", icon: "activity" },
-  { kind: "soon", label: "Ludzie", icon: "people" },
-  { kind: "soon", label: "Domy", icon: "home" },
+  { kind: "link", href: ADMIN_ACTIVITY, label: "Aktywność", icon: "activity" },
+  {
+    kind: "link",
+    href: ADMIN_PEOPLE,
+    label: "Ludzie",
+    icon: "people",
+    current: (pathname, params) =>
+      pathname === ADMIN_PEOPLE && params.get(INCLUDE_TAGGED_PARAM) !== TAGGED_ONLY,
+  },
+  { kind: "link", href: ADMIN_HOUSEHOLDS, label: "Domy", icon: "home" },
   { kind: "soon", label: "Premium", icon: "star" },
   { kind: "soon", label: "AI", icon: "sparkle" },
   { kind: "soon", label: "Zgłoszenia", icon: "feedback" },
   { kind: "soon", label: "Technika", icon: "pulse" },
   { kind: "divider" },
-  { kind: "soon", label: "Konta testowe i moje", icon: "flask" },
+  {
+    kind: "link",
+    href: `${ADMIN_PEOPLE}?${INCLUDE_TAGGED_PARAM}=${TAGGED_ONLY}`,
+    label: "Konta testowe i moje",
+    icon: "flask",
+    current: (pathname, params) =>
+      pathname === ADMIN_PEOPLE && params.get(INCLUDE_TAGGED_PARAM) === TAGGED_ONLY,
+  },
 ];
 
 const WIDE = "(min-width: 900px)";
@@ -145,7 +176,9 @@ export function AdminShell({
                 </span>
               );
             }
-            const current = pathname === entry.href;
+            const current = entry.current
+              ? entry.current(pathname, searchParams)
+              : pathname === entry.href;
             return (
               <Link
                 key={entry.href}
