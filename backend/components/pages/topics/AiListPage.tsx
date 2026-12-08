@@ -22,7 +22,7 @@ export function AiListPage() {
           </p>
           <Phone
             image={SCREENS.pl.importDone}
-            alt="Lista z rozmowy w Kangurze, posortowana według alejek, i potwierdzenie: Dodano 22 produkty"
+            alt="Lista z rozmowy w Kangurze: 22 pozycje, każdy produkt z plakietką swojej alejki"
             sizes="240px"
             className={styles.heroPhone}
             time="17:54"

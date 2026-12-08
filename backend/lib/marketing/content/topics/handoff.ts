@@ -46,7 +46,7 @@ export const HANDOFF = typesetCopy({
   open: {
     title: "W Kangurze stuknij „Schowek”",
     body: "To kafelek z wózkiem na ekranie Start, w „Szybkich akcjach”. Żeby go zobaczyć, przesuń je w lewo. Możesz też stuknąć plus i „Tekst ze schowka”. Kangur wczyta listę i ułoży ją według alejek. Na iPhonie pozwól mu wkleić. Jeśli napisze, że schowek jest pusty, stuknij jeszcze raz.",
-    alt: "Ekran Start w Kangurze, Szybkie akcje: Zrzut ekranu, Schowek, Tekst i Z przepisu",
+    alt: "Ekran Start w Kangurze, Szybkie akcje przesunięte w lewo: Napisz, Z przepisu, Schowek i Historia",
     stores: "Nie masz jeszcze Kangura? To darmowa aplikacja do wspólnej listy zakupów. Pobierz ją, załóż konto i wróć tu po listę.",
   },
 
