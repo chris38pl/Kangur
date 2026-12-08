@@ -38,6 +38,8 @@ import { intlLocaleTag } from "@/lib/i18n/locales";
 import { useShoppingItems } from "@/features/shopping-item/useShoppingItems";
 import { useShoppingSession } from "@/features/shopping-list/session/useShoppingSession";
 import { useShoppingList } from "@/features/shopping-list/useShoppingLists";
+import { ListUnavailableNotice } from "@/features/shopping-list/list-unavailable-notice";
+import { listErrorCode } from "@/features/shopping-list/useListForScreen";
 import { useWorkspaces } from "@/features/workspace/useWorkspaces";
 import { Analytics } from "@/lib/analytics";
 import { InviteHouseholdCard } from "./invite-household-card";
@@ -468,6 +470,19 @@ export function FinishSummaryScreen({
   }
 
   if (viewer && (listQuery.isError || itemsQuery.isError)) {
+    // The finished list was deleted later (from History): say so, not "could not load".
+    const gone =
+      listErrorCode(listQuery.error) === "NOT_FOUND" ||
+      listErrorCode(itemsQuery.error) === "NOT_FOUND";
+    if (gone) {
+      return (
+        <Screen style={{ backgroundColor: theme.section }}>
+          <View style={{ flex: 1, justifyContent: "center", paddingHorizontal: spacing[6] }}>
+            <ListUnavailableNotice kind="gone" onHome={onHeaderBack} />
+          </View>
+        </Screen>
+      );
+    }
     return (
       <Screen style={{ backgroundColor: theme.section }}>
         <View
