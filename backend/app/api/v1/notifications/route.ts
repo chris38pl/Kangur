@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { archiveGoneListNotifications } from "@/features/notifications/archiveGoneListNotifications";
 import { notificationRepository } from "@/features/notifications/notificationRepository";
 import {
   hiddenNotificationTypes,
@@ -23,10 +24,17 @@ export async function GET(request: Request) {
       notificationRepository.listForUser(user.id, { hiddenTypes }),
       notificationRepository.unreadCount(user.id, { hiddenTypes }),
     ]);
+    // A list deleted (or a household left) since the notification was sent: it would
+    // open an empty screen, so it leaves the list and the unread count (8 XII 2026).
+    const gone = await archiveGoneListNotifications(user.id, rows);
+    const visible = rows.filter((row) => !gone.has(row.id));
+    const goneUnread = rows.filter(
+      (row) => gone.has(row.id) && row.status === "UNREAD",
+    ).length;
 
     const body = NotificationListResponseSchema.parse({
-      unreadCount,
-      notifications: presentNotifications(rows, client),
+      unreadCount: Math.max(0, unreadCount - goneUnread),
+      notifications: presentNotifications(visible, client),
     });
 
     return NextResponse.json(body);

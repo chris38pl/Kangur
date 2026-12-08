@@ -12,11 +12,11 @@ import { createOncePerRun, pushOpenedKind } from "@/lib/analytics/product-events
 
 import { registerPushDevice } from "./api";
 import { navigateFromNotification } from "./navigate";
+import { notificationFromPushData } from "./notification-open";
 import { describePushFailure, type PushRegisterStage } from "./push-error";
 import { ensureAndroidChannel } from "./push-permission";
 import { reportPushFailure } from "./push-report";
 import { refreshPushPermission, usePushPermission } from "./push-state";
-import type { AppNotification } from "./schemas";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -34,34 +34,6 @@ function platform(): "ios" | "android" {
 
 /** One `push_registered` per app run and outcome, though it retries on every return. */
 const registeredOnce = createOncePerRun();
-
-function notificationFromPushData(
-  id: string,
-  data: Record<string, unknown>,
-): AppNotification | null {
-  const payloadType = data.payloadType;
-  if (typeof payloadType !== "string") return null;
-
-  return {
-    id:
-      typeof data.notificationId === "string" ? data.notificationId : id,
-    type: "SHOPPING_STARTED",
-    status: "READ",
-    title: "",
-    body: "",
-    actorUserId: null,
-    workspaceId: null,
-    sourceId: null,
-    payloadType: payloadType as AppNotification["payloadType"],
-    payloadSchemaVersion:
-      typeof data.payloadSchemaVersion === "number"
-        ? data.payloadSchemaVersion
-        : 1,
-    payload: data.payload,
-    createdAt: new Date().toISOString(),
-    readAt: new Date().toISOString(),
-  };
-}
 
 /**
  * Sends this phone's push token to the server. True when done or when there
@@ -196,9 +168,13 @@ export function usePushRegistration(enabled: boolean) {
         kind: pushOpenedKind(data ?? {}),
         platform: platform(),
       });
-      const synthetic = notificationFromPushData(id, data ?? {});
+      const synthetic = notificationFromPushData(
+        id,
+        data ?? {},
+        new Date().toISOString(),
+      );
       if (!synthetic) return;
-      navigateFromNotification(router, synthetic);
+      navigateFromNotification(router, synthetic, queryClient);
     };
 
     const sub = Notifications.addNotificationResponseReceivedListener(
@@ -210,5 +186,5 @@ export function usePushRegistration(enabled: boolean) {
     });
 
     return () => sub.remove();
-  }, [router]);
+  }, [router, queryClient]);
 }

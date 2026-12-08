@@ -6,6 +6,8 @@ export type PushMessage = {
   body: string;
   data: {
     notificationId?: string;
+    /** Notification type (NotificationType). Sent since 8 XII 2026; app 1.0.11 reads it. */
+    type?: string;
     payloadType: string;
     payloadSchemaVersion: number;
     payload: unknown;
