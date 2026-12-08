@@ -490,6 +490,8 @@ Brak root `package.json` / pnpm workspace / `packages/`.
 
 **Strona panelu (etap 1, XII 2026):** `/admin` na getkangur.com, własny root layout (`app/admin`), logowanie Clerk w przeglądarce tylko pod `/admin` (`clerkMiddleware` w `proxy.ts`; API aplikacji zostaje przy tokenach Bearer, strona www bez ciasteczek), wejście tylko dla `platformRole` ADMIN (`features/admin/auth.ts`). Przegląd: 5 liczb z wykresem 28 dni (`features/admin/overview.ts`, reguły w `lib/admin/overviewRules.ts`), „Teraz w aplikacji” odświeżane co 30 s (`features/admin/presence.ts`), wyszukiwarka osób i domów. Domyślnie bez kont oznaczonych (`?testowe=1` je dodaje).
 
+**Tabele panelu (etap 2, XII 2026):** `/admin/ludzie`, `/admin/domy` i `/admin/aktywnosc` („Co się działo”). Ludzie i Domy wczytują wszystkie wiersze jednym zapytaniem (`features/admin/people.ts`, `households.ts`), a filtry, sortowanie, szukanie i strony po 50 liczą czyste funkcje (`lib/admin/peopleRules.ts`, `householdRules.ts`, `listParams.ts`), więc stan tabeli jest w adresie. Plan domu (`lib/admin/planRules.ts`): Premium, Okres próbny, Ręczne Premium (bez zakupu w sklepie), Sandbox (zakup testowy Apple albo Google) albo Free. Zdarzenia składa `features/admin/events.ts` z tabel aplikacji (konta, domy, dołączenia, zaproszenia, listy, braki, AI, zakupy, Premium ze sklepu i ręczne), najnowsze na górze, starsze przez kursor `przed=`. Przełącznik kont: `?testowe=1` wszystkie, `?testowe=tylko` tylko oznaczone. Same liczby, bez nazw list i produktów.
+
 **TODO w schema:** workspace domain events jeszcze nie modelowane.
 
 ### 7.6 Authentication & authorization

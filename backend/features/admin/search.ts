@@ -1,3 +1,4 @@
+import { isTestPurchasePayload, PLAN_LABEL, planKind } from "@/lib/admin/planRules";
 import { prisma } from "@/lib/prisma";
 import {
   accountTagLabel,
@@ -47,16 +48,6 @@ export function normalizeQuery(raw: string | string[] | undefined): string {
   return (value ?? "").trim().slice(0, SEARCH_MAX_LENGTH);
 }
 
-/** "Premium", "Okres próbny", "Ręczne Premium" or "Free", from the household's subscription. */
-function premiumLabel(
-  subscription: { status: string; activePurchaseId: string | null } | null,
-): string {
-  if (!subscription) return "Free";
-  if (subscription.status === "trialing") return "Okres próbny";
-  if (subscription.status !== "active") return "Free";
-  return subscription.activePurchaseId ? "Premium" : "Ręczne Premium";
-}
-
 /**
  * People by name or e-mail and households by name. Finds every account, tagged ones too:
  * the label tells them apart.
@@ -97,7 +88,14 @@ export async function searchPanel(query: string, now: Date): Promise<SearchResul
       select: {
         id: true,
         name: true,
-        subscription: { select: { status: true, activePurchaseId: true } },
+        subscription: {
+          select: {
+            status: true,
+            activePurchaseId: true,
+            currentPeriodEnd: true,
+            activePurchase: { select: { payload: true } },
+          },
+        },
         _count: { select: { members: true, lists: true } },
       },
     }),
@@ -126,7 +124,17 @@ export async function searchPanel(query: string, now: Date): Promise<SearchResul
       name: workspace.name,
       members: workspace._count.members,
       lists: workspace._count.lists,
-      premium: premiumLabel(workspace.subscription),
+      premium: PLAN_LABEL[
+        planKind(
+          workspace.subscription && {
+            status: workspace.subscription.status,
+            activePurchaseId: workspace.subscription.activePurchaseId,
+            currentPeriodEnd: workspace.subscription.currentPeriodEnd,
+            testPurchase: isTestPurchasePayload(workspace.subscription.activePurchase?.payload),
+          },
+          now,
+        )
+      ],
     })),
   };
 }

@@ -493,6 +493,8 @@ Admin panel data (since 2026-12): `User.accountTag` (`regular` | `own` | `test` 
 
 Admin panel page (since 2026-12): `/admin` is a web page with its own root layout (`app/admin`). Only `/admin` paths run Clerk's web session (`clerkMiddleware` in `proxy.ts`): the app API keeps bearer tokens and site pages set no cookie. Pages and server actions check `platformRole` ADMIN in `features/admin/auth.ts`. Numbers come from existing tables in Warsaw days (`features/admin/activity.ts`, `overview.ts`, `presence.ts`; pure rules in `lib/admin`, `pnpm test:admin`) and leave out accounts tagged own, test or store review unless `?testowe=1`.
 
+Admin panel tables (stage 2, since 2026-12): `/admin/ludzie`, `/admin/domy` and `/admin/aktywnosc`. People and households load in one query each (`features/admin/people.ts`, `households.ts`); filters, sorting, search and 50-row pages run in pure functions (`lib/admin/*Rules.ts`, `listParams.ts`), so a table's state lives in its URL and works without JavaScript. The activity feed is a `UNION ALL` over the app's own tables (`features/admin/events.ts`), newest first, paged by a `(time, key)` cursor. A household's plan (`lib/admin/planRules.ts`) follows `lib/premium.ts` and tells manual grants (no store purchase) and Sandbox or license-tester purchases apart from paid ones. `?testowe=1` adds tagged accounts, `?testowe=tylko` shows only them.
+
 ### Platform Admin Bootstrap
 
 `platformRole` defaults to `USER`. This is **environment configuration**, not app seed data.
