@@ -1357,3 +1357,554 @@
     padding: 16px 16px 8px;
   }
 }
+
+/* Person and household cards (stage 3, makieta B2-Karta z 7 XII) */
+
+.adm .adm-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 8px;
+  border-radius: 20px;
+  color: var(--adm-text-2);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.adm .adm-back:hover {
+  background: rgba(31, 122, 108, 0.08);
+  color: var(--adm-text);
+}
+
+.adm-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-left: 8px;
+}
+
+.adm-card-who {
+  flex: 1 1 400px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.adm-card-title {
+  min-width: 0;
+}
+
+.adm-card-title h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.adm-card-title p {
+  margin: 2px 0 0;
+  color: var(--adm-text-2);
+  overflow-wrap: anywhere;
+}
+
+.adm-avatar-lg {
+  flex: 0 0 72px;
+  height: 72px;
+  border-radius: 36px;
+  font-size: 26px;
+}
+
+.adm-home-icon-lg {
+  flex: 0 0 72px;
+  height: 72px;
+  border-radius: 36px;
+}
+
+.adm-info-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-info-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border: 1px solid #c4ccc9;
+  border-radius: 8px;
+  color: var(--adm-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.adm-tag-control {
+  width: 420px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-tag-control .adm-segmented button {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* On a phone the four choices fit in one row: no check icon, less padding, and a long label
+   may take two lines. The pressed one still has its fill. */
+@media (max-width: 480px) {
+  .adm-tag-control .adm-segmented {
+    height: auto;
+    min-height: 40px;
+  }
+
+  .adm-tag-control .adm-segmented button {
+    padding: 4px 10px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .adm-tag-control .adm-segmented button svg {
+    display: none;
+  }
+}
+
+.adm-field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--adm-text-2);
+}
+
+.adm-field-help {
+  margin: 0;
+  font-size: 13px;
+  color: var(--adm-text-2);
+}
+
+.adm-segmented button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.adm-segmented-fill label {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.adm-segmented-fill label + label {
+  border-left: 1px solid var(--adm-outline);
+}
+
+.adm-segmented-fill label[data-checked="true"] {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+}
+
+.adm-segmented-fill label:focus-within {
+  outline: 2px solid var(--adm-primary);
+  outline-offset: -2px;
+}
+
+.adm-fieldset:disabled .adm-segmented-fill label {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.adm-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.adm-col-main {
+  flex: 2 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adm-col-side {
+  flex: 1 1 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adm-card-section {
+  padding: 18px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-card-section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-card-section-head > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.adm-card-section-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adm-stats-clip {
+  overflow: hidden;
+}
+
+/* Each number has a line on its left; the first of every row hides behind the edge. */
+.adm-stats {
+  margin: 0 0 0 -17px;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+
+/* A label on two lines keeps its number on the same line as the others. */
+.adm-stats > div {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-left: 1px solid var(--adm-row);
+}
+
+.adm-stats dt {
+  font-size: 13px;
+  color: var(--adm-text-2);
+}
+
+.adm-stats dd {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-kv {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--adm-divider);
+}
+
+.adm-kv dt {
+  color: var(--adm-text-2);
+}
+
+.adm-kv dd {
+  margin: 0;
+  text-align: right;
+}
+
+.adm-journey {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.adm-journey li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.adm-journey li:last-child {
+  padding-bottom: 4px;
+}
+
+.adm-journey-line {
+  position: absolute;
+  left: 11px;
+  top: 26px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--adm-tab-line);
+}
+
+.adm-journey-line[data-done="true"] {
+  background: #9fcfc2;
+}
+
+.adm-journey-mark {
+  flex: 0 0 24px;
+  height: 24px;
+  border: 2px solid #8b9592;
+  border-radius: 12px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-journey li[data-done="true"] .adm-journey-mark {
+  border: 0;
+  background: var(--adm-primary);
+}
+
+.adm-journey-label {
+  font-weight: 500;
+}
+
+.adm-journey-detail {
+  font-size: 13px;
+  color: var(--adm-text-2);
+}
+
+.adm-card-table td {
+  vertical-align: top;
+}
+
+.adm .adm-name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.adm .adm-name-link:hover {
+  color: var(--adm-primary);
+  text-decoration: underline;
+}
+
+.adm-notice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.adm-notice svg {
+  flex: 0 0 22px;
+}
+
+.adm-notice[data-tone="ok"] {
+  background: #e4f4ee;
+  color: var(--adm-up);
+}
+
+.adm-notice[data-tone="info"] {
+  background: #eef3f1;
+  color: var(--adm-text-2);
+}
+
+.adm-notice-title {
+  font-weight: 600;
+  color: var(--adm-on-pill);
+}
+
+.adm-notice-detail {
+  font-size: 13px;
+  color: var(--adm-tooltip);
+}
+
+.adm-premium-form,
+.adm-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.adm-fieldset > .adm-field-label {
+  margin-bottom: -6px;
+}
+
+.adm-field {
+  position: relative;
+  margin-top: 6px;
+}
+
+.adm-field input {
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--adm-outline);
+  border-radius: 4px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  color: var(--adm-text);
+}
+
+.adm-field input:focus {
+  outline: none;
+  padding: 0 15px;
+  border: 2px solid var(--adm-primary);
+}
+
+.adm-field label {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  padding: 0 4px;
+  background: #ffffff;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--adm-text-2);
+}
+
+.adm-field input:focus + label {
+  color: var(--adm-primary);
+}
+
+.adm-button-icon {
+  gap: 8px;
+  padding: 0 24px 0 16px;
+}
+
+.adm-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.adm .adm-button:disabled:hover {
+  background: var(--adm-primary);
+}
+
+.adm-button[data-variant="danger-outline"] {
+  border: 1px solid var(--adm-outline);
+  background: #ffffff;
+  color: var(--adm-down);
+  font-weight: 600;
+}
+
+.adm .adm-button[data-variant="danger-outline"]:hover {
+  background: rgba(179, 38, 30, 0.08);
+  color: var(--adm-down);
+}
+
+.adm-button[data-variant="danger"] {
+  background: var(--adm-down);
+  color: #ffffff;
+}
+
+.adm .adm-button[data-variant="danger"]:hover {
+  background: #8c1d18;
+  color: #ffffff;
+}
+
+.adm-button[data-variant="text"] {
+  padding: 0 12px;
+  background: transparent;
+  color: var(--adm-primary);
+}
+
+.adm .adm-button[data-variant="text"]:hover {
+  background: rgba(31, 122, 108, 0.08);
+  color: var(--adm-primary);
+}
+
+.adm-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #f5c2c2;
+  border-radius: 12px;
+  background: #fdecec;
+}
+
+.adm-confirm p {
+  margin: 0;
+}
+
+.adm-confirm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-form-status {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Focus lands here when the button that sent the form is gone; it is a message, not a control. */
+.adm-form-status:focus {
+  outline: none;
+}
+
+/* Empty, it stays for screen readers but takes no room. */
+.adm-form-status:empty {
+  position: absolute;
+}
+
+.adm-form-status[data-status="ok"] {
+  color: var(--adm-up);
+}
+
+.adm-form-status[data-status="error"] {
+  color: var(--adm-down);
+}
+
+.adm-side-note {
+  margin: 0;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+@media (max-width: 899px) {
+  .adm-card-section {
+    padding: 16px 16px 12px;
+  }
+
+  /* The chips wrap here, so the avatar stays by the name instead of the middle. */
+  .adm-card-who {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .adm-avatar-lg,
+  .adm-home-icon-lg {
+    flex-basis: 56px;
+    height: 56px;
+    border-radius: 28px;
+    font-size: 20px;
+  }
+}

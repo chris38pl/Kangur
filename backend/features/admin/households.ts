@@ -1,5 +1,5 @@
 import type { HouseholdMember, HouseholdRow } from "@/lib/admin/householdRules";
-import { planKind } from "@/lib/admin/planRules";
+import { planEnd, planKind } from "@/lib/admin/planRules";
 import { prisma } from "@/lib/prisma";
 
 import { planFactsFromJson, planFactsJsonSql } from "./plan";
@@ -15,7 +15,6 @@ type RawHousehold = {
   ai: number;
   lastActiveAt: Date | null;
   plan: unknown;
-  grantEnds: Date | null;
 };
 
 function member(value: unknown): HouseholdMember | null {
@@ -72,11 +71,6 @@ export async function loadHouseholds(now: Date): Promise<HouseholdRow[]> {
           'accountTag', u."accountTag"::text
         ) ORDER BY m."joinedAt", u."id") AS list
       FROM "WorkspaceMember" m JOIN "User" u ON u."id" = m."userId" GROUP BY 1
-    ),
-    grants AS (
-      SELECT DISTINCT ON ("workspaceId") "workspaceId" AS wid, "endsAt"
-      FROM "PremiumGrant" WHERE "revokedAt" IS NULL
-      ORDER BY "workspaceId", "createdAt" DESC
     )
     SELECT
       w."id",
@@ -88,8 +82,7 @@ export async function loadHouseholds(now: Date): Promise<HouseholdRow[]> {
       coalesce(sh.finished, 0) AS "finishedShopping",
       coalesce(a.n, 0) AS ai,
       greatest(l.at, it.at, ev.at, sh.at, a.at) AS "lastActiveAt",
-      ${planFactsJsonSql("s", "bp")} AS plan,
-      g."endsAt" AS "grantEnds"
+      ${planFactsJsonSql("s", "bp")} AS plan
     FROM "Workspace" w
     LEFT JOIN firsts f ON f."id" = w."id"
     LEFT JOIN members mb ON mb.wid = w."id"
@@ -98,7 +91,6 @@ export async function loadHouseholds(now: Date): Promise<HouseholdRow[]> {
     LEFT JOIN events ev ON ev.wid = w."id"
     LEFT JOIN shopping sh ON sh.wid = w."id"
     LEFT JOIN ai a ON a.wid = w."id"
-    LEFT JOIN grants g ON g.wid = w."id"
     LEFT JOIN "Subscription" s ON s."workspaceId" = w."id"
     LEFT JOIN "BillingPurchase" bp ON bp."id" = s."activePurchaseId"`;
 
@@ -118,7 +110,7 @@ export async function loadHouseholds(now: Date): Promise<HouseholdRow[]> {
       ai: row.ai,
       lastActiveAt: row.lastActiveAt,
       plan,
-      planEnds: plan === "manual" ? row.grantEnds : (facts?.currentPeriodEnd ?? null),
+      planEnds: planEnd(plan, facts),
     };
   });
 }

@@ -29,6 +29,15 @@ export const ICON_PATHS = {
   chevronLeft: "M14.5 6l-6 6 6 6",
   chevronRight: "M9.5 6l6 6-6 6",
   close: "M6.5 6.5l11 11M17.5 6.5l-11 11",
+  arrowLeft: "M19 12H5.5M11 6.5L5.5 12l5.5 5.5",
+  phone: "M7.5 3h9v18h-9zM11 17.5h2",
+  calendar: "M4 6h16v14H4zM4 10h16M8.5 3.5V7M15.5 3.5V7",
+  clock: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7.5V12l3 2",
+  language:
+    "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3.5 12h17M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3",
+  shield: "M12 3.5l7 2.8v5.4c0 4.2-2.9 7.4-7 8.8-4.1-1.4-7-4.6-7-8.8V6.3z",
+  checkCircle: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7.8 12.3l2.9 2.9 5.5-5.6",
+  info: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5.5M12 7.8v.2",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

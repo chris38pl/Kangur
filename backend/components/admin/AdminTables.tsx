@@ -3,6 +3,9 @@
  * pages and the previews on Przegląd. Counts only: no list or product names anywhere.
  */
 
+import Link from "next/link";
+
+import { householdHref, personHref } from "@/lib/admin/cardRules";
 import type { EventKind, EventView } from "@/lib/admin/eventRules";
 import type { HouseholdSort, HouseholdView } from "@/lib/admin/householdRules";
 import type { PeopleSort, PersonView } from "@/lib/admin/peopleRules";
@@ -51,6 +54,7 @@ export function PeopleTable({
                   initials={person.initials}
                   tone={person.tone}
                   tag={person.tag}
+                  href={personHref(person.id)}
                 />
               </td>
               <td className="adm-nowrap">{person.lastActive}</td>
@@ -102,7 +106,9 @@ export function HouseholdsTable({
                   </span>
                   <span className="adm-person">
                     <span className="adm-person-name">
-                      <span className="adm-ellipsis">{home.name}</span>
+                      <Link href={householdHref(home.id)} className="adm-ellipsis adm-name-link">
+                        {home.name}
+                      </Link>
                       {home.tags.map((tag) => (
                         <span key={tag} className="adm-tag">
                           {tag}
@@ -139,17 +145,36 @@ const KIND_ICON: Record<EventKind, IconName> = {
   premium: "star",
 };
 
-export function EventsTable({ rows }: { rows: EventView[] }) {
+type EventColumn = "who" | "household";
+
+/** Share of the width for each column; a card leaves out the person or the household. */
+const EVENT_WIDTH = { when: 13, who: 19, event: 25, household: 16, detail: 27 };
+
+export function EventsTable({
+  rows,
+  hide = [],
+}: {
+  rows: EventView[];
+  /** The person card leaves out "Osoba", the household card "Dom". */
+  hide?: EventColumn[];
+}) {
+  const shown = (column: EventColumn) => !hide.includes(column);
+  const total = Object.entries(EVENT_WIDTH)
+    .filter(([column]) => !hide.includes(column as EventColumn))
+    .reduce((sum, [, width]) => sum + width, 0);
+  const width = (column: keyof typeof EVENT_WIDTH) =>
+    `${Math.round((EVENT_WIDTH[column] / total) * 1000) / 10}%`;
+
   return (
     <div className="adm-scroll-x">
-      <table className="adm-table adm-data-table" style={{ minWidth: 880 }}>
+      <table className="adm-table adm-data-table" style={{ minWidth: hide.length > 0 ? 600 : 880 }}>
         <thead>
           <tr>
-            <SortHeader label="Kiedy" width="14%" first />
-            <SortHeader label="Osoba" width="21%" />
-            <SortHeader label="Zdarzenie" width="22%" />
-            <SortHeader label="Dom" width="16%" />
-            <SortHeader label="Szczegóły" width="27%" />
+            <SortHeader label="Kiedy" width={width("when")} first />
+            {shown("who") ? <SortHeader label="Osoba" width={width("who")} /> : null}
+            <SortHeader label="Zdarzenie" width={width("event")} />
+            {shown("household") ? <SortHeader label="Dom" width={width("household")} /> : null}
+            <SortHeader label="Szczegóły" width={width("detail")} />
           </tr>
         </thead>
         <tbody>
@@ -158,16 +183,24 @@ export function EventsTable({ rows }: { rows: EventView[] }) {
               <td className="adm-nowrap adm-secondary" style={{ paddingLeft: 0 }}>
                 {event.when}
               </td>
-              <td>
-                {event.who ? (
-                  <span className="adm-person-name">
-                    <span className="adm-ellipsis">{event.who}</span>
-                    {event.tag ? <span className="adm-tag">{event.tag}</span> : null}
-                  </span>
-                ) : (
-                  <span className="adm-secondary">Wpis sprzed panelu</span>
-                )}
-              </td>
+              {shown("who") ? (
+                <td>
+                  {event.who ? (
+                    <span className="adm-person-name">
+                      {event.whoId ? (
+                        <Link href={personHref(event.whoId)} className="adm-ellipsis adm-name-link">
+                          {event.who}
+                        </Link>
+                      ) : (
+                        <span className="adm-ellipsis">{event.who}</span>
+                      )}
+                      {event.tag ? <span className="adm-tag">{event.tag}</span> : null}
+                    </span>
+                  ) : (
+                    <span className="adm-secondary">Wpis sprzed panelu</span>
+                  )}
+                </td>
+              ) : null}
               <td>
                 <span className="adm-event">
                   <span className="adm-event-icon" data-kind={event.kind} aria-hidden="true">
@@ -176,7 +209,17 @@ export function EventsTable({ rows }: { rows: EventView[] }) {
                   {event.label}
                 </span>
               </td>
-              <td className="adm-secondary">{event.household}</td>
+              {shown("household") ? (
+                <td className="adm-secondary">
+                  {event.householdId && event.household ? (
+                    <Link href={householdHref(event.householdId)} className="adm-name-link">
+                      {event.household}
+                    </Link>
+                  ) : (
+                    event.household
+                  )}
+                </td>
+              ) : null}
               <td className="adm-secondary">{event.detail}</td>
             </tr>
           ))}

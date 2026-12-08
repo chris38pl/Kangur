@@ -67,6 +67,14 @@ export function readPage(value: ParamValue): number {
   return Math.min(Math.max(Number(v), 1), MAX_PAGE);
 }
 
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** A row id from the address (`?osoba=`, `?dom=`), else null. */
+export function readId(value: ParamValue): string | null {
+  const v = first(value);
+  return v && ID_PATTERN.test(v) ? v : null;
+}
+
 export const QUERY_MAX_LENGTH = 100;
 
 export function readQuery(value: ParamValue): string {

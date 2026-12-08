@@ -16,16 +16,15 @@ import { testPurchaseSql } from "./plan";
 
 /*
  * "Co się działo" is put together from the tables the app already writes: there is no
- * event log. Each source gives (key, at, type, actor_id, subject_id, household, data).
+ * event log. Each source gives (key, at, type, actor_id, subject_id, household,
+ * household_id, data).
  * subject_id decides the account switch: Premium grants have none, so they always show.
  * data holds counts and codes only, never list or product names.
  */
 
 const ACCOUNTS = Prisma.sql`
   SELECT 'account:' || u."id" AS key, u."createdAt" AS at, 'account_created' AS type,
-    u."id" AS actor_id, u."id" AS subject_id,
-    (SELECT w."name" FROM "WorkspaceMember" m JOIN "Workspace" w ON w."id" = m."workspaceId"
-      WHERE m."userId" = u."id" ORDER BY m."joinedAt", w."id" LIMIT 1) AS household,
+    u."id" AS actor_id, u."id" AS subject_id, fh."name" AS household, fh."id" AS household_id,
     jsonb_build_object(
       'platform', coalesce(
         (SELECT pd."platform" FROM "PushDevice" pd WHERE pd."userId" = u."id"
@@ -34,12 +33,16 @@ const ACCOUNTS = Prisma.sql`
       ),
       'locale', u."locale"
     ) AS data
-  FROM "User" u`;
+  FROM "User" u
+  LEFT JOIN LATERAL (
+    SELECT w."id", w."name" FROM "WorkspaceMember" m JOIN "Workspace" w ON w."id" = m."workspaceId"
+    WHERE m."userId" = u."id" ORDER BY m."joinedAt", w."id" LIMIT 1
+  ) fh ON TRUE`;
 
 /** Homes added by hand. The home every account gets at sign-up is its creator's first. */
 const HOUSEHOLDS = Prisma.sql`
   SELECT 'home:' || w."id" AS key, w."createdAt" AS at, 'household_created' AS type,
-    w."createdByUserId" AS actor_id, w."createdByUserId" AS subject_id, w."name" AS household,
+    w."createdByUserId" AS actor_id, w."createdByUserId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'members', (SELECT count(*) FROM "WorkspaceMember" m WHERE m."workspaceId" = w."id")
     ) AS data
@@ -53,7 +56,7 @@ const HOUSEHOLDS = Prisma.sql`
 /** Someone joined a home they did not create; the invitation accepted at that moment, if any. */
 const JOINS = Prisma.sql`
   SELECT 'join:' || m."id" AS key, m."joinedAt" AS at, 'member_joined' AS type,
-    m."userId" AS actor_id, m."userId" AS subject_id, w."name" AS household,
+    m."userId" AS actor_id, m."userId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'members', (SELECT count(*) FROM "WorkspaceMember" m2 WHERE m2."workspaceId" = m."workspaceId"),
       'via', inv."kind"::text,
@@ -75,7 +78,7 @@ const JOINS = Prisma.sql`
 
 const INVITATIONS = Prisma.sql`
   SELECT 'invite:' || i."id" AS key, i."createdAt" AS at, 'invitation_created' AS type,
-    i."invitedByUserId" AS actor_id, i."invitedByUserId" AS subject_id, w."name" AS household,
+    i."invitedByUserId" AS actor_id, i."invitedByUserId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'via', i."kind"::text,
       'status', i."status"::text,
@@ -90,7 +93,7 @@ const INVITATIONS = Prisma.sql`
  */
 const LISTS = Prisma.sql`
   SELECT 'list:' || l."id" AS key, l."createdAt" AS at, 'list_created' AS type,
-    l."createdByUserId" AS actor_id, l."createdByUserId" AS subject_id, w."name" AS household,
+    l."createdByUserId" AS actor_id, l."createdByUserId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'items', (SELECT count(*) FROM "ShoppingItem" it
         WHERE it."listId" = l."id" AND it."status" <> 'removed'),
@@ -113,7 +116,7 @@ const LISTS = Prisma.sql`
 
 const CARRY_OVERS = Prisma.sql`
   SELECT 'carry:' || c."id" AS key, c."createdAt" AS at, 'carry_over' AS type,
-    c."actorUserId" AS actor_id, c."actorUserId" AS subject_id, w."name" AS household,
+    c."actorUserId" AS actor_id, c."actorUserId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object('items', c."itemCount", 'createdNew', c."createdNew") AS data
   FROM "ShoppingListCarryOver" c
   JOIN "ShoppingList" t ON t."id" = c."targetListId"
@@ -122,7 +125,7 @@ const CARRY_OVERS = Prisma.sql`
 /** History proposals keep their products in `items`, the others in `operations`. */
 const AI_RUNS = Prisma.sql`
   SELECT 'ai:' || r."id" AS key, r."createdAt" AS at, 'ai_run' AS type,
-    r."userId" AS actor_id, r."userId" AS subject_id, w."name" AS household,
+    r."userId" AS actor_id, r."userId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'source', r."source"::text,
       'status', r."status"::text,
@@ -137,7 +140,7 @@ const AI_RUNS = Prisma.sql`
 
 const SHOPPING_STARTED = Prisma.sql`
   SELECT 'shop:' || s."id" AS key, s."startedAt" AS at, 'shopping_started' AS type,
-    s."actorUserId" AS actor_id, s."actorUserId" AS subject_id, w."name" AS household,
+    s."actorUserId" AS actor_id, s."actorUserId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'items', (SELECT count(*) FROM "ShoppingItem" it
         WHERE it."listId" = s."listId" AND it."status" <> 'removed')
@@ -147,7 +150,7 @@ const SHOPPING_STARTED = Prisma.sql`
 /** Counts are the list's products now: a list is usually shopped once. */
 const SHOPPING_FINISHED = Prisma.sql`
   SELECT 'done:' || s."id" AS key, s."finishedAt" AS at, 'shopping_finished' AS type,
-    s."actorUserId" AS actor_id, s."actorUserId" AS subject_id, w."name" AS household,
+    s."actorUserId" AS actor_id, s."actorUserId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'bought', (SELECT count(*) FROM "ShoppingItem" it
         WHERE it."listId" = s."listId" AND it."status" = 'bought'),
@@ -160,7 +163,7 @@ const SHOPPING_FINISHED = Prisma.sql`
 
 const PURCHASES = Prisma.sql`
   SELECT 'buy:' || b."id" AS key, b."createdAt" AS at, 'purchase' AS type,
-    b."userId" AS actor_id, b."userId" AS subject_id, w."name" AS household,
+    b."userId" AS actor_id, b."userId" AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object(
       'provider', b."providerId"::text,
       'status', b."status"::text,
@@ -172,13 +175,13 @@ const PURCHASES = Prisma.sql`
 
 const GRANTS = Prisma.sql`
   SELECT 'grant:' || g."id" AS key, g."createdAt" AS at, 'grant_created' AS type,
-    g."grantedByUserId" AS actor_id, NULL::text AS subject_id, w."name" AS household,
+    g."grantedByUserId" AS actor_id, NULL::text AS subject_id, w."name" AS household, w."id" AS household_id,
     jsonb_build_object('endsAt', g."endsAt", 'note', g."note") AS data
   FROM "PremiumGrant" g JOIN "Workspace" w ON w."id" = g."workspaceId"`;
 
 const REVOKES = Prisma.sql`
   SELECT 'revoke:' || g."id" AS key, g."revokedAt" AS at, 'grant_revoked' AS type,
-    g."revokedByUserId" AS actor_id, NULL::text AS subject_id, w."name" AS household,
+    g."revokedByUserId" AS actor_id, NULL::text AS subject_id, w."name" AS household, w."id" AS household_id,
     '{}'::jsonb AS data
   FROM "PremiumGrant" g JOIN "Workspace" w ON w."id" = g."workspaceId"
   WHERE g."revokedAt" IS NOT NULL`;
@@ -212,6 +215,7 @@ type RawEvent = {
   actorDisplayName: string | null;
   actorLastNameInitial: string | null;
   actorTag: string | null;
+  householdId: string | null;
 };
 
 export type EventsPage = {
@@ -224,13 +228,17 @@ const EVENT_TYPE_SET: ReadonlySet<string> = new Set(EVENT_TYPES);
 
 /**
  * Newest first, `limit` at most. `before` continues after a row shown earlier; `since`
- * keeps events from that Warsaw day on.
+ * keeps events from that Warsaw day on. `person` keeps what one person did or what
+ * happened to the account, `household` what happened in one home; both show tagged
+ * accounts too, since the card asked for them.
  */
 export async function listEvents(options: {
   kind: EventKind | null;
   tagged: TaggedFilter;
   before: EventCursor | null;
   since?: DayKey;
+  person?: string | null;
+  household?: string | null;
   limit: number;
 }): Promise<EventsPage> {
   const kinds = options.kind ? [options.kind] : EVENT_KINDS;
@@ -238,7 +246,12 @@ export async function listEvents(options: {
     kinds.flatMap((kind) => SOURCES[kind]),
     " UNION ALL ",
   );
-  const conditions: Prisma.Sql[] = [Prisma.sql`e.at IS NOT NULL`, taggedCondition(options.tagged)];
+  const conditions: Prisma.Sql[] = [Prisma.sql`e.at IS NOT NULL`];
+  if (options.person) {
+    conditions.push(Prisma.sql`(e.actor_id = ${options.person} OR e.subject_id = ${options.person})`);
+  }
+  if (options.household) conditions.push(Prisma.sql`e.household_id = ${options.household}`);
+  if (!options.person && !options.household) conditions.push(taggedCondition(options.tagged));
   if (options.before) {
     conditions.push(
       Prisma.sql`(e.at, e.key) < (${options.before.atText}::timestamp, ${options.before.key})`,
@@ -258,6 +271,7 @@ export async function listEvents(options: {
       to_char(e.at, 'YYYY-MM-DD"T"HH24:MI:SS.US') AS "atText",
       e.type,
       e.household,
+      e.household_id AS "householdId",
       e.data,
       a."id" AS "actorId",
       a."email" AS "actorEmail",
@@ -290,6 +304,7 @@ export async function listEvents(options: {
               }
             : null,
         household: row.household,
+        householdId: row.householdId,
         data:
           row.data && typeof row.data === "object" && !Array.isArray(row.data)
             ? (row.data as Record<string, unknown>)

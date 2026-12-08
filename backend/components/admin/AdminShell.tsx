@@ -42,9 +42,17 @@ const NAV: NavEntry[] = [
     label: "Ludzie",
     icon: "people",
     current: (pathname, params) =>
-      pathname === ADMIN_PEOPLE && params.get(INCLUDE_TAGGED_PARAM) !== TAGGED_ONLY,
+      pathname.startsWith(`${ADMIN_PEOPLE}/`) ||
+      (pathname === ADMIN_PEOPLE && params.get(INCLUDE_TAGGED_PARAM) !== TAGGED_ONLY),
   },
-  { kind: "link", href: ADMIN_HOUSEHOLDS, label: "Domy", icon: "home" },
+  {
+    kind: "link",
+    href: ADMIN_HOUSEHOLDS,
+    label: "Domy",
+    icon: "home",
+    current: (pathname) =>
+      pathname === ADMIN_HOUSEHOLDS || pathname.startsWith(`${ADMIN_HOUSEHOLDS}/`),
+  },
   { kind: "soon", label: "Premium", icon: "star" },
   { kind: "soon", label: "AI", icon: "sparkle" },
   { kind: "soon", label: "Zgłoszenia", icon: "feedback" },

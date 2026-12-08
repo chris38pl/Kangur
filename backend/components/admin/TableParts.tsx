@@ -182,19 +182,21 @@ export function Pager({
   );
 }
 
-/** Avatar, name with its label, and a second line. */
+/** Avatar, name with its label, and a second line. The name links to the card. */
 export function PersonCell({
   name,
   meta,
   initials,
   tone,
   tag,
+  href,
 }: {
   name: string;
   meta?: string;
   initials: string;
   tone: 0 | 1 | 2 | 3;
   tag: string | null;
+  href?: string;
 }) {
   return (
     <div className="adm-person-cell">
@@ -203,7 +205,13 @@ export function PersonCell({
       </span>
       <span className="adm-person">
         <span className="adm-person-name">
-          <span className="adm-ellipsis">{name}</span>
+          {href ? (
+            <Link href={href} className="adm-ellipsis adm-name-link">
+              {name}
+            </Link>
+          ) : (
+            <span className="adm-ellipsis">{name}</span>
+          )}
           {tag ? <span className="adm-tag">{tag}</span> : null}
         </span>
         {meta ? <span className="adm-person-meta adm-ellipsis">{meta}</span> : null}
