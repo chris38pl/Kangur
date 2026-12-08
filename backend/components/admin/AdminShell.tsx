@@ -8,6 +8,8 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { TAGGED_ONLY } from "@/lib/admin/listParams";
 import {
   ADMIN_ACTIVITY,
+  ADMIN_AI,
+  ADMIN_FEEDBACK,
   ADMIN_HOME,
   ADMIN_HOUSEHOLDS,
   ADMIN_PEOPLE,
@@ -28,6 +30,8 @@ type NavEntry =
       icon: IconName;
       /** When the page is this entry's; by default the path equals href. */
       current?: (pathname: string, params: Params) => boolean;
+      /** Shows the number of new feedback next to the label. */
+      showsNewFeedback?: true;
     }
   | { kind: "soon"; label: string; icon: IconName }
   | { kind: "divider" };
@@ -54,8 +58,14 @@ const NAV: NavEntry[] = [
       pathname === ADMIN_HOUSEHOLDS || pathname.startsWith(`${ADMIN_HOUSEHOLDS}/`),
   },
   { kind: "soon", label: "Premium", icon: "star" },
-  { kind: "soon", label: "AI", icon: "sparkle" },
-  { kind: "soon", label: "Zgłoszenia", icon: "feedback" },
+  { kind: "link", href: ADMIN_AI, label: "AI", icon: "sparkle" },
+  {
+    kind: "link",
+    href: ADMIN_FEEDBACK,
+    label: "Zgłoszenia",
+    icon: "feedback",
+    showsNewFeedback: true,
+  },
   { kind: "soon", label: "Technika", icon: "pulse" },
   { kind: "divider" },
   {
@@ -87,11 +97,14 @@ export function AdminShell({
   adminName,
   adminEmail,
   adminInitial,
+  newFeedback,
   children,
 }: {
   adminName: string;
   adminEmail: string;
   adminInitial: string;
+  /** New feedback from ordinary accounts, and the same said in words ("3 nowe"). */
+  newFeedback: { count: number; label: string };
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -197,6 +210,12 @@ export function AdminShell({
               >
                 <Icon name={entry.icon} color={current ? "currentColor" : "#3f4946"} />
                 <span>{entry.label}</span>
+                {entry.showsNewFeedback && newFeedback.count > 0 ? (
+                  <span className="adm-nav-count">
+                    <span aria-hidden="true">{newFeedback.count}</span>
+                    <span className="adm-sr">, {newFeedback.label}</span>
+                  </span>
+                ) : null}
               </Link>
             );
           })}

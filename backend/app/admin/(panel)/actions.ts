@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import { requireAdminAction } from "@/features/admin/auth";
+import { updateFeedbackStatus } from "@/features/admin/feedback";
 import { grantManualPremium, revokeManualPremium, setAccountTag } from "@/features/admin/premium";
 import { getPresence, type Presence } from "@/features/admin/presence";
+import { cleanAdminNote, FEEDBACK_MESSAGE, readFeedbackStatus } from "@/lib/admin/feedbackRules";
 import { readId } from "@/lib/admin/listParams";
 import {
   cleanNote,
@@ -62,4 +64,16 @@ export async function setAccountTagAction(
   const tag = readAccountTag(field(form, "tag"));
   if (!tag) return { status: "error", message: TAG_MESSAGE.badTag };
   return refreshPanel(await setAccountTag(admin, userId, tag, new Date()));
+}
+
+/** The status and note of one feedback on "Zgłoszenia". The person's text never changes. */
+export async function feedbackAction(_previous: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdminAction();
+  const feedbackId = readId(field(form, "feedback"));
+  if (!feedbackId) return { status: "error", message: FEEDBACK_MESSAGE.missing };
+  const status = readFeedbackStatus(field(form, "status"));
+  if (!status) return { status: "error", message: FEEDBACK_MESSAGE.badStatus };
+  return refreshPanel(
+    await updateFeedbackStatus(admin, feedbackId, status, cleanAdminNote(field(form, "note"))),
+  );
 }

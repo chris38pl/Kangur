@@ -1908,3 +1908,273 @@
     font-size: 20px;
   }
 }
+
+/* AI and Zgłoszenia (stage 5) */
+
+.adm-nav-item > .adm-nav-count {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.adm a.adm-nav-item[aria-current="page"] .adm-nav-count {
+  color: var(--adm-on-pill);
+}
+
+.adm-card-icon {
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--adm-search);
+  color: var(--adm-primary);
+}
+
+.adm-overview-cards > .adm-card {
+  flex: 1 1 360px;
+}
+
+/* An AI table needs about 520 px: on a narrower screen the cards stack instead of cutting columns. */
+.adm-ai-row > .adm-card,
+.adm-ai-column {
+  flex: 1 1 520px;
+}
+
+/* Short cards stay short beside the long day by day table. */
+.adm-ai-row {
+  align-items: flex-start;
+}
+
+.adm-ai-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adm-ai-table .num {
+  white-space: nowrap;
+}
+
+/* Two groups of chips: status, then kind. */
+.adm-toolbar-groups .adm-chip-group + .adm-chip-group {
+  padding-left: 16px;
+  border-left: 1px solid var(--adm-tab-line);
+}
+
+.adm .adm-stat-link {
+  color: var(--adm-text);
+  text-decoration: none;
+}
+
+.adm .adm-stat-link:hover {
+  color: var(--adm-primary);
+  text-decoration: underline;
+}
+
+.adm-table th.adm-row-head {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--adm-text);
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.adm-table tr[data-empty="true"] th,
+.adm-table tr[data-empty="true"] td {
+  color: var(--adm-outline);
+}
+
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #eef3f1;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.adm-badge[data-tone="new"] {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+}
+
+.adm-badge[data-tone="warn"] {
+  background: #fff1cc;
+  color: #5c4300;
+}
+
+.adm-badge[data-tone="ok"] {
+  background: #e4f4ee;
+  color: var(--adm-up);
+}
+
+.adm-badge[data-tone="danger"] {
+  background: #fdecec;
+  color: #8c1d18;
+}
+
+.adm-badge-outline,
+.adm-badge-outline[data-tone] {
+  background: transparent;
+  border-color: currentColor;
+}
+
+.adm-badge-outline[data-tone="primary"] {
+  color: var(--adm-primary);
+}
+
+.adm-feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-feedback {
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-feedback-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-feedback-top .adm-when {
+  margin-left: auto;
+}
+
+.adm-feedback h2 {
+  overflow-wrap: anywhere;
+}
+
+.adm-feedback-text {
+  margin: 0;
+  max-width: 80ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adm-feedback-meta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  font-size: 13px;
+  color: var(--adm-text-2);
+}
+
+.adm-feedback-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adm-feedback-meta .adm-avatar {
+  flex-basis: 24px;
+  height: 24px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+.adm-feedback-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--adm-divider);
+}
+
+.adm-feedback-form {
+  display: grid;
+  grid-template-columns: minmax(160px, 200px) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.adm-feedback-form .adm-button {
+  margin-top: 14px;
+}
+
+.adm-field select,
+.adm-field textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--adm-outline);
+  border-radius: 4px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  color: var(--adm-text);
+}
+
+.adm-field select {
+  height: 56px;
+  padding: 0 12px;
+}
+
+/* One line to start; it grows with the note where the browser can. */
+.adm-field textarea {
+  min-height: 56px;
+  max-height: 240px;
+  padding: 15px 16px;
+  line-height: 1.4;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.adm-field select:focus,
+.adm-field textarea:focus {
+  outline: none;
+  border: 2px solid var(--adm-primary);
+}
+
+.adm-field select:focus {
+  padding: 0 11px;
+}
+
+.adm-field textarea:focus {
+  padding: 14px 15px;
+}
+
+.adm-field select:focus + label,
+.adm-field textarea:focus + label {
+  color: var(--adm-primary);
+}
+
+@media (max-width: 899px) {
+  .adm-feedback {
+    padding: 16px;
+  }
+
+  .adm-feedback-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-feedback-form .adm-button {
+    margin-top: 0;
+  }
+
+  /* The groups wrap here, so no line between them. */
+  .adm-toolbar-groups .adm-chip-group + .adm-chip-group {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
