@@ -70,6 +70,20 @@ export function planKind(subscription: PlanFacts | null, now: Date): PlanKind {
   return status === "trialing" ? "trial" : "premium";
 }
 
+/**
+ * When a household's Premium ends, read the way lib/premium.ts reads it. A store plan has its
+ * period end (the renewal or the last day). Manual Premium ends only when its subscription is
+ * cancelled with a period end; an active one has no end, whatever an old store row left in
+ * currentPeriodEnd.
+ */
+export function planEnd(plan: PlanKind, subscription: PlanFacts | null): Date | null {
+  if (!subscription || plan === "free") return null;
+  if (plan === "manual") {
+    return subscription.status === "cancelled" ? subscription.currentPeriodEnd : null;
+  }
+  return subscription.currentPeriodEnd;
+}
+
 export function bestPlan(plans: readonly PlanKind[]): PlanKind {
   return plans.reduce<PlanKind>(
     (best, plan) => (PLAN_RANK[plan] > PLAN_RANK[best] ? plan : best),

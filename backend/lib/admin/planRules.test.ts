@@ -7,6 +7,7 @@ import {
   isTestPurchasePayload,
   PLAN_KINDS,
   PLAN_PARAM,
+  planEnd,
   planEndLabel,
   planKind,
   readPlanParam,
@@ -53,6 +54,16 @@ test("test purchases: Apple Sandbox and Google license testers", () => {
   assert.equal(isTestPurchasePayload({ testPurchase: {} }), true);
   assert.equal(isTestPurchasePayload(null), false);
   assert.equal(isTestPurchasePayload([1]), false);
+});
+
+test("plan end: the store period, or the manual subscription's own end", () => {
+  assert.deepEqual(planEnd("premium", sub({})), LATER);
+  assert.deepEqual(planEnd("trial", sub({ status: "trialing" })), LATER);
+  // Manual and active has no end, even with an old store date left in the row.
+  assert.equal(planEnd("manual", sub({ activePurchaseId: null, currentPeriodEnd: EARLIER })), null);
+  assert.deepEqual(planEnd("manual", sub({ activePurchaseId: null, status: "cancelled" })), LATER);
+  assert.equal(planEnd("free", sub({ status: "cancelled", currentPeriodEnd: EARLIER })), null);
+  assert.equal(planEnd("free", null), null);
 });
 
 test("plan end and dates", () => {

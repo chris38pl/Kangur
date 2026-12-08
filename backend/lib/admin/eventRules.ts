@@ -7,6 +7,7 @@
 import {
   hrefWith,
   readChoice,
+  readId,
   readTaggedFilter,
   taggedParam,
   type ParamValue,
@@ -79,6 +80,7 @@ export type EventRow = {
   /** Who did it. Null for grants written in SQL before the panel. */
   actor: EventPerson | null;
   household: string | null;
+  householdId: string | null;
   /** Counts and codes from features/admin/events.ts, by type. */
   data: Record<string, unknown>;
 };
@@ -130,7 +132,7 @@ export const AI_SOURCE_LABEL: Record<string, string> = {
   meal: "AI z przepisu",
 };
 
-const AI_STATUS_LABEL: Record<string, string> = {
+export const AI_STATUS_LABEL: Record<string, string> = {
   applied: "przyjęte",
   abandoned: "odrzucone",
   proposed: "bez decyzji",
@@ -149,6 +151,11 @@ const LANGUAGE_LABEL: Record<string, string> = {
   cs: "język czeski",
   be: "język białoruski",
 };
+
+/** "język polski" for a locale such as "pl-PL", else null. */
+export function languageLabel(locale: string | null | undefined): string | null {
+  return LANGUAGE_LABEL[locale?.slice(0, 2).toLowerCase() ?? ""] ?? null;
+}
 
 const STORE_LABEL: Record<string, string> = {
   apple: "App Store",
@@ -187,16 +194,44 @@ function shorten(value: string, max: number): string {
 
 export type EventDescription = { label: string; detail: string };
 
+export type PurchaseFacts = {
+  provider: string | null;
+  productId: string | null;
+  status: string | null;
+  expiresAt: Date | null;
+  /** Apple Sandbox or a Google license tester. */
+  test: boolean;
+};
+
+/** "Zakup Premium" or "Okres próbny", then "App Store, miesięczne, do 29 XII, Sandbox". */
+export function purchaseSummary(purchase: PurchaseFacts, now: Date): EventDescription {
+  const { status, expiresAt: ends } = purchase;
+  const end = ends
+    ? ends > now
+      ? `do ${dateLabel(ends, now)}`
+      : `wygasło ${dateLabel(ends, now)}`
+    : null;
+  return {
+    label: status === "trialing" ? "Okres próbny" : "Zakup Premium",
+    detail: sentence([
+      STORE_LABEL[purchase.provider ?? ""],
+      PERIOD_LABEL[purchase.productId ?? ""],
+      end,
+      status === "cancelled" && ends && ends > now ? "bez odnowienia" : null,
+      status === "revoked" ? "zwrot" : null,
+      purchase.test ? "Sandbox" : null,
+    ]),
+  };
+}
+
 export function describeEvent(row: EventRow, now: Date): EventDescription {
   const d = row.data;
   switch (row.type) {
-    case "account_created": {
-      const locale = text(d, "locale")?.slice(0, 2).toLowerCase() ?? "";
+    case "account_created":
       return {
         label: "Nowe konto",
-        detail: sentence([platformLabel(text(d, "platform")), LANGUAGE_LABEL[locale]]),
+        detail: sentence([platformLabel(text(d, "platform")), languageLabel(text(d, "locale"))]),
       };
-    }
     case "household_created":
       return { label: "Nowy dom", detail: sentence([peopleInHome(num(d, "members") ?? 0)]) };
     case "member_joined": {
@@ -269,26 +304,17 @@ export function describeEvent(row: EventRow, now: Date): EventDescription {
         ]),
       };
     }
-    case "purchase": {
-      const status = text(d, "status");
-      const ends = jsonTime(d.expiresAt);
-      const end = ends
-        ? ends > now
-          ? `do ${dateLabel(ends, now)}`
-          : `wygasło ${dateLabel(ends, now)}`
-        : null;
-      return {
-        label: status === "trialing" ? "Okres próbny" : "Zakup Premium",
-        detail: sentence([
-          STORE_LABEL[text(d, "provider") ?? ""],
-          PERIOD_LABEL[text(d, "productId") ?? ""],
-          end,
-          status === "cancelled" && ends && ends > now ? "bez odnowienia" : null,
-          status === "revoked" ? "zwrot" : null,
-          d.test === true ? "Sandbox" : null,
-        ]),
-      };
-    }
+    case "purchase":
+      return purchaseSummary(
+        {
+          provider: text(d, "provider"),
+          productId: text(d, "productId"),
+          status: text(d, "status"),
+          expiresAt: jsonTime(d.expiresAt),
+          test: d.test === true,
+        },
+        now,
+      );
     case "grant_created": {
       const ends = jsonTime(d.endsAt);
       const note = text(d, "note");
@@ -326,7 +352,10 @@ export type EventView = {
   initials: string;
   tone: 0 | 1 | 2 | 3;
   tag: string | null;
+  /** Links to the person and household cards; null when there is none. */
+  whoId: string | null;
   household: string;
+  householdId: string | null;
 };
 
 export function eventView(row: EventRow, now: Date): EventView {
@@ -340,7 +369,9 @@ export function eventView(row: EventRow, now: Date): EventView {
     initials: who ? initials(who) : "",
     tone: row.actor ? avatarTone(row.actor.id) : 0,
     tag: row.actor ? accountTagLabel(row.actor.accountTag) : null,
+    whoId: row.actor?.id ?? null,
     household: row.household ?? "",
+    householdId: row.householdId,
   };
 }
 
@@ -365,6 +396,10 @@ export type EventsQuery = {
   tagged: TaggedFilter;
   /** Show events older than this one; null for the newest. */
   before: EventCursor | null;
+  /** One person's events (`?osoba=`), whatever the account switch says. */
+  person: string | null;
+  /** One household's events (`?dom=`), whatever the account switch says. */
+  household: string | null;
 };
 
 export function readEventsQuery(params: SearchParamsRecord): EventsQuery {
@@ -373,6 +408,8 @@ export function readEventsQuery(params: SearchParamsRecord): EventsQuery {
     kind: kind || null,
     tagged: readTaggedFilter(params[INCLUDE_TAGGED_PARAM]),
     before: readEventCursor(params.przed),
+    person: readId(params.osoba),
+    household: readId(params.dom),
   };
 }
 
@@ -381,6 +418,8 @@ export function eventsHref(query: EventsQuery, changes: Partial<EventsQuery> = {
   const next: EventsQuery = { ...query, before: null, ...changes };
   return hrefWith(ADMIN_ACTIVITY, {
     rodzaj: next.kind,
+    osoba: next.person,
+    dom: next.household,
     [INCLUDE_TAGGED_PARAM]: taggedParam(next.tagged),
     przed: next.before ? writeEventCursor(next.before) : null,
   });

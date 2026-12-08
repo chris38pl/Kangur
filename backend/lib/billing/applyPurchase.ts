@@ -10,9 +10,11 @@ import {
 } from "@shared/billing";
 
 import { conflict } from "@/lib/auth/errors";
+import { entitlementFromSubscription } from "@/lib/premium";
 import { prisma } from "@/lib/prisma";
 
 import { isStoreSubscriptionLinkedElsewhere } from "./linkedWorkspace";
+import { manualSubscriptionFields, storeUpdateKeepsManual } from "./manualPremium";
 import { purchaseInTrial, type PurchaseState } from "./subscriptionChange";
 
 import {
@@ -313,6 +315,38 @@ export async function updateEntitlementInTx(
   },
 ): Promise<SubscriptionStatus> {
   const subStatus = mapPurchaseStatusToSubscription(input.purchaseStatus);
+
+  // Premium given by hand outlives a store purchase that gives none (manualPremium.ts).
+  const now = new Date();
+  const storeGivesPremium = entitlementFromSubscription(
+    {
+      status: subStatus,
+      currentPeriodEnd: input.expiresAt,
+      productId: input.productId,
+      billingOwnerUserId: input.userId,
+    },
+    now,
+  ).isPremium;
+  if (!storeGivesPremium) {
+    const grant = await tx.premiumGrant.findFirst({
+      where: {
+        workspaceId: input.workspaceId,
+        revokedAt: null,
+        OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+      },
+      orderBy: { createdAt: "desc" },
+      select: { endsAt: true },
+    });
+    if (grant && storeUpdateKeepsManual(storeGivesPremium, true)) {
+      const manual = manualSubscriptionFields(grant.endsAt);
+      await tx.subscription.upsert({
+        where: { workspaceId: input.workspaceId },
+        create: { workspaceId: input.workspaceId, ...manual },
+        update: manual,
+      });
+      return manual.status;
+    }
+  }
 
   await tx.subscription.upsert({
     where: { workspaceId: input.workspaceId },

@@ -200,12 +200,34 @@ test("activity query from the address and links back to it", () => {
     kind: "ai",
     tagged: "show",
     before: { atText: "2026-12-08T07:05:00", key: "ai:ck1" },
+    person: null,
+    household: null,
   });
-  assert.deepEqual(readEventsQuery({ rodzaj: "wszystko" }), { kind: null, tagged: "hide", before: null });
+  assert.deepEqual(readEventsQuery({ rodzaj: "wszystko" }), {
+    kind: null,
+    tagged: "hide",
+    before: null,
+    person: null,
+    household: null,
+  });
   // A new filter starts from the newest; the older page keeps the filters.
   assert.equal(eventsHref(read, { kind: "lista" }), "/admin/aktywnosc?rodzaj=lista&testowe=1");
   assert.equal(
     eventsHref(read, { before: { atText: "2026-12-07T10:00:00.5", key: "list:ck2" } }),
     "/admin/aktywnosc?rodzaj=ai&testowe=1&przed=2026-12-07T10%3A00%3A00.5_list%3Ack2",
   );
+});
+
+test("activity of one person or one household, from a card", () => {
+  const person = readEventsQuery({ osoba: "cm0abc_12-x", rodzaj: "zakupy" });
+  assert.equal(person.person, "cm0abc_12-x");
+  assert.equal(eventsHref(person), "/admin/aktywnosc?rodzaj=zakupy&osoba=cm0abc_12-x");
+  assert.equal(
+    eventsHref(person, { person: null }),
+    "/admin/aktywnosc?rodzaj=zakupy",
+  );
+  assert.equal(readEventsQuery({ dom: "ws1" }).household, "ws1");
+  // Anything that is not an id is ignored.
+  assert.equal(readEventsQuery({ osoba: "x' OR 1=1" }).person, null);
+  assert.equal(readEventsQuery({ dom: "a".repeat(65) }).household, null);
 });

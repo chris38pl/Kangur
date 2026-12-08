@@ -73,7 +73,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
         title="Co się działo"
         note="Dziś i wczoraj, najnowsze na górze. Same liczby, bez nazw list i produktów."
         action={
-          <MoreLink href={eventsHref({ kind: null, tagged, before: null })}>Cała aktywność</MoreLink>
+          <MoreLink href={eventsHref({ kind: null, tagged, before: null, person: null, household: null })}>Cała aktywność</MoreLink>
         }
         footer={
           recent.more ? (
