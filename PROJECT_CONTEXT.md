@@ -482,9 +482,11 @@ Brak root `package.json` / pnpm workspace / `packages/`.
 **Enums (wybrane):** `WorkspaceRole`, `PlatformRole`, `ListStatus`, `ItemStatus`, `ShoppingCategory` (24 klucze w tym pantry/spices/sauces), `AiProposalSource` (text|screenshot|clipboard|history|meal), `FeedbackType`, billing enums.
 
 **Modele:**  
-`User`, `Workspace`, `WorkspaceMember`, `Invitation`, `WorkspaceSettings`, `Subscription`, `BillingPurchase`, `BillingEvent`, `AIUsage`, `AiCreditHold`, `ShoppingList` (`preferredForAi`, `categoryOrder`, …), `ShoppingItem`, `ShoppingEvent`, **`AiProposalRun`** (docs czasem mówią `AiIngestRun` — **błędna nazwa**), `Notification`, `UserNotificationPreferences`, `PushDevice`, `ShoppingSession`, `Feedback`.
+`User`, `Workspace`, `WorkspaceMember`, `Invitation`, `WorkspaceSettings`, `Subscription`, `BillingPurchase`, `BillingEvent`, `AIUsage`, `AiCreditHold`, `ShoppingList` (`preferredForAi`, `categoryOrder`, …), `ShoppingItem`, `ShoppingEvent`, **`AiProposalRun`** (docs czasem mówią `AiIngestRun` — **błędna nazwa**), `Notification`, `UserNotificationPreferences`, `PushDevice`, `ShoppingSession`, `Feedback`, `UserActivityDay`, `PremiumGrant`.
 
 **Profile PII:** UI profilu w Clerk; DB User: `clerkId`, `email`, `locale`, `platformRole`.
+
+**Panel admina (od XII 2026):** `User.accountTag` (regular, own, test, store_review; kto i kiedy zmienił), „ostatnio w aplikacji” `User.lastSeenAt`, `lastSeenPlatform`, `lastSeenAppVersion` (zapis w `requireUser` najwyżej co 2 minuty, `lib/auth/lastSeen.ts`, bez zmiany `updatedAt`), `UserActivityDay` (osoba i dzień użycia, Europe/Warsaw), `PremiumGrant` (ręczne Premium: kto, kiedy, notatka, do kiedy, odebranie). O Premium nadal decyduje `Subscription`; ręczne nie ma `activePurchaseId`.
 
 **TODO w schema:** workspace domain events jeszcze nie modelowane.
 

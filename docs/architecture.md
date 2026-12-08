@@ -489,6 +489,8 @@ Roles: workspace `owner` / `admin` / `member` - invites & billing: owner + admin
 
 Platform: `User.platformRole` (`USER` | `ADMIN`). Platform Console, Workspace browser, and `/api/v1/platform/*` require `ADMIN` via `requirePlatformAdmin` - hiding menu items is not authorization. Platform admins may also pass `authorize` / `authorizeList` for any workspace via a synthetic owner membership (not stored in `WorkspaceMember`).
 
+Admin panel data (since 2026-12): `User.accountTag` (`regular` | `own` | `test` | `store_review`, with who and when) keeps own, test and store review accounts out of the business numbers. `requireUser` writes `User.lastSeenAt`, `lastSeenPlatform` (from the User-Agent) and `lastSeenAppVersion` (from `X-Kangur-App-Version`) at most every 2 minutes per person, in plain SQL so `updatedAt` stays as it is, plus one `UserActivityDay` row per person and day (Europe/Warsaw). `PremiumGrant` records Premium given by hand (who, when, note, end date, revocation); `Subscription` still decides entitlement, and a manual one has no `activePurchaseId`.
+
 ### Platform Admin Bootstrap
 
 `platformRole` defaults to `USER`. This is **environment configuration**, not app seed data.

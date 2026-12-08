@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 
 import { verifyClerkBearer } from "./clerk";
 import { invalidToken, rateLimited } from "./errors";
+import { recordLastSeen } from "./lastSeen";
 
 export type UserContext = {
   user: User;
@@ -127,6 +128,8 @@ export async function requireUser(
   }
 
   await ensureDefaultWorkspace(user);
+  // Admin panel "ostatnio w aplikacji": one cheap write per person every 2 minutes at most.
+  await recordLastSeen(user, request);
 
   return {
     user,
