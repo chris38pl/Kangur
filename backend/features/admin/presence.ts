@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin/presenceRules";
 
 import { activityRows, countedAccount } from "./activity";
+import { platformHintSql } from "./phone";
 
 /** Most people listed under "Teraz w aplikacji"; the count above stays exact. */
 const NOW_LIST_LIMIT = 12;
@@ -88,7 +89,7 @@ export async function getPresence(now: Date, includeTagged: boolean): Promise<Pr
       WITH acts AS (${activityRows(weekFrom)}),
       active AS (SELECT DISTINCT a.uid FROM acts a WHERE a.day >= ${weekFrom}::date)
       SELECT
-        coalesce(p."lastSeenPlatform", d."platform") AS platform,
+        coalesce(p."lastSeenPlatform", d."platform", ${platformHintSql("p")}) AS platform,
         coalesce(
           p."lastSeenAppVersion",
           d."appVersion",

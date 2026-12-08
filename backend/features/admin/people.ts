@@ -2,6 +2,7 @@ import type { PersonRow } from "@/lib/admin/peopleRules";
 import { bestPlan, planKind } from "@/lib/admin/planRules";
 import { prisma } from "@/lib/prisma";
 
+import { platformHintSql } from "./phone";
 import { planFactsFromJson, planFactsJsonSql } from "./plan";
 
 type RawPerson = {
@@ -50,7 +51,7 @@ export async function loadPeople(now: Date): Promise<PersonRow[]> {
       u."accountTag"::text AS "accountTag",
       u."createdAt",
       greatest(u."lastSeenAt", la.at, u."createdAt") AS "lastActiveAt",
-      coalesce(u."lastSeenPlatform", d."platform") AS "platform",
+      coalesce(u."lastSeenPlatform", d."platform", ${platformHintSql("u")}) AS "platform",
       coalesce(
         u."lastSeenAppVersion",
         d."appVersion",
