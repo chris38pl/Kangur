@@ -68,7 +68,7 @@ const COPY: Record<"pl" | "en", FaqPageCopy> = {
         items: [
           {
             q: "Jak dodać drugą osobę do listy?",
-            a: "Właściciel przestrzeni zaprasza ją e-mailem. Zaproszenie otwiera się w aplikacji, więc druga osoba najpierw instaluje Kangura. Potem loguje się dowolnym kontem: e-mailem, przez Google albo Apple. Nie musi to być adres, na który przyszło zaproszenie. Link z zaproszenia działa raz i jest ważny 7 dni.",
+            a: "Właściciel albo admin przestrzeni stuka „Zaproś” w zakładce „Przestrzeń”. Może pokazać kod do zeskanowania, wysłać link albo zaproszenie e-mailem. Zaproszenie otwiera się w aplikacji, więc druga osoba najpierw instaluje Kangura. Potem loguje się dowolnym kontem: e-mailem, przez Google albo Apple. Przy zaproszeniu e-mailem nie musi to być adres, na który przyszło. Każde zaproszenie działa raz i jest ważne 7 dni.",
           },
           {
             q: "Ile osób może korzystać z jednej listy?",
@@ -166,7 +166,7 @@ const COPY: Record<"pl" | "en", FaqPageCopy> = {
       {
         title: "Shared lists",
         items: [
-          { q: "How do I add another person?", a: "The owner of the space invites them by email. The invitation opens in the app, so the other person installs Kangur first. Then they sign in with any account: email, Google or Apple. It does not have to be the address the invitation came to. The invitation works once and is valid for 7 days." },
+          { q: "How do I add another person?", a: "The owner or an admin of the space taps “Invite” in the “Spaces” tab. They can show a code to scan, send a link or send an email invitation. The invitation opens in the app, so the other person installs Kangur first. Then they sign in with any account: email, Google or Apple. With an email invitation, it does not have to be the address it came to. Each invitation works once and is valid for 7 days." },
           { q: "How many people can use one list?", a: "As many as you like, with or without Premium." },
           { q: "When does the other person see a change?", a: "A moment later, if they have that list open. If the app is closed, the change shows when it is opened." },
           { q: "What does Kangur notify me about?", a: "Invitations, and somebody starting or finishing shopping. You can add new and deleted lists. Each kind can be switched off in the settings." },

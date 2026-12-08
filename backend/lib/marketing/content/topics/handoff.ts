@@ -52,7 +52,7 @@ export const HANDOFF = typesetCopy({
 
   invite: {
     title: "Zaproś domowników",
-    body: "W Kangurze w zakładce „Przestrzeń” wpisz e-mail domownika i wyślij zaproszenie. Kto je przyjmie, ma tę listę u siebie: dopisuje do niej, a w sklepie przesuwa kupione w prawo.",
+    body: "W Kangurze w zakładce „Przestrzeń” stuknij „Zaproś”. Pokaż domownikowi kod do zeskanowania albo wyślij mu link. Kto przyjmie zaproszenie, ma tę listę u siebie: dopisuje do niej, a w sklepie przesuwa kupione w prawo.",
     alt: "Ekran Start w Kangurze, Aktywna przestrzeń: Dom i troje domowników",
     link: "Jak działa wspólna lista",
   },

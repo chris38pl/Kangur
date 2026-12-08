@@ -80,7 +80,7 @@ export const homeEn: HomeCopy = {
     lines: ["Two phones,", "one list."],
     body: "Someone adds butter from the couch, someone adds coffee on the way to the store. A moment later you both see both.",
     points: [
-      "Invite as many people as you like, by email",
+      "Invite as many people as you like, with a code or a link",
       "Invitations cost nothing",
       "iPhone and Android on the same list",
       "Your phone tells you when someone starts shopping",

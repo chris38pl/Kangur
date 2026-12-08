@@ -37,7 +37,16 @@ export type ListCreatedPath =
   | "history"
   | "repeat"
   /** "Otwórz w Kangurze" on a getkangur.com tool, without AI (1.0.10). */
-  | "link";
+  | "link"
+  /** Products that were missing ("Nie było") on a finished trip, added to a new list (1.0.11). */
+  | "carry_over";
+
+/**
+ * Where the offer to add missing products ("Nie było") to a list was shown: the summary
+ * after shopping (also opened by a household member), the screen of the "shopping finished"
+ * notification, or the History menu.
+ */
+export type MissingCarryOverPlace = "summary" | "notification" | "history";
 
 /** An AI import into a list with no products yet (`new`) or one that has some (`existing`). */
 export type AiImportTarget = "new" | "existing";
@@ -106,6 +115,17 @@ export type EventPropsMap = {
     screen: AuthScreen;
     step: SignUpStep;
     code: string;
+    /**
+     * With `oauth_no_session` (from 1.0.11): why, as a kind (`browser_cancel`,
+     * `not_ready`, `sign_up_missing_requirements`…), the iOS window's error
+     * number, Clerk's first-factor status, the fields a new account lacks, and
+     * the time from the tap (mobile/features/auth/oauth-outcome.ts).
+     */
+    reason?: string;
+    browser_error?: string;
+    verification?: string;
+    missing?: string;
+    elapsed_ms?: number;
   };
   workspace_created: { is_default_home: boolean } & WorkspaceIdProps;
   first_list_created: WorkspaceIdProps & ListIdProps;
@@ -280,6 +300,22 @@ export type EventPropsMap = {
     new_list_id: string;
   };
   history_restore: { list_id: string };
+  /** The offer to add missing products to a list was on screen, with something to add (1.0.11). */
+  missing_carry_over_shown: WorkspaceIdProps &
+    ListIdProps & { place: MissingCarryOverPlace };
+  /**
+   * Missing products added to a list. `list_id` is the finished list. `target`: a new list or
+   * an open one. `unselected_count`: products offered but left out. `role`: the person who
+   * shopped, another household member, or not known (History does not say who shopped).
+   */
+  missing_carry_over_done: WorkspaceIdProps &
+    ListIdProps & {
+      place: MissingCarryOverPlace;
+      target: "new" | "existing";
+      item_count: number;
+      unselected_count: number;
+      role: "shopper" | "member" | "unknown";
+    };
   /** Backend AI model call cost (no prompt/content). */
   ai_model_completed: WorkspaceIdProps &
     RequestIdProps & {

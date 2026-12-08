@@ -30,6 +30,7 @@ import {
 } from "@/features/auth/auth-icons";
 import { getClerkErrorMessage } from "@/features/auth/clerk-error";
 import { logAuthSuccess, runClerkOAuth } from "@/features/auth/oauth";
+import { shouldShowOAuthFailure } from "@/features/auth/oauth-outcome";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 import { Analytics } from "@/lib/analytics";
 
@@ -478,7 +479,7 @@ export function ForgotPasswordScreen() {
     clearError();
     try {
       if (!setActive) throw new Error("Clerk not ready");
-      const { createdSessionId } = await runClerkOAuth({
+      const { createdSessionId, noSession, elapsedMs } = await runClerkOAuth({
         startOAuthFlow: startGoogleOAuth,
       });
       if (createdSessionId) {
@@ -488,6 +489,8 @@ export function ForgotPasswordScreen() {
           provider: "google",
           createdSession: true,
         });
+      } else if (noSession && shouldShowOAuthFailure(noSession, elapsedMs)) {
+        showError(t("auth.errors.googleFailed"));
       }
     } catch (err) {
       console.info("[auth]", "ForgotPasswordGoogleFailed", err);

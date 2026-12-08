@@ -60,6 +60,7 @@ import { PremiumHintRow } from "@/features/billing/premium-hint-row";
 import { HistoryActionsSheet } from "./history-actions-sheet";
 import { useFinishListFlow } from "@/features/shopping-list/use-finish-list";
 import { HistoryPreviewSheet } from "./history-preview-sheet";
+import { MissingCarryOverSheet } from "@/features/shopping-list/carry-over/missing-carry-over-sheet";
 import {
   PreferredForAiSheet,
   type PreferredForAiSheetVariant,
@@ -90,6 +91,9 @@ type ListCardModel = {
   itemNames: string[];
   preferredForAi: boolean;
   kind: "active" | "archived";
+  /** "Nie było" on a finished list: the menu offers to add them to a list (1.0.11). */
+  unavailableCount?: number;
+  unavailableNames?: string[];
   /** UI segment this card belongs to (for actions + open target). */
   group: "shopping" | "waiting" | "finished";
 };
@@ -496,6 +500,7 @@ export function HistoryScreen() {
   const [segment, setSegment] = useState<ListsSegment>("all");
   const [menuList, setMenuList] = useState<ListCardModel | null>(null);
   const [previewList, setPreviewList] = useState<ListCardModel | null>(null);
+  const [carryList, setCarryList] = useState<ListCardModel | null>(null);
   const [deleteList, setDeleteList] = useState<ListCardModel | null>(null);
   const [preferredBusyId, setPreferredBusyId] = useState<string | null>(null);
   const [preferredSheet, setPreferredSheet] = useState<{
@@ -705,6 +710,8 @@ export function HistoryScreen() {
       itemNames: list.itemNames ?? [],
       preferredForAi: list.preferredForAi ?? false,
       kind: "archived" as const,
+      unavailableCount: list.unavailableCount,
+      unavailableNames: list.unavailableNames,
       group: "finished" as const,
     }));
   }, [historyQuery.data]);
@@ -1175,6 +1182,15 @@ export function HistoryScreen() {
           setMenuList(null);
           router.push(`/list/${listId}/shop` as never);
         }}
+        missingNames={
+          (menuList?.unavailableCount ?? 0) > 0 ? (menuList?.unavailableNames ?? []) : []
+        }
+        onCarryOverMissing={() => {
+          if (!menuList) return;
+          const list = menuList;
+          setMenuList(null);
+          setCarryList(list);
+        }}
         onRepeat={() => {
           if (menuList) onRepeat(menuList);
         }}
@@ -1214,6 +1230,18 @@ export function HistoryScreen() {
       />
 
       {finishListDialog}
+
+      <MissingCarryOverSheet
+        visible={carryList != null}
+        listId={carryList?.id ?? null}
+        listName={carryList?.name ?? ""}
+        workspaceId={workspaceId ?? null}
+        onClose={() => setCarryList(null)}
+        onOpenList={(targetListId) => {
+          setCarryList(null);
+          router.push(`/list/${targetListId}` as never);
+        }}
+      />
 
       <HistoryPreviewSheet
         visible={previewList != null}

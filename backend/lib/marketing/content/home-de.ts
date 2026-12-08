@@ -76,7 +76,7 @@ export const homeDe: HomeCopy = {
     lines: ["Zwei Handys,", "eine Liste."],
     body: "Jemand schreibt vom Sofa aus Butter dazu, jemand anders auf dem Weg zum Laden noch Kaffee. Kurz darauf seht ihr beide beides.",
     points: [
-      "Per E-Mail lädst du so viele Leute ein, wie du willst",
+      "Per Code oder Link lädst du so viele Leute ein, wie du willst",
       "Einladungen kosten nichts",
       "iPhone und Android auf derselben Liste",
       "Dein Handy meldet sich, wenn jemand den Einkauf startet",

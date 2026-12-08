@@ -8,7 +8,7 @@ const copy: TopicCopy = {
   lines: ["Dwie osoby w sklepie.", "Jedno masło w koszyku."],
   lead: [
     "Jedna lista, tyle telefonów, ilu domowników. Ktoś dopisuje masło z tramwaju, ktoś odhacza je przy lodówkach, a reszta widzi to po chwili.",
-    "Zapraszasz e-mailem tyle osób, ile chcesz. Zaproszenia nic nie kosztują.",
+    "Zapraszasz kodem albo linkiem tyle osób, ile chcesz. Zaproszenia nic nie kosztują.",
   ],
   stores: "Bez reklam. Wspólne listy są darmowe, także bez Premium.",
   sections: [
@@ -34,7 +34,7 @@ const copy: TopicCopy = {
         },
         {
           title: "Zaproś domowników",
-          body: "W zakładce „Przestrzeń”, pod „Zaproś do listy”, wpisz e-mail i stuknij „Wyślij zaproszenie”. Robi to właściciel przestrzeni albo admin. Zaproszenie otwiera się w aplikacji, więc druga osoba najpierw instaluje Kangura. Potem loguje się dowolnym kontem. Nie musi to być adres, na który przyszło zaproszenie. Link z zaproszenia działa raz i jest ważny 7 dni.",
+          body: "W zakładce „Przestrzeń”, pod „Zaproś do listy”, stuknij „Zaproś”. Jesteście obok siebie? Wybierz „Pokaż kod”, a druga osoba zeskanuje go aparatem. Z daleka wybierz „Wyślij link” albo „Wyślij e-mailem”. Zapraszać może właściciel przestrzeni albo admin. Zaproszenie otwiera się w aplikacji, więc druga osoba najpierw instaluje Kangura. Potem loguje się dowolnym kontem. Każde zaproszenie działa raz i jest ważne 7 dni.",
         },
         {
           title: "Dopisujcie po swojemu",
