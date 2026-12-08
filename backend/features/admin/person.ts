@@ -3,6 +3,7 @@ import { addDays, warsawDay } from "@/lib/admin/overviewRules";
 import { planEnd, planKind } from "@/lib/admin/planRules";
 import { prisma } from "@/lib/prisma";
 
+import { platformHintSql } from "./phone";
 import { planFactsFromJson, planFactsJsonSql } from "./plan";
 
 type RawPerson = {
@@ -86,13 +87,13 @@ export async function loadPerson(
         (SELECT max("createdAt") FROM "AiProposalRun" WHERE "userId" = u."id"),
         (SELECT max(coalesce("finishedAt", "startedAt")) FROM "ShoppingSession" WHERE "actorUserId" = u."id")
       ) AS "lastActiveAt",
-      coalesce(u."lastSeenPlatform", last_device."platform") AS "platform",
+      coalesce(u."lastSeenPlatform", last_device."platform", ${platformHintSql("u")}) AS "platform",
       coalesce(
         u."lastSeenAppVersion",
         last_device."appVersion",
         CASE WHEN u."lastSeenPlatform" IN ('ios', 'android') THEN '1.0.8' END
       ) AS "version",
-      coalesce(first_device."platform", u."lastSeenPlatform") AS "firstPlatform",
+      coalesce(first_device."platform", u."lastSeenPlatform", ${platformHintSql("u")}) AS "firstPlatform",
       (SELECT count(*)::int FROM "ShoppingList" WHERE "createdByUserId" = u."id") AS "lists",
       (SELECT count(*)::int FROM "ShoppingItem" WHERE "addedByUserId" = u."id") AS "items",
       (SELECT count(*)::int FROM "AiProposalRun" WHERE "userId" = u."id") AS "ai",
