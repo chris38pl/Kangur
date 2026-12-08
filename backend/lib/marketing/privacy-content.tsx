@@ -21,7 +21,7 @@ export function PrivacyContent({ locale }: Props) {
     return (
       <article className="mkt-legal">
         <h1>Polityka prywatności</h1>
-        <p className="mkt-meta">Ostatnia aktualizacja: 3 grudnia 2026</p>
+        <p className="mkt-meta">Ostatnia aktualizacja: 8 grudnia 2026</p>
 
         <p>
           Niniejsza polityka opisuje, jak Kangur („my”, „aplikacja”) przetwarza
@@ -60,9 +60,11 @@ export function PrivacyContent({ locale }: Props) {
           </li>
           <li>
             <strong>Techniczne:</strong> tokeny urządzeń push, logi i dane
-            diagnostyczne, informacje o awariach oraz statystyki użycia
-            przypisane do numeru konta, bez nazw produktów i bez nagrywania
-            ekranu - w celu bezpieczeństwa, jakości i stabilności działania.
+            diagnostyczne, informacje o awariach, czas ostatniego użycia
+            aplikacji, jej wersja i system telefonu, dni, w których korzystasz
+            z aplikacji, oraz statystyki użycia przypisane do numeru konta, bez
+            nazw produktów i bez nagrywania ekranu - w celu bezpieczeństwa,
+            jakości i stabilności działania oraz rozwoju usługi.
           </li>
           <li>
             <strong>AI:</strong> treści list, tekst lub zrzuty ekranu
@@ -86,6 +88,11 @@ export function PrivacyContent({ locale }: Props) {
             Bezpieczeństwo, zapobieganie nadużyciom, rozliczanie limitów AI.
           </li>
           <li>Obsługa płatności i uprawnień Premium.</li>
+          <li>
+            Analiza korzystania z usługi i jej rozwój, na przykład ile osób
+            zakłada konta, tworzy listy i używa AI. Wgląd w te dane ma tylko
+            administrator.
+          </li>
           <li>Kontakt wsparcia na Twoją prośbę.</li>
           <li>
             Wymogi prawne (np. księgowość, odpowiedzi organom - gdy jest to
@@ -168,7 +175,7 @@ export function PrivacyContent({ locale }: Props) {
     <article className="mkt-legal" lang={locale === lang ? undefined : lang}>
       <h1>Privacy Policy</h1>
       <p className="mkt-meta">
-        Last updated: 3 December 2026
+        Last updated: 8 December 2026
         {locale !== "en" ? <> · English</> : null}
       </p>
 
@@ -211,9 +218,11 @@ export function PrivacyContent({ locale }: Props) {
         </li>
         <li>
           <strong>Technical:</strong> push device tokens, diagnostic logs, crash
-          information, and usage statistics linked to the account number, without
-          product names and without screen recording - to keep the app secure,
-          reliable, and improve quality.
+          information, the time you last used the app, its version and your
+          phone’s system, the days on which you use the app, and usage
+          statistics linked to the account number, without product names and
+          without screen recording - to keep the app secure and reliable, improve
+          quality, and develop the service.
         </li>
         <li>
           <strong>AI:</strong> list content, text, or screenshots are processed
@@ -234,6 +243,11 @@ export function PrivacyContent({ locale }: Props) {
         <li>Providing and maintaining the service.</li>
         <li>Security, abuse prevention, AI quota accounting.</li>
         <li>Handling payments and Premium entitlements.</li>
+        <li>
+          Analysing how the service is used and developing it, for example how
+          many people create accounts, make lists and use AI. Only the
+          administrator can see this data.
+        </li>
         <li>Support when you contact us.</li>
         <li>
           Legal requirements (e.g. accounting, responses to authorities when
