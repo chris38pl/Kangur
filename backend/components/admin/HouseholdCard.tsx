@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 
 import type { HouseholdCard } from "@/features/admin/household";
 import {
