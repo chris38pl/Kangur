@@ -299,19 +299,13 @@
     flex-direction: column;
   }
 
+  /* Opened, it is a drawer over the page: see "Phone layout" at the end. */
   .adm-nav {
-    flex: 0 0 auto;
-    width: 100%;
     display: none;
-  }
-
-  .adm-nav[data-open="true"] {
-    display: flex;
   }
 
   .adm-main {
     width: 100%;
-    padding: 4px 12px 32px;
   }
 }
 
@@ -1340,15 +1334,6 @@
 }
 
 @media (max-width: 899px) {
-  .adm-segmented {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  .adm-segmented a {
-    padding: 0 12px;
-  }
-
   .adm-table-search {
     flex: 1 1 100%;
   }
@@ -2225,16 +2210,274 @@
   white-space: nowrap;
 }
 
-.adm-tech-narrow {
+/* Phone layout (stage 6, makieta B2-Telefon): a search button in the header, the menu as a
+   drawer over the page, a bottom bar with the four main sections, and tables folded into
+   lists. Wide screens stay as they were. */
+
+.adm-search-toggle,
+.adm-bottom-nav,
+.adm-fold-line,
+.adm-narrow-only {
   display: none;
 }
 
+.adm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(23, 32, 29, 0.32);
+}
+
+.adm-event-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 @media (max-width: 899px) {
-  .adm-tech-table .adm-tech-wide {
+  /* Header: 64 px, a 32 px logo, the search behind a button. */
+  .adm-header {
+    min-height: 64px;
+    gap: 8px 4px;
+    padding: 8px 4px;
+  }
+
+  .adm-brand-link {
+    gap: 10px;
+  }
+
+  .adm-brand-link img {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+  }
+
+  .adm-brand-name {
+    font-size: 20px;
+  }
+
+  .adm-search-toggle {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .adm-account {
+    margin-left: 0;
+  }
+
+  .adm-header:not([data-search="open"]) .adm-search {
     display: none;
   }
 
-  .adm-tech-narrow {
-    display: inline;
+  /* The menu: a drawer over the page. The scrim, Escape or a link closes it. */
+  .adm-nav[data-open="true"] {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: min(320px, calc(100vw - 56px));
+    display: flex;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-radius: 0 16px 16px 0;
+    background: var(--adm-surface);
+    box-shadow: 0 8px 12px 6px rgba(0, 0, 0, 0.15), 0 4px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .adm-nav-item {
+    flex: 0 0 auto;
+    height: 56px;
+    border-radius: 28px;
+  }
+
+  html:has(.adm-nav[data-open="true"]) {
+    overflow: hidden;
+  }
+
+  /* Bottom bar (Material 3 navigation bar). */
+  .adm-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    padding: 12px 8px calc(16px + env(safe-area-inset-bottom));
+    background: #e6f0ec;
+  }
+
+  .adm a.adm-bottom-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--adm-text-2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    text-decoration: none;
+  }
+
+  .adm a.adm-bottom-item[aria-current="page"] {
+    color: var(--adm-on-pill);
+    font-weight: 600;
+  }
+
+  .adm-bottom-icon {
+    width: 64px;
+    height: 32px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .adm-bottom-item:hover .adm-bottom-icon {
+    background: rgba(23, 32, 29, 0.06);
+  }
+
+  .adm-bottom-item[aria-current="page"] .adm-bottom-icon {
+    background: var(--adm-pill);
+  }
+
+  .adm-main {
+    gap: 12px;
+    padding: 4px 16px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* Przegląd: the numbers scroll sideways in one strip. */
+  .adm-tabs {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  .adm-tab {
+    flex: 0 0 132px;
+    scroll-snap-align: start;
+  }
+
+  /* Segmented buttons take the full width in equal parts. No check mark: the chosen part
+     keeps its fill, and a long label may take two lines. */
+  .adm-segmented {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+  }
+
+  .adm-segmented a,
+  .adm-segmented button {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 4px 8px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .adm-segmented a svg,
+  .adm-segmented button svg {
+    display: none;
+  }
+
+  /* Folded tables (`adm-fold`): the main column and one short column at the end; the rest
+     goes under the name (`FoldLine`). The widths in the markup are for wide screens, so
+     these few need !important. */
+  .adm-table.adm-fold {
+    min-width: 0 !important;
+    table-layout: auto;
+  }
+
+  .adm-fold th,
+  .adm-fold td {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .adm-fold .adm-fold-main {
+    width: 100% !important;
+    max-width: 0;
+    padding-left: 0;
+  }
+
+  .adm-fold .adm-fold-end {
+    width: 1% !important;
+    padding-right: 0;
+    font-size: 13px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .adm-wide-only {
+    display: none;
+  }
+
+  .adm-narrow-only {
+    display: revert;
+  }
+
+  /* Every part starts with a dot. The line starts 14 px early and its first 14 px are cut
+     off, so the dot of the first part in each row is hidden: no row starts or ends with one. */
+  .adm-fold-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 2px;
+    margin: 2px 0 0 -14px;
+    clip-path: inset(0 0 0 14px);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--adm-text-2);
+  }
+
+  .adm-fold-part {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .adm-fold-part::before {
+    content: "·";
+    content: "·" / "";
+    flex: 0 0 14px;
+    text-align: center;
+  }
+
+  .adm-fold-line .adm-plan-cell {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .adm-fold-line .adm-plan,
+  .adm-fold-line .adm-badge {
+    height: 20px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .adm-fold .adm-event {
+    display: flex;
+    gap: 12px;
+  }
+
+  .adm-fold .adm-event-icon {
+    flex-basis: 32px;
+    height: 32px;
+    border-radius: 16px;
+  }
+
+  .adm-fold .adm-event-text {
+    font-weight: 500;
+  }
+
+  /* "Szczegóły": a long value wraps inside the card. */
+  .adm-kv dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }

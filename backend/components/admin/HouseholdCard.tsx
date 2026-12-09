@@ -55,22 +55,22 @@ export function PremiumHistory({ card, now }: { card: HouseholdCard; now: Date }
 function MembersTable({ members, now }: { members: HouseholdMemberFacts[]; now: Date }) {
   return (
     <div className="adm-scroll-x">
-      <table className="adm-table adm-data-table" style={{ minWidth: 600 }}>
+      <table className="adm-table adm-data-table adm-fold" style={{ minWidth: 600 }}>
         <thead>
           <tr>
-            <th scope="col" style={{ width: "34%", paddingLeft: 0 }}>
+            <th scope="col" className="adm-fold-main" style={{ width: "34%", paddingLeft: 0 }}>
               Osoba
             </th>
-            <th scope="col" style={{ width: "15%" }}>
+            <th scope="col" className="adm-wide-only" style={{ width: "15%" }}>
               Rola
             </th>
-            <th scope="col" style={{ width: "16%" }}>
+            <th scope="col" className="adm-fold-end" style={{ width: "16%" }}>
               Ostatnio
             </th>
-            <th scope="col" style={{ width: "18%" }}>
+            <th scope="col" className="adm-wide-only" style={{ width: "18%" }}>
               Telefon
             </th>
-            <th scope="col" style={{ width: "17%" }}>
+            <th scope="col" className="adm-wide-only" style={{ width: "17%" }}>
               W domu od
             </th>
           </tr>
@@ -78,9 +78,11 @@ function MembersTable({ members, now }: { members: HouseholdMemberFacts[]; now: 
         <tbody>
           {members.map((member) => {
             const name = personName(member);
+            const role = roleLabel(member.role);
+            const device = deviceLabel(member.platform, member.version) || "nie wiadomo";
             return (
               <tr key={member.id}>
-                <td style={{ paddingLeft: 0 }}>
+                <td className="adm-fold-main" style={{ paddingLeft: 0 }}>
                   <PersonCell
                     name={name}
                     meta={name === member.email ? undefined : member.email}
@@ -88,14 +90,17 @@ function MembersTable({ members, now }: { members: HouseholdMemberFacts[]; now: 
                     tone={avatarTone(member.id)}
                     tag={accountTagLabel(member.accountTag)}
                     href={personHref(member.id)}
+                    fold={[role, device]}
                   />
                 </td>
-                <td>{roleLabel(member.role)}</td>
-                <td className="adm-nowrap">{lastSeenLabel(member.lastActiveAt, now)}</td>
-                <td className="adm-nowrap adm-secondary">
-                  {deviceLabel(member.platform, member.version) || "nie wiadomo"}
+                <td className="adm-wide-only">{role}</td>
+                <td className="adm-nowrap adm-fold-end">
+                  {lastSeenLabel(member.lastActiveAt, now)}
                 </td>
-                <td className="adm-nowrap adm-secondary">{dateLabel(member.joinedAt, now)}</td>
+                <td className="adm-nowrap adm-secondary adm-wide-only">{device}</td>
+                <td className="adm-nowrap adm-secondary adm-wide-only">
+                  {dateLabel(member.joinedAt, now)}
+                </td>
               </tr>
             );
           })}

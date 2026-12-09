@@ -1,7 +1,13 @@
 import Link from "next/link";
 
 import { StatGrid } from "@/components/admin/CardParts";
-import { MoreLink, PeriodLinks, TableCard, TaggedSwitch } from "@/components/admin/TableParts";
+import {
+  FoldLine,
+  MoreLink,
+  PeriodLinks,
+  TableCard,
+  TaggedSwitch,
+} from "@/components/admin/TableParts";
 import {
   aiHref,
   costFootnote,
@@ -15,16 +21,16 @@ import {
 } from "@/lib/admin/aiRules";
 import { householdHref } from "@/lib/admin/cardRules";
 import { eventsHref } from "@/lib/admin/eventRules";
-import { PERIOD_LABEL } from "@/lib/admin/overviewRules";
+import { PERIOD_LABEL, plural } from "@/lib/admin/overviewRules";
 
 /** Uses, added to a list, people and cost for each source or day. */
 function LinesTable({ lines, first }: { lines: AiLine[]; first: string }) {
   return (
     <div className="adm-scroll-x">
-      <table className="adm-table adm-card-table adm-ai-table">
+      <table className="adm-table adm-card-table adm-ai-table adm-fold">
         <thead>
           <tr>
-            <th scope="col" style={{ paddingLeft: 0 }}>
+            <th scope="col" className="adm-fold-main" style={{ paddingLeft: 0 }}>
               {first}
             </th>
             <th scope="col" className="num">
@@ -33,28 +39,40 @@ function LinesTable({ lines, first }: { lines: AiLine[]; first: string }) {
             <th scope="col" className="num">
               Dodane do listy
             </th>
-            <th scope="col" className="num">
+            <th scope="col" className="num adm-wide-only">
               Osoby
             </th>
-            <th scope="col" className="num">
+            <th scope="col" className="num adm-wide-only">
               Koszt
             </th>
           </tr>
         </thead>
         <tbody>
-          {lines.map((line) => (
-            <tr key={line.key} data-empty={line.totals.uses === 0 ? "true" : undefined}>
-              <th scope="row" className="adm-row-head" style={{ paddingLeft: 0 }}>
-                {line.label}
-              </th>
-              <td className="num">{line.totals.uses}</td>
-              <td className="num">
-                {line.totals.uses > 0 ? percentLabel(line.totals.applied, line.totals.uses) : ""}
-              </td>
-              <td className="num">{line.totals.uses > 0 ? line.totals.people : ""}</td>
-              <td className="num">{line.totals.uses > 0 ? formatPln(line.totals.costPln) : ""}</td>
-            </tr>
-          ))}
+          {lines.map((line) => {
+            const { uses, applied, people, costPln } = line.totals;
+            const used = uses > 0;
+            return (
+              <tr key={line.key} data-empty={used ? undefined : "true"}>
+                <th scope="row" className="adm-row-head adm-fold-main" style={{ paddingLeft: 0 }}>
+                  {line.label}
+                  <FoldLine
+                    parts={
+                      used
+                        ? [
+                            `${people} ${plural(people, "osoba", "osoby", "osób")}`,
+                            formatPln(costPln),
+                          ]
+                        : []
+                    }
+                  />
+                </th>
+                <td className="num">{uses}</td>
+                <td className="num">{used ? percentLabel(applied, uses) : ""}</td>
+                <td className="num adm-wide-only">{used ? people : ""}</td>
+                <td className="num adm-wide-only">{used ? formatPln(costPln) : ""}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -65,44 +83,52 @@ function LinesTable({ lines, first }: { lines: AiLine[]; first: string }) {
 function FreeAiTable({ summary }: { summary: FreeAiSummary }) {
   return (
     <div className="adm-scroll-x">
-      <table className="adm-table adm-card-table adm-ai-table">
+      <table className="adm-table adm-card-table adm-ai-table adm-fold">
         <thead>
           <tr>
-            <th scope="col" style={{ paddingLeft: 0 }}>
+            <th scope="col" className="adm-fold-main" style={{ paddingLeft: 0 }}>
               Dom
             </th>
-            <th scope="col" className="num">
+            <th scope="col" className="num adm-fold-end">
               Użyte
             </th>
-            <th scope="col">Zostało</th>
-            <th scope="col">Ostatnio AI</th>
+            <th scope="col" className="adm-wide-only">
+              Zostało
+            </th>
+            <th scope="col" className="adm-wide-only">
+              Ostatnio AI
+            </th>
           </tr>
         </thead>
         <tbody>
-          {summary.homes.map((home) => (
-            <tr key={home.id}>
-              <td style={{ paddingLeft: 0 }}>
-                <div className="adm-person-name">
-                  <Link href={householdHref(home.id)} className="adm-name-link">
-                    {home.name}
-                  </Link>
-                  {home.tags.map((tag) => (
-                    <span key={tag} className="adm-tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="adm-person-meta">{home.memberNames}</div>
-              </td>
-              <td className="num">{home.used}</td>
-              <td>
-                <span className="adm-badge" data-tone={home.done ? "danger" : "warn"}>
-                  {home.left}
-                </span>
-              </td>
-              <td className="adm-secondary">{home.lastAi}</td>
-            </tr>
-          ))}
+          {summary.homes.map((home) => {
+            const left = (
+              <span key="left" className="adm-badge" data-tone={home.done ? "danger" : "warn"}>
+                {home.left}
+              </span>
+            );
+            return (
+              <tr key={home.id}>
+                <td className="adm-fold-main" style={{ paddingLeft: 0 }}>
+                  <div className="adm-person-name">
+                    <Link href={householdHref(home.id)} className="adm-name-link">
+                      {home.name}
+                    </Link>
+                    {home.tags.map((tag) => (
+                      <span key={tag} className="adm-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="adm-person-meta">{home.memberNames}</div>
+                  <FoldLine parts={[left, home.lastAi ? `Ostatnio ${home.lastAi}` : null]} />
+                </td>
+                <td className="num adm-fold-end">{home.used}</td>
+                <td className="adm-wide-only">{left}</td>
+                <td className="adm-secondary adm-wide-only">{home.lastAi}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
