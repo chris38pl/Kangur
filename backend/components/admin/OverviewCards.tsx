@@ -3,7 +3,7 @@
  * Server components; the full pages are one click away.
  */
 
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 
 import { CardSection, StatGrid } from "@/components/admin/CardParts";
 import { MoreLink } from "@/components/admin/TableParts";

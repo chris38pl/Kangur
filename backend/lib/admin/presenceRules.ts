@@ -43,8 +43,6 @@ export const NOW_WINDOW_MS = 5 * 60 * 1000;
 export const NOW_EXACT_MS = 2 * 60 * 1000;
 /** A shopping session older than this was left open, not shopped. */
 export const SHOPPING_OPEN_MS = 3 * 60 * 60 * 1000;
-/** The card asks again this often. */
-export const PRESENCE_REFRESH_MS = 30 * 1000;
 
 /** "teraz" or "4 min temu", for the last 5 minutes. */
 export function nowLabel(lastSeenAt: Date, now: Date): string {

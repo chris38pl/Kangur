@@ -4,8 +4,10 @@
  */
 
 import { CardSection, KeyValues, StatGrid } from "@/components/admin/CardParts";
+import { RefreshStamp } from "@/components/admin/RefreshStamp";
 import { MoreLink, PeriodLinks, TableCard } from "@/components/admin/TableParts";
 import type { TechEvents, TechGlance } from "@/features/admin/technika";
+import { stateTime } from "@/lib/admin/overviewRules";
 import {
   alertLabel,
   phonesLabel,
@@ -126,7 +128,7 @@ export function TechScreen({
   totals,
   steps,
   push,
-  stateLine,
+  now,
 }: {
   query: TechQuery;
   events: TechEvents;
@@ -134,7 +136,8 @@ export function TechScreen({
   totals: TechTotals;
   steps: TechStep[];
   push: TechPush;
-  stateLine: string;
+  /** When the page read the database: "Stan na …". */
+  now: Date;
 }) {
   const ok = events.state === "ok";
   return (
@@ -144,8 +147,9 @@ export function TechScreen({
           <h1>Technika</h1>
           <p>
             Co się nie udało w aplikacji i na serwerze: logowanie, powiadomienia, AI i zakupy. Same
-            liczby i kody błędów. {stateLine}
+            liczby i kody błędów.
           </p>
+          <RefreshStamp label={stateTime(now)} at={now.getTime()} />
         </div>
       </div>
 
@@ -215,7 +219,7 @@ export function TechScreen({
 
       <p className="adm-side-note adm-secondary">
         {ok
-          ? `Zdarzenia z PostHog, środowisko ${events.environment}, pobrane ${whenLabel(events.fetchedAt)} i odświeżane co 10 minut. `
+          ? `Zdarzenia z PostHog, środowisko ${events.environment}, pobrane ${whenLabel(events.fetchedAt)}. Serwer pyta PostHog najwyżej raz na 10 minut. `
           : ""}
         Liczą się wszystkie konta, także testowe i Twoje: błąd na koncie testowym to też błąd.
         PostHog liczy osoby po telefonach.

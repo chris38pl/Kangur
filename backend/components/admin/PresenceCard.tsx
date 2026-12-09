@@ -1,10 +1,5 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
 import type { Presence } from "@/features/admin/presence";
 import { plural } from "@/lib/admin/overviewRules";
-import { PRESENCE_REFRESH_MS } from "@/lib/admin/presenceRules";
 
 const people = (n: number) => `${n} ${plural(n, "osoba", "osoby", "osób")}`;
 
@@ -12,47 +7,11 @@ const share = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part / whole) * 1000) / 10}%` : "0%";
 
 /**
- * "Teraz w aplikacji". Asks the server again every 30 seconds while the tab is visible;
- * a failed refresh keeps the last numbers.
+ * "Teraz w aplikacji", as fresh as the rest of Przegląd: "Odśwież" next to "Stan na …", or
+ * an hour in a visible tab. It used to ask the server every 30 seconds, which kept the
+ * database awake for as long as the tab was open.
  */
-export function PresenceCard({
-  initial,
-  includeTagged,
-  refresh,
-}: {
-  initial: Presence;
-  includeTagged: boolean;
-  refresh: (includeTagged: boolean) => Promise<Presence>;
-}) {
-  const [presence, setPresence] = useState(initial);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const tick = async () => {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const next = await refresh(includeTagged);
-        if (!cancelled) {
-          setPresence(next);
-          setFailed(false);
-        }
-      } catch {
-        if (!cancelled) setFailed(true);
-      }
-    };
-    const timer = window.setInterval(() => void tick(), PRESENCE_REFRESH_MS);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void tick();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [includeTagged, refresh]);
-
+export function PresenceCard({ presence }: { presence: Presence }) {
   const { week } = presence;
   const versionName = week.latestVersion
     ? `Wersja ${week.latestVersion}${week.latestIncludesNewer ? " i nowsze" : ""}`
@@ -62,10 +21,9 @@ export function PresenceCard({
     <section aria-labelledby="adm-now-title" className="adm-card adm-now-card">
       <div className="adm-now-head">
         <h2 id="adm-now-title">Teraz w aplikacji</h2>
-        <span>{failed ? "Nie udało się odświeżyć, kolejna próba za 30 s" : "Odświeża się co 30 s"}</span>
       </div>
 
-      <div className="adm-now-count" aria-live="polite">
+      <div className="adm-now-count">
         <strong>{presence.nowCount}</strong>
         <span>
           {plural(presence.nowCount, "osoba", "osoby", "osób")} w ostatnich 5 minutach

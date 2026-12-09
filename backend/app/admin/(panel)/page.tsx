@@ -30,7 +30,6 @@ import {
 } from "@/lib/admin/peopleRules";
 import { TECH_ALERT_PERIOD, techHref } from "@/lib/admin/techRules";
 
-import { refreshPresence } from "./actions";
 import { TechGlanceSlot } from "./techSlots";
 
 export const metadata: Metadata = { title: "Przegląd" };
@@ -72,15 +71,9 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       <OverviewBoard
         data={series}
         stateLine={stateSentence(now, includeTagged)}
+        stateAt={now.getTime()}
         includeTagged={includeTagged}
-        presence={
-          <PresenceCard
-            key={String(includeTagged)}
-            initial={presence}
-            includeTagged={includeTagged}
-            refresh={refreshPresence}
-          />
-        }
+        presence={<PresenceCard presence={presence} />}
       />
 
       <div className="adm-row adm-overview-cards">

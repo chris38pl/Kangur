@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/features/admin/auth";
 import { updateFeedbackStatus } from "@/features/admin/feedback";
 import { grantManualPremium, revokeManualPremium, setAccountTag } from "@/features/admin/premium";
-import { getPresence, type Presence } from "@/features/admin/presence";
 import { cleanAdminNote, FEEDBACK_MESSAGE, readFeedbackStatus } from "@/lib/admin/feedbackRules";
 import { readId } from "@/lib/admin/listParams";
 import {
@@ -16,12 +15,6 @@ import {
   TAG_MESSAGE,
   type ActionState,
 } from "@/lib/admin/premiumRules";
-
-/** "Teraz w aplikacji" every 30 seconds. A server action: anyone can call it, so it checks. */
-export async function refreshPresence(includeTagged: boolean): Promise<Presence> {
-  await requireAdminAction();
-  return getPresence(new Date(), includeTagged === true);
-}
 
 /** A text field of the form; anything else counts as missing. */
 function field(form: FormData, name: string): string | undefined {

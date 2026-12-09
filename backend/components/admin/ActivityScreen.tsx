@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 
 import { EventsTable } from "@/components/admin/AdminTables";
+import { RefreshStamp } from "@/components/admin/RefreshStamp";
 import {
   ChipRow,
   MoreLink,
@@ -84,10 +85,8 @@ export function ActivityScreen({
       <div className="adm-page-head">
         <div>
           <h1>Co się działo</h1>
-          <p>
-            Zdarzenia z bazy, najnowsze na górze. Same liczby, bez nazw list i produktów.{" "}
-            {stateTime(now)}
-          </p>
+          <p>Zdarzenia z bazy, najnowsze na górze. Same liczby, bez nazw list i produktów.</p>
+          <RefreshStamp label={stateTime(now)} at={now.getTime()} />
         </div>
         {focus ? null : (
           <TaggedSwitch value={query.tagged} hrefFor={(tagged) => eventsHref(query, { tagged })} />

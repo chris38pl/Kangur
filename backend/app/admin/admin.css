@@ -777,11 +777,6 @@
   gap: 4px 12px;
 }
 
-.adm-now-head span {
-  font-size: 13px;
-  color: var(--adm-text-2);
-}
-
 .adm-now-count {
   display: flex;
   align-items: baseline;
@@ -2479,5 +2474,42 @@
   .adm-kv dd {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+}
+
+/* "Stan na …" and "Odśwież" under a page heading (components/admin/RefreshStamp.tsx) */
+
+.adm-stamp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  color: var(--adm-text-2);
+}
+
+/* The negative margin keeps the icon in line with the text when the button wraps to its own
+   line on a phone; next to the time, the icon starts 16 px after it. */
+.adm-stamp .adm-button {
+  margin-left: -12px;
+  padding: 0 16px 0 12px;
+}
+
+.adm-stamp .adm-button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.adm-stamp .adm-button[aria-disabled="true"] svg {
+  animation: adm-stamp-turn 0.9s linear infinite;
+}
+
+@keyframes adm-stamp-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-stamp .adm-button[aria-disabled="true"] svg {
+    animation: none;
   }
 }

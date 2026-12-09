@@ -3,7 +3,7 @@
  * so the address always holds the table's state and works without JavaScript.
  */
 
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 import { Fragment, type ReactNode } from "react";
 
 import { TAGGED_FILTERS, TAGGED_LABEL, type Page, type TaggedFilter } from "@/lib/admin/listParams";

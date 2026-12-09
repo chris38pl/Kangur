@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { TechScreen } from "@/components/admin/TechScreen";
 import { requireAdminPage } from "@/features/admin/auth";
 import { loadPushDevices, loadTechEvents } from "@/features/admin/technika";
-import { stateTime } from "@/lib/admin/overviewRules";
 import {
   readTechQuery,
   signInSteps,
@@ -40,7 +39,7 @@ export default async function AdminTechPage({ searchParams }: { searchParams: Se
       totals={techTotals(issues)}
       steps={signInSteps(rows)}
       push={techPush(devices, rows)}
-      stateLine={stateTime(now)}
+      now={now}
     />
   );
 }

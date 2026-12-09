@@ -5,7 +5,7 @@ import { loadAiRuns, loadFreeAiUsage } from "@/features/admin/ai";
 import { requireAdminPage } from "@/features/admin/auth";
 import { loadHouseholds } from "@/features/admin/households";
 import { aiReport, freeAiSummary, periodDays, readAiQuery } from "@/lib/admin/aiRules";
-import { stateTime, warsawDay } from "@/lib/admin/overviewRules";
+import { warsawDay } from "@/lib/admin/overviewRules";
 import { getFreeLifetimeLimit } from "@/lib/aiCredits";
 
 export const metadata: Metadata = { title: "AI" };
@@ -32,7 +32,7 @@ export default async function AdminAiPage({ searchParams }: { searchParams: Sear
       query={query}
       report={aiReport(runs, days, query.tagged)}
       free={freeAiSummary(households, usage, getFreeLifetimeLimit(), query.tagged, now)}
-      stateLine={stateTime(now)}
+      now={now}
     />
   );
 }
