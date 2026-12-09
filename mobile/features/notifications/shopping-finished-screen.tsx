@@ -30,6 +30,8 @@ import {
   dismissNotificationTask,
 } from "@/features/notifications/notification-task-intent";
 import { MissingCarryOverQuick } from "@/features/shopping-list/carry-over/missing-carry-over-quick";
+import { ListUnavailableNotice } from "@/features/shopping-list/list-unavailable-notice";
+import { useNotificationListGone } from "@/features/notifications/useNotificationListGone";
 
 type ShoppingFinishedPayload = {
   listId?: string;
@@ -84,7 +86,10 @@ export function ShoppingFinishedNotificationScreen() {
   const theme = colors[scheme];
   const { getToken } = useAuth();
   const queryClient = useQueryClient();
-  const params = useLocalSearchParams<{ notificationId?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    notificationId?: string | string[];
+    listId?: string | string[];
+  }>();
   const notificationId = paramString(params.notificationId);
 
   const [notification, setNotification] = useState<AppNotification | null>(
@@ -151,7 +156,9 @@ export function ShoppingFinishedNotificationScreen() {
   }, [notificationId, getToken, queryClient]);
 
   const payload = (notification?.payload ?? {}) as ShoppingFinishedPayload;
-  const listId = payload.listId ?? "";
+  const listId = payload.listId || paramString(params.listId);
+  /** The finished list was deleted later (from History): no summary to open. */
+  const { gone: listGone, checking: listChecking } = useNotificationListGone(listId);
   const listName = payload.listName || "";
   const itemCount =
     typeof payload.itemCount === "number" ? payload.itemCount : 0;
@@ -245,12 +252,23 @@ export function ShoppingFinishedNotificationScreen() {
         </Pressable>
       </View>
 
-      {loading ? (
+      {loading || (listChecking && (error || !notification)) ? (
         <View
           style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
         >
           <ActivityIndicator color={theme.primary} />
         </View>
+      ) : listGone ? (
+        <ScrollView
+          contentContainerStyle={{
+            paddingHorizontal: spacing[6],
+            paddingBottom: spacing[6] + insets.bottom,
+            flexGrow: 1,
+            justifyContent: "center",
+          }}
+        >
+          <ListUnavailableNotice kind="gone" onHome={onBack} />
+        </ScrollView>
       ) : error || !notification ? (
         <View
           style={{

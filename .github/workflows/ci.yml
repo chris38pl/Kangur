@@ -67,9 +67,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: When to ask for notifications, push errors
         run: pnpm test:push-permission
+      - name: What a tapped notification opens
+        run: pnpm test:notification-open
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Invitation and site links, the Space screen, lists from a newer server
         run: pnpm test:invites
       - name: Notification panel icons
         run: pnpm test:notification-icons
+      - name: A list that is gone says so (no endless skeleton)
+        run: pnpm test:list-gone
+      - name: Premium given by hand is not a cancelled plan
+        run: pnpm test:premium-active

@@ -1,7 +1,11 @@
 import type { User } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 
-import { workspaceSubscriptionSelect } from "@/features/workspace/toWorkspaceDto";
+import {
+  toWorkspaceDto,
+  workspaceDtoInclude,
+  workspaceSubscriptionSelect,
+} from "@/features/workspace/toWorkspaceDto";
 import { requirePlatformAdmin } from "@/lib/authorize";
 import { notFound } from "@/lib/auth/errors";
 import { entitlementFromSubscription } from "@/lib/premium";
@@ -139,34 +143,16 @@ export async function getPlatformWorkspaceDetail(
 
   const workspace = await prisma.workspace.findUnique({
     where: { id: workspaceId },
-    include: {
-      subscription: { select: workspaceSubscriptionSelect },
-      _count: { select: { members: true } },
-    },
+    include: workspaceDtoInclude,
   });
 
   if (!workspace) {
     throw notFound("Workspace not found.");
   }
 
-  const entitlement = entitlementFromSubscription(workspace.subscription);
-
+  // The app shows the household as its owner sees it, Premium screen included.
   return {
-    workspace: {
-      id: workspace.id,
-      name: workspace.name,
-      icon: workspace.icon,
-      role: "owner",
-      isOwner: true,
-      memberCount: workspace._count.members,
-      plan: entitlement.plan,
-      billingStatus: entitlement.status,
-      currentPeriodEnd: entitlement.currentPeriodEnd
-        ? entitlement.currentPeriodEnd.toISOString()
-        : null,
-      createdAt: workspace.createdAt.toISOString(),
-      updatedAt: workspace.updatedAt.toISOString(),
-    },
+    workspace: { ...toWorkspaceDto(workspace, "owner"), role: "owner", isOwner: true },
   };
 }
 

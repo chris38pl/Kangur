@@ -1,5 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 
 import {
@@ -14,6 +18,26 @@ import type { Workspace } from "./schemas";
 const STORAGE_KEY = "kangur.activeWorkspaceId";
 
 export const ACTIVE_WORKSPACE_ID_QUERY_KEY = ["active-workspace-id"] as const;
+
+/**
+ * Makes a space the active one on every screen at once, also outside a component (a tapped
+ * notification). Leaving an admin-browsed space for another one clears that overlay.
+ */
+export async function setActiveWorkspaceId(
+  queryClient: QueryClient,
+  id: string,
+): Promise<void> {
+  const currentBrowsingId = await readAdminBrowsingWorkspaceId();
+  if (currentBrowsingId && currentBrowsingId !== id) {
+    await writeAdminBrowsingWorkspaceId(null);
+    queryClient.setQueryData(ADMIN_BROWSING_WORKSPACE_ID_QUERY_KEY, null);
+    queryClient.removeQueries({
+      queryKey: ["admin-browsing-workspace"],
+    });
+  }
+  queryClient.setQueryData(ACTIVE_WORKSPACE_ID_QUERY_KEY, id);
+  await AsyncStorage.setItem(STORAGE_KEY, id);
+}
 
 /**
  * Shared active workspace id (AsyncStorage + React Query) so Home / Workspace /
@@ -83,19 +107,7 @@ export function useActiveWorkspace(workspaces: Workspace[] | undefined) {
   ]);
 
   const setActiveId = useCallback(
-    async (id: string) => {
-      const currentBrowsingId = await readAdminBrowsingWorkspaceId();
-      // Leaving admin-browsed space for another workspace clears the overlay.
-      if (currentBrowsingId && currentBrowsingId !== id) {
-        await writeAdminBrowsingWorkspaceId(null);
-        queryClient.setQueryData(ADMIN_BROWSING_WORKSPACE_ID_QUERY_KEY, null);
-        queryClient.removeQueries({
-          queryKey: ["admin-browsing-workspace"],
-        });
-      }
-      queryClient.setQueryData(ACTIVE_WORKSPACE_ID_QUERY_KEY, id);
-      await AsyncStorage.setItem(STORAGE_KEY, id);
-    },
+    (id: string) => setActiveWorkspaceId(queryClient, id),
     [queryClient],
   );
 
