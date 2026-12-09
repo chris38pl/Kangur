@@ -2178,3 +2178,63 @@
     border-left: 0;
   }
 }
+
+/* Technika (stage 5b) */
+
+.adm-notice[data-tone="warn"] {
+  background: #fff1cc;
+  color: #5c4300;
+}
+
+.adm-notice[data-tone="warn"] .adm-notice-title,
+.adm-notice[data-tone="warn"] .adm-notice-detail {
+  color: #5c4300;
+}
+
+.adm-notice[data-tone="ok"] .adm-notice-detail {
+  color: var(--adm-up);
+}
+
+.adm-card-section > .adm-notice {
+  margin-top: 16px;
+}
+
+.adm-nav-item > .adm-nav-flag {
+  flex: 0 0 auto;
+  display: inline-flex;
+}
+
+.adm-tech-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.adm-tech-row > .adm-card {
+  flex: 1 1 420px;
+}
+
+.adm-tech-table td.adm-tech-when {
+  white-space: nowrap;
+}
+
+.adm-tech-narrow {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .adm-tech-table .adm-tech-wide {
+    display: none;
+  }
+
+  .adm-tech-narrow {
+    display: inline;
+  }
+}

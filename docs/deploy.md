@@ -531,6 +531,7 @@ Source of truth: [backend/.env.example](../backend/.env.example).
 | `INVITE_ACCEPT_URL_BASE` | `kangur://invite` (`kangur-dev://invite` with the dev build) | `kangur://invite` | same | App link behind the button of `/invite`; the e-mail always links to that page |
 | `PLATFORM_ADMIN_EMAILS` | optional | optional | optional | Bootstrap admins |
 | `POSTHOG_KEY` / `POSTHOG_HOST` | optional | Closed Testing+ | required | Product analytics (noop if unset) |
+| `POSTHOG_PERSONAL_API_KEY` / `POSTHOG_PROJECT_ID` | optional | optional | for the admin panel | Admin "Technika" reads PostHog: a personal key with Query: Read on project Kangur, and `373876`. Not the app's `POSTHOG_KEY` |
 | `ANALYTICS_ENABLED` | `0` | `1` | `1` | Force on in local; kill with `0` |
 | `SENTRY_DSN` | optional | Closed Testing+ | required | Crash/API errors |
 | `SENTRY_DEV` | `0` | — | — | Force Sentry on in development |

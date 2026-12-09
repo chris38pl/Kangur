@@ -14,6 +14,7 @@ import {
   ADMIN_HOUSEHOLDS,
   ADMIN_PEOPLE,
   ADMIN_SEARCH,
+  ADMIN_TECH,
   INCLUDE_TAGGED_PARAM,
 } from "@/lib/admin/paths";
 
@@ -32,6 +33,8 @@ type NavEntry =
       current?: (pathname: string, params: Params) => boolean;
       /** Shows the number of new feedback next to the label. */
       showsNewFeedback?: true;
+      /** Shows the warning mark when the last 24 hours need a look. */
+      showsTechMark?: true;
     }
   | { kind: "soon"; label: string; icon: IconName }
   | { kind: "divider" };
@@ -66,7 +69,7 @@ const NAV: NavEntry[] = [
     icon: "feedback",
     showsNewFeedback: true,
   },
-  { kind: "soon", label: "Technika", icon: "pulse" },
+  { kind: "link", href: ADMIN_TECH, label: "Technika", icon: "pulse", showsTechMark: true },
   { kind: "divider" },
   {
     kind: "link",
@@ -98,6 +101,7 @@ export function AdminShell({
   adminEmail,
   adminInitial,
   newFeedback,
+  techMark,
   children,
 }: {
   adminName: string;
@@ -105,6 +109,8 @@ export function AdminShell({
   adminInitial: string;
   /** New feedback from ordinary accounts, and the same said in words ("3 nowe"). */
   newFeedback: { count: number; label: string };
+  /** The Technika warning mark, streamed in by the layout; empty when all is well. */
+  techMark?: ReactNode;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -216,6 +222,7 @@ export function AdminShell({
                     <span className="adm-sr">, {newFeedback.label}</span>
                   </span>
                 ) : null}
+                {entry.showsTechMark ? techMark : null}
               </Link>
             );
           })}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { StatGrid } from "@/components/admin/CardParts";
-import { MoreLink, TableCard, TaggedSwitch } from "@/components/admin/TableParts";
+import { MoreLink, PeriodLinks, TableCard, TaggedSwitch } from "@/components/admin/TableParts";
 import {
   aiHref,
   costFootnote,
@@ -15,28 +15,7 @@ import {
 } from "@/lib/admin/aiRules";
 import { householdHref } from "@/lib/admin/cardRules";
 import { eventsHref } from "@/lib/admin/eventRules";
-import { PERIOD_LABEL, PERIODS } from "@/lib/admin/overviewRules";
-
-import { Icon } from "./icons";
-
-/** Wczoraj, 7 dni, 28 dni: links, so the address keeps the period. */
-function PeriodSwitch({ query }: { query: AiQuery }) {
-  return (
-    <nav aria-label="Okres" className="adm-segmented">
-      {PERIODS.map((period) => (
-        <Link
-          key={period}
-          href={aiHref(query, { period })}
-          aria-current={period === query.period ? "true" : undefined}
-          scroll={false}
-        >
-          {period === query.period ? <Icon name="check" size={18} strokeWidth={2} /> : null}
-          {PERIOD_LABEL[period]}
-        </Link>
-      ))}
-    </nav>
-  );
-}
+import { PERIOD_LABEL } from "@/lib/admin/overviewRules";
 
 /** Uses, added to a list, people and cost for each source or day. */
 function LinesTable({ lines, first }: { lines: AiLine[]; first: string }) {
@@ -159,7 +138,11 @@ export function AiScreen({
       </div>
 
       <div className="adm-toolbar">
-        <PeriodSwitch query={query} />
+        <PeriodLinks
+          current={query.period}
+          labels={PERIOD_LABEL}
+          hrefFor={(period) => aiHref(query, { period })}
+        />
       </div>
 
       <section aria-labelledby="adm-ai-totals" className="adm-card adm-card-section">

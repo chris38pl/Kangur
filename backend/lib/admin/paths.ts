@@ -9,6 +9,7 @@ export const ADMIN_PEOPLE = "/admin/ludzie";
 export const ADMIN_HOUSEHOLDS = "/admin/domy";
 export const ADMIN_AI = "/admin/ai";
 export const ADMIN_FEEDBACK = "/admin/zgloszenia";
+export const ADMIN_TECH = "/admin/technika";
 
 /** Query parameter that adds test accounts and the owner's own to the numbers. */
 export const INCLUDE_TAGGED_PARAM = "testowe";

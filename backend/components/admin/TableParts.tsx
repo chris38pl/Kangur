@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { TAGGED_FILTERS, TAGGED_LABEL, type Page, type TaggedFilter } from "@/lib/admin/listParams";
+import { PERIODS, type PeriodId } from "@/lib/admin/overviewRules";
 import type { PlanKind } from "@/lib/admin/planRules";
 
 import { Icon } from "./icons";
@@ -260,6 +261,33 @@ export function TableCard({
       {children}
       {footer ? <div className="adm-table-card-foot">{footer}</div> : null}
     </section>
+  );
+}
+
+/** "Wczoraj, 7 dni, 28 dni": links, so the address keeps the period. */
+export function PeriodLinks({
+  current,
+  labels,
+  hrefFor,
+}: {
+  current: PeriodId;
+  labels: Record<PeriodId, string>;
+  hrefFor: (period: PeriodId) => string;
+}) {
+  return (
+    <nav aria-label="Okres" className="adm-segmented">
+      {PERIODS.map((period) => (
+        <Link
+          key={period}
+          href={hrefFor(period)}
+          aria-current={period === current ? "true" : undefined}
+          scroll={false}
+        >
+          {period === current ? <Icon name="check" size={18} strokeWidth={2} /> : null}
+          {labels[period]}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
