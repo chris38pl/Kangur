@@ -37,13 +37,13 @@ function IssuesTable({ issues }: { issues: TechIssue[] }) {
             <th scope="col" style={{ paddingLeft: 0 }}>
               Co się nie udało
             </th>
-            <th scope="col" className="adm-tech-wide">
+            <th scope="col" className="adm-wide-only">
               Telefon i kraj
             </th>
             <th scope="col" className="num">
               Razy
             </th>
-            <th scope="col" className="num adm-tech-wide">
+            <th scope="col" className="num adm-wide-only">
               Osoby
             </th>
             <th scope="col">Ostatnio</th>
@@ -61,15 +61,15 @@ function IssuesTable({ issues }: { issues: TechIssue[] }) {
                 </div>
                 <div className="adm-person-meta">
                   {issue.toCheck > 0 ? <strong>Do sprawdzenia: {issue.toCheck}. </strong> : null}
-                  {issue.where ? <span className="adm-tech-narrow">{issue.where}. </span> : null}
+                  {issue.where ? <span className="adm-narrow-only">{issue.where}. </span> : null}
                   {issue.code || issue.reason ? (
                     <code className="adm-code">{[issue.code, issue.reason].filter(Boolean).join(", ")}</code>
                   ) : null}
                 </div>
               </td>
-              <td className="adm-secondary adm-tech-wide">{issue.where}</td>
+              <td className="adm-secondary adm-wide-only">{issue.where}</td>
               <td className="num">{issue.events}</td>
-              <td className="num adm-tech-wide">{issue.people}</td>
+              <td className="num adm-wide-only">{issue.people}</td>
               <td className="adm-secondary adm-tech-when">{whenLabel(issue.last)}</td>
             </tr>
           ))}
