@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { EventsTable, PeopleTable } from "@/components/admin/AdminTables";
 import { OverviewBoard } from "@/components/admin/OverviewBoard";
+import { AiYesterdayCard, FeedbackCountCard } from "@/components/admin/OverviewCards";
 import { PresenceCard } from "@/components/admin/PresenceCard";
 import { MoreLink, TableCard } from "@/components/admin/TableParts";
+import { TechGlanceCard } from "@/components/admin/TechScreen";
+import { loadAiRuns } from "@/features/admin/ai";
 import { requireAdminPage } from "@/features/admin/auth";
 import { listEvents } from "@/features/admin/events";
+import { countFeedback } from "@/features/admin/feedback";
 import { getOverviewSeries } from "@/features/admin/overview";
 import { loadPeople } from "@/features/admin/people";
 import { getPresence } from "@/features/admin/presence";
+import { aiHref, aiReport, DEFAULT_AI_PERIOD, periodDays } from "@/lib/admin/aiRules";
 import { eventsHref, eventView } from "@/lib/admin/eventRules";
+import { feedbackHref, readFeedbackQuery } from "@/lib/admin/feedbackRules";
 import type { TaggedFilter } from "@/lib/admin/listParams";
 import { addDays, stateSentence, warsawDay } from "@/lib/admin/overviewRules";
 import { INCLUDE_TAGGED_PARAM, readIncludeTagged } from "@/lib/admin/paths";
@@ -21,8 +28,10 @@ import {
   readPeopleQuery,
   selectPeople,
 } from "@/lib/admin/peopleRules";
+import { TECH_ALERT_PERIOD, techHref } from "@/lib/admin/techRules";
 
 import { refreshPresence } from "./actions";
+import { TechGlanceSlot } from "./techSlots";
 
 export const metadata: Metadata = { title: "Przegląd" };
 
@@ -37,7 +46,8 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const includeTagged = readIncludeTagged((await searchParams)[INCLUDE_TAGGED_PARAM]);
   const tagged: TaggedFilter = includeTagged ? "show" : "hide";
   const now = new Date();
-  const [series, presence, recent, people] = await Promise.all([
+  const yesterday = periodDays(warsawDay(now), "1");
+  const [series, presence, recent, people, aiRuns, feedback] = await Promise.all([
     getOverviewSeries(now, includeTagged),
     getPresence(now, includeTagged),
     listEvents({
@@ -48,9 +58,14 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       limit: PREVIEW_EVENTS,
     }),
     loadPeople(now),
+    loadAiRuns(yesterday[0]!),
+    countFeedback(includeTagged),
   ]);
+  const ai = aiReport(aiRuns, yesterday, tagged);
+  const feedbackQuery = { ...readFeedbackQuery({}), tagged };
   const peopleQuery = { ...readPeopleQuery({}), tagged };
   const topPeople = selectPeople(people, peopleQuery, PREVIEW_PEOPLE);
+  const techLink = techHref({ period: TECH_ALERT_PERIOD });
 
   return (
     <>
@@ -67,6 +82,23 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
           />
         }
       />
+
+      <div className="adm-row adm-overview-cards">
+        <AiYesterdayCard
+          totals={ai.totals}
+          day={ai.range}
+          href={aiHref({ period: DEFAULT_AI_PERIOD, tagged }, { period: "1" })}
+        />
+        <FeedbackCountCard
+          fresh={feedback.fresh}
+          open={feedback.open}
+          freshHref={feedbackHref(feedbackQuery, { scope: "nowe" })}
+          openHref={feedbackHref(feedbackQuery)}
+        />
+        <Suspense fallback={<TechGlanceCard glance={null} href={techLink} />}>
+          <TechGlanceSlot href={techLink} />
+        </Suspense>
+      </div>
 
       <TableCard
         id="adm-recent-title"

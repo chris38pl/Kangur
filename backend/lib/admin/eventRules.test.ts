@@ -172,6 +172,15 @@ test("a row as the table shows it", () => {
   assert.equal(grant.who, "");
   assert.equal(grant.household, "");
   assert.equal(grant.kind, "premium");
+
+  // A grant written in SQL with a name shows the name, without a card link.
+  const named = eventView(event("grant_created", { endsAt: null, by: "Claude Code" }, { actor: null }), NOW);
+  assert.equal(named.who, "Claude Code");
+  assert.equal(named.whoId, null);
+  assert.equal(named.initials, "CC");
+  // Only grants read the name; a person always wins.
+  assert.equal(eventView(event("ai_run", { by: "Claude Code" }, { actor: null }), NOW).who, "");
+  assert.equal(eventView(event("grant_created", { by: "Claude Code" }), NOW).who, "Kasia N.");
 });
 
 test("database times in JSON are UTC", () => {

@@ -299,19 +299,13 @@
     flex-direction: column;
   }
 
+  /* Opened, it is a drawer over the page: see "Phone layout" at the end. */
   .adm-nav {
-    flex: 0 0 auto;
-    width: 100%;
     display: none;
-  }
-
-  .adm-nav[data-open="true"] {
-    display: flex;
   }
 
   .adm-main {
     width: 100%;
-    padding: 4px 12px 32px;
   }
 }
 
@@ -1340,15 +1334,6 @@
 }
 
 @media (max-width: 899px) {
-  .adm-segmented {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  .adm-segmented a {
-    padding: 0 12px;
-  }
-
   .adm-table-search {
     flex: 1 1 100%;
   }
@@ -1906,5 +1891,593 @@
     height: 56px;
     border-radius: 28px;
     font-size: 20px;
+  }
+}
+
+/* AI and Zgłoszenia (stage 5) */
+
+.adm-nav-item > .adm-nav-count {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.adm a.adm-nav-item[aria-current="page"] .adm-nav-count {
+  color: var(--adm-on-pill);
+}
+
+.adm-card-icon {
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--adm-search);
+  color: var(--adm-primary);
+}
+
+.adm-overview-cards > .adm-card {
+  flex: 1 1 360px;
+}
+
+/* An AI table needs about 520 px: on a narrower screen the cards stack instead of cutting columns. */
+.adm-ai-row > .adm-card,
+.adm-ai-column {
+  flex: 1 1 520px;
+}
+
+/* Short cards stay short beside the long day by day table. */
+.adm-ai-row {
+  align-items: flex-start;
+}
+
+.adm-ai-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adm-ai-table .num {
+  white-space: nowrap;
+}
+
+/* Two groups of chips: status, then kind. */
+.adm-toolbar-groups .adm-chip-group + .adm-chip-group {
+  padding-left: 16px;
+  border-left: 1px solid var(--adm-tab-line);
+}
+
+.adm .adm-stat-link {
+  color: var(--adm-text);
+  text-decoration: none;
+}
+
+.adm .adm-stat-link:hover {
+  color: var(--adm-primary);
+  text-decoration: underline;
+}
+
+.adm-table th.adm-row-head {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--adm-text);
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.adm-table tr[data-empty="true"] th,
+.adm-table tr[data-empty="true"] td {
+  color: var(--adm-outline);
+}
+
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #eef3f1;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.adm-badge[data-tone="new"] {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+}
+
+.adm-badge[data-tone="warn"] {
+  background: #fff1cc;
+  color: #5c4300;
+}
+
+.adm-badge[data-tone="ok"] {
+  background: #e4f4ee;
+  color: var(--adm-up);
+}
+
+.adm-badge[data-tone="danger"] {
+  background: #fdecec;
+  color: #8c1d18;
+}
+
+.adm-badge-outline,
+.adm-badge-outline[data-tone] {
+  background: transparent;
+  border-color: currentColor;
+}
+
+.adm-badge-outline[data-tone="primary"] {
+  color: var(--adm-primary);
+}
+
+.adm-feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-feedback {
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-feedback-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-feedback-top .adm-when {
+  margin-left: auto;
+}
+
+.adm-feedback h2 {
+  overflow-wrap: anywhere;
+}
+
+.adm-feedback-text {
+  margin: 0;
+  max-width: 80ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adm-feedback-meta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  font-size: 13px;
+  color: var(--adm-text-2);
+}
+
+.adm-feedback-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adm-feedback-meta .adm-avatar {
+  flex-basis: 24px;
+  height: 24px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+.adm-feedback-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--adm-divider);
+}
+
+.adm-feedback-form {
+  display: grid;
+  grid-template-columns: minmax(160px, 200px) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.adm-feedback-form .adm-button {
+  margin-top: 14px;
+}
+
+.adm-field select,
+.adm-field textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--adm-outline);
+  border-radius: 4px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  color: var(--adm-text);
+}
+
+.adm-field select {
+  height: 56px;
+  padding: 0 12px;
+}
+
+/* One line to start; it grows with the note where the browser can. */
+.adm-field textarea {
+  min-height: 56px;
+  max-height: 240px;
+  padding: 15px 16px;
+  line-height: 1.4;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.adm-field select:focus,
+.adm-field textarea:focus {
+  outline: none;
+  border: 2px solid var(--adm-primary);
+}
+
+.adm-field select:focus {
+  padding: 0 11px;
+}
+
+.adm-field textarea:focus {
+  padding: 14px 15px;
+}
+
+.adm-field select:focus + label,
+.adm-field textarea:focus + label {
+  color: var(--adm-primary);
+}
+
+@media (max-width: 899px) {
+  .adm-feedback {
+    padding: 16px;
+  }
+
+  .adm-feedback-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-feedback-form .adm-button {
+    margin-top: 0;
+  }
+
+  /* The groups wrap here, so no line between them. */
+  .adm-toolbar-groups .adm-chip-group + .adm-chip-group {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* Technika (stage 5b) */
+
+.adm-notice[data-tone="warn"] {
+  background: #fff1cc;
+  color: #5c4300;
+}
+
+.adm-notice[data-tone="warn"] .adm-notice-title,
+.adm-notice[data-tone="warn"] .adm-notice-detail {
+  color: #5c4300;
+}
+
+.adm-notice[data-tone="ok"] .adm-notice-detail {
+  color: var(--adm-up);
+}
+
+.adm-card-section > .adm-notice {
+  margin-top: 16px;
+}
+
+.adm-nav-item > .adm-nav-flag {
+  flex: 0 0 auto;
+  display: inline-flex;
+}
+
+.adm-tech-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.adm-tech-row > .adm-card {
+  flex: 1 1 420px;
+}
+
+.adm-tech-table td.adm-tech-when {
+  white-space: nowrap;
+}
+
+/* Phone layout (stage 6, makieta B2-Telefon): a search button in the header, the menu as a
+   drawer over the page, a bottom bar with the four main sections, and tables folded into
+   lists. Wide screens stay as they were. */
+
+.adm-search-toggle,
+.adm-bottom-nav,
+.adm-fold-line,
+.adm-narrow-only {
+  display: none;
+}
+
+.adm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(23, 32, 29, 0.32);
+}
+
+.adm-event-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  /* Header: 64 px, a 32 px logo, the search behind a button. */
+  .adm-header {
+    min-height: 64px;
+    gap: 8px 4px;
+    padding: 8px 4px;
+  }
+
+  .adm-brand-link {
+    gap: 10px;
+  }
+
+  .adm-brand-link img {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+  }
+
+  .adm-brand-name {
+    font-size: 20px;
+  }
+
+  .adm-search-toggle {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .adm-account {
+    margin-left: 0;
+  }
+
+  .adm-header:not([data-search="open"]) .adm-search {
+    display: none;
+  }
+
+  /* The menu: a drawer over the page. The scrim, Escape or a link closes it. */
+  .adm-nav[data-open="true"] {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: min(320px, calc(100vw - 56px));
+    display: flex;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-radius: 0 16px 16px 0;
+    background: var(--adm-surface);
+    box-shadow: 0 8px 12px 6px rgba(0, 0, 0, 0.15), 0 4px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .adm-nav-item {
+    flex: 0 0 auto;
+    height: 56px;
+    border-radius: 28px;
+  }
+
+  html:has(.adm-nav[data-open="true"]) {
+    overflow: hidden;
+  }
+
+  /* Bottom bar (Material 3 navigation bar). */
+  .adm-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    padding: 12px 8px calc(16px + env(safe-area-inset-bottom));
+    background: #e6f0ec;
+  }
+
+  .adm a.adm-bottom-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--adm-text-2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    text-decoration: none;
+  }
+
+  .adm a.adm-bottom-item[aria-current="page"] {
+    color: var(--adm-on-pill);
+    font-weight: 600;
+  }
+
+  .adm-bottom-icon {
+    width: 64px;
+    height: 32px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .adm-bottom-item:hover .adm-bottom-icon {
+    background: rgba(23, 32, 29, 0.06);
+  }
+
+  .adm-bottom-item[aria-current="page"] .adm-bottom-icon {
+    background: var(--adm-pill);
+  }
+
+  .adm-main {
+    gap: 12px;
+    padding: 4px 16px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* Przegląd: the numbers scroll sideways in one strip. */
+  .adm-tabs {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  .adm-tab {
+    flex: 0 0 132px;
+    scroll-snap-align: start;
+  }
+
+  /* Segmented buttons take the full width in equal parts. No check mark: the chosen part
+     keeps its fill, and a long label may take two lines. */
+  .adm-segmented {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+  }
+
+  .adm-segmented a,
+  .adm-segmented button {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 4px 8px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .adm-segmented a svg,
+  .adm-segmented button svg {
+    display: none;
+  }
+
+  /* Folded tables (`adm-fold`): the main column and one short column at the end; the rest
+     goes under the name (`FoldLine`). The widths in the markup are for wide screens, so
+     these few need !important. */
+  .adm-table.adm-fold {
+    min-width: 0 !important;
+    table-layout: auto;
+  }
+
+  .adm-fold th,
+  .adm-fold td {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .adm-fold .adm-fold-main {
+    width: 100% !important;
+    max-width: 0;
+    padding-left: 0;
+  }
+
+  .adm-fold .adm-fold-end {
+    width: 1% !important;
+    padding-right: 0;
+    font-size: 13px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .adm-wide-only {
+    display: none;
+  }
+
+  .adm-narrow-only {
+    display: revert;
+  }
+
+  /* Every part starts with a dot. The line starts 14 px early and its first 14 px are cut
+     off, so the dot of the first part in each row is hidden: no row starts or ends with one. */
+  .adm-fold-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 2px;
+    margin: 2px 0 0 -14px;
+    clip-path: inset(0 0 0 14px);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--adm-text-2);
+  }
+
+  .adm-fold-part {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .adm-fold-part::before {
+    content: "·";
+    content: "·" / "";
+    flex: 0 0 14px;
+    text-align: center;
+  }
+
+  .adm-fold-line .adm-plan-cell {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .adm-fold-line .adm-plan,
+  .adm-fold-line .adm-badge {
+    height: 20px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .adm-fold .adm-event {
+    display: flex;
+    gap: 12px;
+  }
+
+  .adm-fold .adm-event-icon {
+    flex-basis: 32px;
+    height: 32px;
+    border-radius: 16px;
+  }
+
+  .adm-fold .adm-event-text {
+    font-weight: 500;
+  }
+
+  /* "Szczegóły": a long value wraps inside the card. */
+  .adm-kv dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }

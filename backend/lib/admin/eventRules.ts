@@ -347,7 +347,10 @@ export type EventView = {
   kind: EventKind;
   label: string;
   detail: string;
-  /** Empty for grants written in SQL before the panel. */
+  /**
+   * A person's name, or for a grant with no panel account the name written with it
+   * ("Claude Code"). Empty for other grants written in SQL before the panel.
+   */
   who: string;
   initials: string;
   tone: 0 | 1 | 2 | 3;
@@ -359,7 +362,11 @@ export type EventView = {
 };
 
 export function eventView(row: EventRow, now: Date): EventView {
-  const who = row.actor ? personName(row.actor) : "";
+  const who = row.actor
+    ? personName(row.actor)
+    : row.type === "grant_created"
+      ? (text(row.data, "by")?.trim() ?? "")
+      : "";
   return {
     key: row.key,
     when: eventWhen(row.at, now),

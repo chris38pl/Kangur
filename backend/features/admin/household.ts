@@ -3,6 +3,7 @@ import { isTestPurchasePayload, planEnd, planKind } from "@/lib/admin/planRules"
 import type { GrantRecord, PersonRef, PurchaseRecord } from "@/lib/admin/premiumRules";
 import { prisma } from "@/lib/prisma";
 
+import { platformHintSql } from "./phone";
 import { planFactsFromJson, planFactsJsonSql } from "./plan";
 
 type RawHousehold = {
@@ -118,7 +119,7 @@ export async function loadHousehold(id: string, now: Date): Promise<HouseholdCar
           (SELECT max(coalesce("finishedAt", "startedAt")) FROM "ShoppingSession"
             WHERE "actorUserId" = u."id")
         ) AS "lastActiveAt",
-        coalesce(u."lastSeenPlatform", d."platform") AS "platform",
+        coalesce(u."lastSeenPlatform", d."platform", ${platformHintSql("u")}) AS "platform",
         coalesce(
           u."lastSeenAppVersion",
           d."appVersion",
@@ -142,6 +143,7 @@ export async function loadHousehold(id: string, now: Date): Promise<HouseholdCar
         note: true,
         revokedAt: true,
         grantedBy: { select: PERSON_SELECT },
+        grantedByName: true,
         revokedBy: { select: PERSON_SELECT },
       },
     }),

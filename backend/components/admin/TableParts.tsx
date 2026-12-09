@@ -4,9 +4,10 @@
  */
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { TAGGED_FILTERS, TAGGED_LABEL, type Page, type TaggedFilter } from "@/lib/admin/listParams";
+import { PERIODS, type PeriodId } from "@/lib/admin/overviewRules";
 import type { PlanKind } from "@/lib/admin/planRules";
 
 import { Icon } from "./icons";
@@ -114,6 +115,7 @@ export function SortHeader({
   numeric = false,
   width,
   first = false,
+  className,
 }: {
   label: string;
   href?: string;
@@ -123,13 +125,15 @@ export function SortHeader({
   numeric?: boolean;
   width: string;
   first?: boolean;
+  /** Where the column goes on a phone: `adm-fold-main`, `adm-fold-end` or `adm-wide-only`. */
+  className?: string;
 }) {
   const sort = active ? (ascending ? "ascending" : "descending") : undefined;
   return (
     <th
       scope="col"
       aria-sort={sort}
-      className={numeric ? "num" : undefined}
+      className={[numeric ? "num" : "", className ?? ""].filter(Boolean).join(" ") || undefined}
       style={{ width, paddingLeft: first ? 0 : undefined }}
     >
       {href ? (
@@ -182,6 +186,28 @@ export function Pager({
   );
 }
 
+/**
+ * On a phone a table keeps its main column and one short column at the end (`adm-fold`).
+ * What the hidden columns say moves into this line under the name, the parts split by a dot.
+ * Wide screens never show it.
+ */
+export function FoldLine({ parts }: { parts: ReactNode[] }) {
+  const shown = parts.filter(
+    (part) => part !== null && part !== undefined && part !== false && part !== "",
+  );
+  if (shown.length === 0) return null;
+  return (
+    <span className="adm-fold-line">
+      {shown.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <span className="adm-sr">, </span> : null}
+          <span className="adm-fold-part">{part}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 /** Avatar, name with its label, and a second line. The name links to the card. */
 export function PersonCell({
   name,
@@ -190,6 +216,7 @@ export function PersonCell({
   tone,
   tag,
   href,
+  fold,
 }: {
   name: string;
   meta?: string;
@@ -197,6 +224,8 @@ export function PersonCell({
   tone: 0 | 1 | 2 | 3;
   tag: string | null;
   href?: string;
+  /** The facts of the columns a phone hides, for `FoldLine`. */
+  fold?: ReactNode[];
 }) {
   return (
     <div className="adm-person-cell">
@@ -215,6 +244,7 @@ export function PersonCell({
           {tag ? <span className="adm-tag">{tag}</span> : null}
         </span>
         {meta ? <span className="adm-person-meta adm-ellipsis">{meta}</span> : null}
+        {fold ? <FoldLine parts={fold} /> : null}
       </span>
     </div>
   );
@@ -260,6 +290,33 @@ export function TableCard({
       {children}
       {footer ? <div className="adm-table-card-foot">{footer}</div> : null}
     </section>
+  );
+}
+
+/** "Wczoraj, 7 dni, 28 dni": links, so the address keeps the period. */
+export function PeriodLinks({
+  current,
+  labels,
+  hrefFor,
+}: {
+  current: PeriodId;
+  labels: Record<PeriodId, string>;
+  hrefFor: (period: PeriodId) => string;
+}) {
+  return (
+    <nav aria-label="Okres" className="adm-segmented">
+      {PERIODS.map((period) => (
+        <Link
+          key={period}
+          href={hrefFor(period)}
+          aria-current={period === current ? "true" : undefined}
+          scroll={false}
+        >
+          {period === current ? <Icon name="check" size={18} strokeWidth={2} /> : null}
+          {labels[period]}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
