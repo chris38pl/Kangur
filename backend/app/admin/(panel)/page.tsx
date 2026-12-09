@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { EventsTable, PeopleTable } from "@/components/admin/AdminTables";
 import { OverviewBoard } from "@/components/admin/OverviewBoard";
 import { AiYesterdayCard, FeedbackCountCard } from "@/components/admin/OverviewCards";
 import { PresenceCard } from "@/components/admin/PresenceCard";
 import { MoreLink, TableCard } from "@/components/admin/TableParts";
+import { TechGlanceCard } from "@/components/admin/TechScreen";
 import { loadAiRuns } from "@/features/admin/ai";
 import { requireAdminPage } from "@/features/admin/auth";
 import { listEvents } from "@/features/admin/events";
@@ -26,8 +28,10 @@ import {
   readPeopleQuery,
   selectPeople,
 } from "@/lib/admin/peopleRules";
+import { TECH_ALERT_PERIOD, techHref } from "@/lib/admin/techRules";
 
 import { refreshPresence } from "./actions";
+import { TechGlanceSlot } from "./techSlots";
 
 export const metadata: Metadata = { title: "Przegląd" };
 
@@ -61,6 +65,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const feedbackQuery = { ...readFeedbackQuery({}), tagged };
   const peopleQuery = { ...readPeopleQuery({}), tagged };
   const topPeople = selectPeople(people, peopleQuery, PREVIEW_PEOPLE);
+  const techLink = techHref({ period: TECH_ALERT_PERIOD });
 
   return (
     <>
@@ -90,6 +95,9 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
           freshHref={feedbackHref(feedbackQuery, { scope: "nowe" })}
           openHref={feedbackHref(feedbackQuery)}
         />
+        <Suspense fallback={<TechGlanceCard glance={null} href={techLink} />}>
+          <TechGlanceSlot href={techLink} />
+        </Suspense>
       </div>
 
       <TableCard
