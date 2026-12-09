@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 import { TAGGED_ONLY } from "@/lib/admin/listParams";
 import {
@@ -23,21 +24,20 @@ import { SignOutAction } from "./SignOutAction";
 
 type Params = { get(name: string): string | null };
 
-type NavEntry =
-  | {
-      kind: "link";
-      href: string;
-      label: string;
-      icon: IconName;
-      /** When the page is this entry's; by default the path equals href. */
-      current?: (pathname: string, params: Params) => boolean;
-      /** Shows the number of new feedback next to the label. */
-      showsNewFeedback?: true;
-      /** Shows the warning mark when the last 24 hours need a look. */
-      showsTechMark?: true;
-    }
-  | { kind: "soon"; label: string; icon: IconName }
-  | { kind: "divider" };
+type LinkEntry = {
+  kind: "link";
+  href: string;
+  label: string;
+  icon: IconName;
+  /** When the page is this entry's; by default the path equals href. */
+  current?: (pathname: string, params: Params) => boolean;
+  /** Shows the number of new feedback next to the label. */
+  showsNewFeedback?: true;
+  /** Shows the warning mark when the last 24 hours need a look. */
+  showsTechMark?: true;
+};
+
+type NavEntry = LinkEntry | { kind: "soon"; label: string; icon: IconName } | { kind: "divider" };
 
 /** Sections of the plan. "wkrótce" ones arrive with the next stages, one PR each. */
 const NAV: NavEntry[] = [
@@ -81,6 +81,16 @@ const NAV: NavEntry[] = [
   },
 ];
 
+/** The bottom bar on a phone: the four sections used most. The menu has all of them. */
+const BOTTOM_HREFS = [ADMIN_HOME, ADMIN_ACTIVITY, ADMIN_PEOPLE, ADMIN_HOUSEHOLDS];
+const BOTTOM_NAV = NAV.filter(
+  (entry): entry is LinkEntry => entry.kind === "link" && BOTTOM_HREFS.includes(entry.href),
+);
+
+function isCurrent(entry: LinkEntry, pathname: string, params: Params): boolean {
+  return entry.current ? entry.current(pathname, params) : pathname === entry.href;
+}
+
 const WIDE = "(min-width: 900px)";
 
 /** Same breakpoint as admin.css. The server renders the wide layout. */
@@ -115,23 +125,66 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const query = pathname === ADMIN_SEARCH ? (searchParams.get("q") ?? "") : "";
+  const onSearchPage = pathname === ADMIN_SEARCH;
+  const query = onSearchPage ? (searchParams.get("q") ?? "") : "";
   // Wide screens show the menu until it is hidden, narrow ones hide it until it is opened.
   const wide = useWideScreen();
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   const expanded = wide ? !collapsed : open;
+  // On a phone the open menu is a drawer over the page, and the rest waits until it closes.
+  const drawer = !wide && open;
+  // A phone shows the search field when asked, on the page it was asked on, and always on
+  // the search page. Wide screens always show it.
+  const [searchAskedOn, setSearchAskedOn] = useState<string | null>(null);
+  const searchShown = onSearchPage || searchAskedOn === pathname;
+
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
 
   const toggleMenu = () => {
-    if (wide) setCollapsed((value) => !value);
-    else setOpen((value) => !value);
+    if (wide) {
+      setCollapsed((value) => !value);
+      return;
+    }
+    // The page behind the drawer is inert, so the button only opens it.
+    flushSync(() => setOpen(true));
+    nav.current?.querySelector<HTMLElement>("a")?.focus();
+  };
+
+  const closeDrawer = () => {
+    flushSync(() => setOpen(false));
+    menuButton.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      flushSync(() => setOpen(false));
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [drawer]);
+
+  const toggleSearch = () => {
+    if (searchShown && !onSearchPage) {
+      setSearchAskedOn(null);
+      return;
+    }
+    // Shown first, then focused in the same tap, so a phone opens its keyboard.
+    flushSync(() => setSearchAskedOn(pathname));
+    searchInput.current?.focus();
   };
 
   return (
     <>
-      <header className="adm-header">
+      <header className="adm-header" data-search={searchShown ? "open" : undefined} inert={drawer}>
         <div className="adm-brand">
           <button
+            ref={menuButton}
             type="button"
             className="adm-icon-button"
             aria-label="Menu"
@@ -150,9 +203,16 @@ export function AdminShell({
           </Link>
         </div>
 
-        <form role="search" action={ADMIN_SEARCH} method="get" className="adm-search">
+        <form
+          id="adm-search"
+          role="search"
+          action={ADMIN_SEARCH}
+          method="get"
+          className="adm-search"
+        >
           <Icon name="search" size={24} />
           <input
+            ref={searchInput}
             key={query}
             type="search"
             name="q"
@@ -164,6 +224,17 @@ export function AdminShell({
             required
           />
         </form>
+
+        <button
+          type="button"
+          className="adm-icon-button adm-search-toggle"
+          aria-label="Szukaj"
+          aria-controls="adm-search"
+          aria-expanded={searchShown}
+          onClick={toggleSearch}
+        >
+          <Icon name="search" size={24} />
+        </button>
 
         <details className="adm-account">
           <summary className="adm-icon-button" aria-label="Konto administratora">
@@ -184,6 +255,7 @@ export function AdminShell({
 
       <div className="adm-body">
         <nav
+          ref={nav}
           id="adm-nav"
           aria-label="Panel"
           className="adm-nav"
@@ -203,9 +275,7 @@ export function AdminShell({
                 </span>
               );
             }
-            const current = entry.current
-              ? entry.current(pathname, searchParams)
-              : pathname === entry.href;
+            const current = isCurrent(entry, pathname, searchParams);
             return (
               <Link
                 key={entry.href}
@@ -227,9 +297,31 @@ export function AdminShell({
             );
           })}
         </nav>
+        {drawer ? <div className="adm-scrim" aria-hidden="true" onClick={closeDrawer} /> : null}
 
-        <main className="adm-main">{children}</main>
+        <main className="adm-main" inert={drawer}>
+          {children}
+        </main>
       </div>
+
+      <nav aria-label="Skróty" className="adm-bottom-nav" inert={drawer}>
+        {BOTTOM_NAV.map((entry) => {
+          const current = isCurrent(entry, pathname, searchParams);
+          return (
+            <Link
+              key={entry.href}
+              href={entry.href}
+              className="adm-bottom-item"
+              aria-current={current ? "page" : undefined}
+            >
+              <span className="adm-bottom-icon">
+                <Icon name={entry.icon} size={24} color="currentColor" />
+              </span>
+              {entry.label}
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }
