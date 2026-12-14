@@ -1,11 +1,18 @@
 import { getShoppingCategoryIcon } from "@shared/shopping-categories";
 import { useUser } from "@clerk/clerk-expo";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useFocusEffect, type Href } from "expo-router";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   ActivityIndicator,
+  BackHandler,
   Image,
   Pressable,
   ScrollView,
@@ -43,10 +50,10 @@ import { listErrorCode } from "@/features/shopping-list/useListForScreen";
 import { useWorkspaces } from "@/features/workspace/useWorkspaces";
 import { Analytics } from "@/lib/analytics";
 import { InviteHouseholdCard } from "./invite-household-card";
-import { finishTaskAndOpen, navigateBack } from "@/lib/navigation";
+import { finishTaskAndOpen } from "@/lib/navigation";
 import { MissingCarryOverCard } from "@/features/shopping-list/carry-over/missing-carry-over-card";
 import {
-  completeShoppingTask,
+  closeFinishedTrip,
   dismissShoppingTask,
 } from "./shopping-task-intent";
 
@@ -57,6 +64,12 @@ type Props = {
   /** Shopper display name when opened as viewer. */
   actorDisplayName?: string;
 };
+
+/*
+ * Since app 1.0.11 the shopper reaches this screen after the trip has ended
+ * (finishShoppingTrip): the list is already in History, so it reads the finished
+ * list like a viewer does, and every way out only closes it.
+ */
 
 const BOUGHT_PREVIEW = 5;
 const SUCCESS = "#2F8F84";
@@ -300,28 +313,31 @@ export function FinishSummaryScreen({
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
-  const queryClient = useQueryClient();
   const listQuery = useShoppingList(listId, true, {
-    allowArchived: viewer,
+    allowArchived: true,
   });
   const itemsQuery = useShoppingItems(listId, true, {
-    allowArchived: viewer,
+    allowArchived: true,
   });
   const session = useShoppingSession(listId);
   const [showAllBought, setShowAllBought] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
 
   const finishedAt = useMemo(() => new Date(), []);
 
   const { user } = useUser();
   const actorName = useMemo(() => {
     if (actorDisplayName) return actorDisplayName;
+    // Another member's trip without a name: no line, never this person's own name.
+    if (viewer) return null;
     // The name the household sees, never one read from an address (Apple may hide it).
     const own = me.data?.displayName?.trim();
     if (own) return own;
     const firstName = user?.firstName?.trim();
     if (firstName) return firstName;
     return t("shoppingMode.you");
-  }, [actorDisplayName, me.data?.displayName, user?.firstName, t]);
+  }, [actorDisplayName, viewer, me.data?.displayName, user?.firstName, t]);
 
   const { boughtItems, unavailableItems, remaining } = useMemo(() => {
     const items = (itemsQuery.data ?? []).filter((i) => i.status !== "removed");
@@ -390,29 +406,32 @@ export function FinishSummaryScreen({
     ? boughtItems
     : boughtItems.slice(0, BOUGHT_PREVIEW);
 
-  const finish = useMutation({
-    mutationFn: async () => {
-      const workspaceId = listQuery.data?.workspaceId;
-      const itemCount =
-        boughtItems.length + unavailableItems.length + remaining;
-      const startedMs = sessionSnapshot?.startedAt
-        ? new Date(sessionSnapshot.startedAt).getTime()
-        : finishedAt.getTime();
-      const durationSec = Math.max(
-        0,
-        Math.round((finishedAt.getTime() - startedMs) / 1000),
-      );
-      await completeShoppingTask({
+  /** The shopper's way out: the trip already ended, this only closes the summary. */
+  const close = useCallback(
+    (then?: Href) => {
+      if (closingRef.current) return;
+      closingRef.current = true;
+      setClosing(true);
+      void closeFinishedTrip({
         listId,
-        workspaceId,
-        itemCount,
-        durationSec,
-        unavailableCount: unavailableItems.length,
         boughtCount: boughtItems.length,
-        queryClient,
+        then,
       });
     },
-  });
+    [listId, boughtItems.length],
+  );
+
+  // Android back leaves the summary like "Gotowe": the trip is over, no way back in.
+  useFocusEffect(
+    useCallback(() => {
+      if (viewer) return;
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        close();
+        return true;
+      });
+      return () => sub.remove();
+    }, [viewer, close]),
+  );
 
   const onShare = async () => {
     const listName = listQuery.data?.name ?? t("notifications.shoppingFinishedListFallback");
@@ -430,16 +449,14 @@ export function FinishSummaryScreen({
     }
   };
 
-  /** "Otwórz listę" on the missing products: the shopper's trip ends first, as with "Gotowe". */
+  /** "Otwórz listę" on the missing products: leaves the summary, as "Gotowe" does. */
   const openCarriedList = (targetListId: string) => {
-    const href = `/list/${targetListId}` as const;
+    const href = `/list/${targetListId}` as Href;
     if (viewer) {
-      finishTaskAndOpen(href as never);
+      finishTaskAndOpen(href);
       return;
     }
-    void finish.mutateAsync().then(() => {
-      setTimeout(() => router.push(href as never), 0);
-    });
+    close(href);
   };
 
   const onHeaderBack = () => {
@@ -447,7 +464,7 @@ export function FinishSummaryScreen({
       dismissShoppingTask();
       return;
     }
-    navigateBack();
+    close();
   };
 
   if (
@@ -625,15 +642,17 @@ export function FinishSummaryScreen({
               >
                 {t("shoppingMode.finishedHeadline")}
               </Text>
-              <Text
-                style={{
-                  ...typography.body,
-                  color: theme.textBody,
-                  marginTop: spacing[1],
-                }}
-              >
-                {t("shoppingMode.finishedBy", { name: actorName })}
-              </Text>
+              {actorName ? (
+                <Text
+                  style={{
+                    ...typography.body,
+                    color: theme.textBody,
+                    marginTop: spacing[1],
+                  }}
+                >
+                  {t("shoppingMode.finishedBy", { name: actorName })}
+                </Text>
+              ) : null}
               {listQuery.data?.name ? (
                 <Text
                   style={{
@@ -747,16 +766,14 @@ export function FinishSummaryScreen({
 
         {showInvitePrompt && summaryWorkspaceId ? (
           <InviteHouseholdCard
-            busy={finish.isPending}
+            busy={closing}
             onInvite={() => {
               Analytics.track("invite_prompt_accepted", {
                 workspace_id: summaryWorkspaceId,
               });
               closeInvitePrompt();
-              // Finish the trip first, then open the tab with the invite form.
-              void finish.mutateAsync().then(() => {
-                setTimeout(() => router.push("/(tabs)/workspace" as never), 0);
-              });
+              // Close the summary, then open the tab with the invite form.
+              close("/(tabs)/workspace" as Href);
             }}
             onDismiss={() => {
               Analytics.track("invite_prompt_dismissed", {
@@ -875,44 +892,27 @@ export function FinishSummaryScreen({
             </Text>
           </Pressable>
         ) : (
-          <>
-            <Pressable
-              onPress={() => void finish.mutateAsync()}
-              disabled={finish.isPending}
-              style={{
-                backgroundColor: theme.primary,
-                borderRadius: radius.full,
-                paddingVertical: spacing[4],
-                alignItems: "center",
-                minHeight: shoppingDensity.primaryCtaMinHeight,
-                justifyContent: "center",
-                opacity: finish.isPending ? 0.7 : 1,
-              }}
-            >
-              {finish.isPending ? (
-                <ActivityIndicator color={theme.onPrimary} />
-              ) : (
-                <Text style={{ ...typography.label, color: theme.onPrimary }}>
-                  {DataSyncEngine.isOnline()
-                    ? t("shoppingMode.summaryDone")
-                    : t("offline.finishAnyway")}
-                </Text>
-              )}
-            </Pressable>
-
-            <Pressable
-              onPress={() => navigateBack()}
-              style={{
-                marginTop: spacing[3],
-                alignItems: "center",
-                paddingVertical: spacing[2],
-              }}
-            >
-              <Text style={{ ...typography.label, color: theme.primary }}>
-                {t("shoppingMode.keepShopping")}
+          <Pressable
+            onPress={() => close()}
+            disabled={closing}
+            style={{
+              backgroundColor: theme.primary,
+              borderRadius: radius.full,
+              paddingVertical: spacing[4],
+              alignItems: "center",
+              minHeight: shoppingDensity.primaryCtaMinHeight,
+              justifyContent: "center",
+              opacity: closing ? 0.7 : 1,
+            }}
+          >
+            {closing ? (
+              <ActivityIndicator color={theme.onPrimary} />
+            ) : (
+              <Text style={{ ...typography.label, color: theme.onPrimary }}>
+                {t("shoppingMode.summaryDone")}
               </Text>
-            </Pressable>
-          </>
+            )}
+          </Pressable>
         )}
       </View>
     </Screen>

@@ -77,6 +77,8 @@ jobs:
         run: pnpm test:notification-icons
       - name: A list that is gone says so (no endless skeleton)
         run: pnpm test:list-gone
+      - name: Finishing shopping (countdown, open products, who finished)
+        run: pnpm test:finish-shopping
       - name: Premium given by hand is not a cancelled plan
         run: pnpm test:premium-active
       - name: Select all and deselect all from previous lists

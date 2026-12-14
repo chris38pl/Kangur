@@ -167,6 +167,31 @@ test("shopping_finished counts what was bought and what was missing", () => {
   );
 });
 
+test("shopping_finished says how the trip ended (1.0.11)", () => {
+  const props = shoppingFinishedProps({
+    workspaceId: "ws_1",
+    listId: "list_1",
+    itemCount: 11,
+    durationSec: 1_560,
+    unavailableCount: 4,
+    boughtCount: 7,
+    trigger: "manual_open",
+    openCount: 3,
+  });
+  assert.equal(props.finish_trigger, "manual_open");
+  assert.equal(props.open_count, 3);
+  // Older callers send neither field.
+  const old = shoppingFinishedProps({
+    workspaceId: "ws_1",
+    listId: "list_1",
+    itemCount: 5,
+    durationSec: 60,
+    unavailableCount: 0,
+  });
+  assert.equal("finish_trigger" in old, false);
+  assert.equal("open_count" in old, false);
+});
+
 test("push_opened kind from the push data, without its text", () => {
   assert.equal(pushOpenedKind({ payloadType: "INVITE", payload: { invitationId: "i" } }), "invitation");
   assert.equal(pushOpenedKind({ payloadType: "SHOPPING", payload: { screen: "shop" } }), "shopping_started");
