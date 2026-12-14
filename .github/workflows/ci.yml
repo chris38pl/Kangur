@@ -79,3 +79,5 @@ jobs:
         run: pnpm test:list-gone
       - name: Premium given by hand is not a cancelled plan
         run: pnpm test:premium-active
+      - name: List tabs, Danie before Historia
+        run: pnpm test:composer-tabs

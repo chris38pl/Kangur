@@ -40,6 +40,7 @@
     "test:carry-over": "node --test --experimental-strip-types features/shopping-list/carry-over/carry-over-logic.test.ts",
     "test:list-gone": "node --test --experimental-strip-types features/shopping-list/list-availability.test.ts",
     "test:catalog-hold": "node --test --experimental-strip-types --import ./scripts/node-test-register.mjs features/shopping-item/catalog-pick.test.ts features/shopping-item/suggestion-hold-hint.test.ts",
+    "test:composer-tabs": "node --test --experimental-strip-types features/shopping-list/composer-tab-order.test.ts",
     "prebuild": "expo prebuild",
     "eas:login": "eas login",
     "eas:build:android": "eas build --platform android --profile development"
