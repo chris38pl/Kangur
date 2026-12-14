@@ -36,6 +36,7 @@
     "test:premium-active": "node --test --experimental-strip-types features/billing/premium-active-display.test.ts",
     "test:list-link": "node --test --experimental-strip-types lib/list-link/list-link-route.test.ts",
     "test:text-review": "node --test --experimental-strip-types features/ai/text-proposal-selection.test.ts",
+    "test:history-selection": "node --test --experimental-strip-types features/ai/history-selection.test.ts",
     "test:review-prompt": "node --test --experimental-strip-types features/shopping-list/shopping-mode/review-prompt-eligibility.test.ts",
     "test:carry-over": "node --test --experimental-strip-types features/shopping-list/carry-over/carry-over-logic.test.ts",
     "test:list-gone": "node --test --experimental-strip-types features/shopping-list/list-availability.test.ts",
