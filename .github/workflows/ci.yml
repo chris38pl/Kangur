@@ -79,3 +79,5 @@ jobs:
         run: pnpm test:list-gone
       - name: Premium given by hand is not a cancelled plan
         run: pnpm test:premium-active
+      - name: Select all and deselect all from previous lists
+        run: pnpm test:history-selection

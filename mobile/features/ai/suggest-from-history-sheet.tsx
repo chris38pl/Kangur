@@ -18,6 +18,12 @@ import {
   spacing,
   typography,
 } from "@/design-system/tokens";
+import {
+  deselectAll,
+  selectAll,
+  selectionCounts,
+  toggleExcluded,
+} from "@/features/ai/history-selection";
 import { SuggestFromHistorySkeleton } from "@/features/ai/suggest-from-history-skeleton";
 import type { SuggestFromHistoryItem } from "@/features/ai/schemas";
 import { getCategoryBadgeColors } from "@/features/shopping-item/category-badge-colors";
@@ -160,6 +166,108 @@ function HistoryItemRow({
   );
 }
 
+function SelectAllButton({
+  label,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const scheme = useColorScheme() ?? "light";
+  const theme = colors[scheme];
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      style={{
+        flex: 1,
+        minHeight: 44,
+        paddingHorizontal: spacing[2],
+        paddingVertical: spacing[1],
+        borderRadius: radius.full,
+        borderWidth: 1.5,
+        borderColor: disabled ? theme.border : theme.primary,
+        backgroundColor: theme.bg,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text
+        style={{
+          ...typography.label,
+          fontSize: 14,
+          lineHeight: 18,
+          textAlign: "center",
+          color: disabled ? theme.textMuted : CHECKED,
+        }}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/**
+ * Variant A (1.0.11, owner 14 XII): the count and two buttons above the list,
+ * outside the scroll, so they stay on screen with a long proposal.
+ */
+function SelectAllBar({
+  selected,
+  total,
+  canSelectAll,
+  canDeselectAll,
+  onSelectAll,
+  onDeselectAll,
+}: {
+  selected: number;
+  total: number;
+  canSelectAll: boolean;
+  canDeselectAll: boolean;
+  onSelectAll: () => void;
+  onDeselectAll: () => void;
+}) {
+  const { t } = useTranslation();
+  const scheme = useColorScheme() ?? "light";
+  const theme = colors[scheme];
+
+  return (
+    <View
+      style={{
+        paddingHorizontal: spacing[6],
+        paddingVertical: spacing[3],
+        gap: spacing[2],
+        backgroundColor: theme.section,
+        borderBottomWidth: 1,
+        borderBottomColor: theme.border,
+      }}
+    >
+      <Text
+        accessibilityLiveRegion="polite"
+        style={{ ...typography.label, color: theme.text }}
+      >
+        {t("ai.suggestSelectedCount", { selected, total })}
+      </Text>
+      <View style={{ flexDirection: "row", gap: spacing[2] }}>
+        <SelectAllButton
+          label={t("ai.suggestSelectAll")}
+          disabled={!canSelectAll}
+          onPress={onSelectAll}
+        />
+        <SelectAllButton
+          label={t("ai.suggestDeselectAll")}
+          disabled={!canDeselectAll}
+          onPress={onDeselectAll}
+        />
+      </View>
+    </View>
+  );
+}
+
 export function SuggestFromHistorySheet({
   visible,
   loading = false,
@@ -174,20 +282,26 @@ export function SuggestFromHistorySheet({
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
 
-  const itemKey = items.map((i) => i.proposalRowId).join("|");
+  const itemIds = useMemo(() => items.map((i) => i.proposalRowId), [items]);
+  const itemKey = itemIds.join("|");
   const [prevItemKey, setPrevItemKey] = useState(itemKey);
-  const [excluded, setExcluded] = useState<Set<string>>(() => new Set());
+  // A new proposal starts with everything picked.
+  const [excluded, setExcluded] = useState<Set<string>>(() => selectAll());
 
   if (itemKey !== prevItemKey) {
     setPrevItemKey(itemKey);
-    setExcluded(new Set());
+    setExcluded(selectAll());
   }
 
   const includedItems = useMemo(
     () => items.filter((item) => !excluded.has(item.proposalRowId)),
     [excluded, items],
   );
+  const counts = selectionCounts(itemIds, excluded);
 
+  const showSelectBar = !loading && items.length > 0;
+  // Nothing picked: the button says what to do instead of "Dodaj 0 produktów".
+  const nothingPicked = showSelectBar && includedItems.length === 0;
   const canConfirm = !loading && includedItems.length > 0 && !busy;
 
   return (
@@ -280,10 +394,21 @@ export function SuggestFromHistorySheet({
                   marginTop: spacing[2],
                 }}
               >
-                {t("ai.suggestUncheckHint")}
+                {t("ai.suggestPickHint")}
               </Text>
             ) : null}
           </View>
+
+          {showSelectBar ? (
+            <SelectAllBar
+              selected={counts.selected}
+              total={counts.total}
+              canSelectAll={counts.canSelectAll && !busy}
+              canDeselectAll={counts.canDeselectAll && !busy}
+              onSelectAll={() => setExcluded(selectAll())}
+              onDeselectAll={() => setExcluded(deselectAll(itemIds))}
+            />
+          ) : null}
 
           <ScrollView
             bounces
@@ -295,21 +420,20 @@ export function SuggestFromHistorySheet({
               paddingBottom: spacing[4],
             }}
           >
-            <Text
-              style={{
-                ...typography.caption,
-                fontWeight: "700",
-                letterSpacing: 0.4,
-                color: theme.textMuted,
-                marginBottom: spacing[3],
-              }}
-            >
-              {loading
-                ? t("ai.suggestProductsSection").toUpperCase()
-                : t("ai.suggestProductsSectionWithCount", {
-                    count: items.length,
-                  }).toUpperCase()}
-            </Text>
+            {/* Loaded, the bar above says how many there are. */}
+            {loading ? (
+              <Text
+                style={{
+                  ...typography.caption,
+                  fontWeight: "700",
+                  letterSpacing: 0.4,
+                  color: theme.textMuted,
+                  marginBottom: spacing[3],
+                }}
+              >
+                {t("ai.suggestProductsSection").toUpperCase()}
+              </Text>
+            ) : null}
 
             <LoadingTransition
               variant="inline"
@@ -341,17 +465,11 @@ export function SuggestFromHistorySheet({
                       item={item}
                       included={!excluded.has(item.proposalRowId)}
                       lastSeenLabel={formatLastSeen(item.lastSeenAt, t)}
-                      onToggle={() => {
-                        setExcluded((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(item.proposalRowId)) {
-                            next.delete(item.proposalRowId);
-                          } else {
-                            next.add(item.proposalRowId);
-                          }
-                          return next;
-                        });
-                      }}
+                      onToggle={() =>
+                        setExcluded((prev) =>
+                          toggleExcluded(prev, item.proposalRowId),
+                        )
+                      }
                     />
                   ))}
                 </View>
@@ -371,15 +489,21 @@ export function SuggestFromHistorySheet({
           >
             <Pressable
               disabled={!canConfirm}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canConfirm, busy: Boolean(busy) }}
               onPress={() =>
                 onConfirm(includedItems.map((item) => item.proposalRowId))
               }
               style={{
-                backgroundColor: canConfirm ? theme.primary : theme.section,
+                // While adding, the white spinner stays on green.
+                backgroundColor:
+                  canConfirm || busy ? theme.primary : theme.section,
                 borderRadius: radius.xl,
                 paddingVertical: spacing[4],
                 alignItems: "center",
-                opacity: canConfirm ? 1 : 0.55,
+                borderWidth: 1,
+                borderColor: nothingPicked ? theme.border : "transparent",
+                opacity: canConfirm || nothingPicked ? 1 : busy ? 0.7 : 0.55,
               }}
             >
               {busy ? (
@@ -388,15 +512,21 @@ export function SuggestFromHistorySheet({
                 <Text
                   style={{
                     ...typography.headline,
-                    color: canConfirm ? "#fff" : theme.textMuted,
+                    color: canConfirm
+                      ? "#fff"
+                      : nothingPicked
+                        ? theme.textBody
+                        : theme.textMuted,
                     fontWeight: "700",
                   }}
                 >
                   {loading
                     ? t("ai.suggestLoadingCta")
-                    : t("ai.suggestAddProducts", {
-                        count: includedItems.length,
-                      })}
+                    : nothingPicked
+                      ? t("ai.suggestPickSomeCta")
+                      : t("ai.suggestAddProducts", {
+                          count: includedItems.length,
+                        })}
                 </Text>
               )}
             </Pressable>
