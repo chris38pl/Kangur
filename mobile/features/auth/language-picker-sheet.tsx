@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
+import { sheetScrim } from "@/design-system/theme";
 import {
   colors,
   radius,
@@ -25,6 +26,7 @@ type Props = {
 };
 
 function FlagBadge({ emoji }: { emoji: string }) {
+  const scheme = useColorScheme() ?? "light";
   return (
     <View
       style={{
@@ -34,7 +36,7 @@ function FlagBadge({ emoji }: { emoji: string }) {
         overflow: "hidden",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#F1F5F9",
+        backgroundColor: scheme === "dark" ? colors.dark.backdrop : "#F1F5F9",
       }}
     >
       <Text style={{ fontSize: 16, lineHeight: 20 }}>{emoji}</Text>
@@ -85,7 +87,7 @@ export function LanguagePickerSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.4)",
+            backgroundColor: sheetScrim(scheme),
           }}
         />
 

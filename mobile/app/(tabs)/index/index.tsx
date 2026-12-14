@@ -18,7 +18,7 @@ import { Screen } from "@/components/Screen";
 import { HomeSkeleton } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
 import { IconBell, IconMenu } from "@/components/tab-bar/tab-icons";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   brand,
   colors,
@@ -135,7 +135,7 @@ function QuickAction({
           width: 64,
           height: 64,
           borderRadius: radius.full,
-          backgroundColor: brand.accent,
+          backgroundColor: theme.backdrop,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -159,6 +159,7 @@ function QuickAction({
 }
 
 function ListBagIcon({ size = 48 }: { size?: number }) {
+  const brandAssets = useBrandAssets();
   return (
     <View
       style={{
@@ -267,6 +268,7 @@ function RecentListRow({
 }
 
 export default function HomeScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

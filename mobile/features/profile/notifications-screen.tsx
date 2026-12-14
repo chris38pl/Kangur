@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Screen } from "@/components/Screen";
 import { IconBell } from "@/components/tab-bar/tab-icons";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   colors,
   radius,
@@ -150,6 +150,7 @@ function SilentModeEmpty({
   onEnable: () => void;
   enabling: boolean;
 }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme() ?? "light";

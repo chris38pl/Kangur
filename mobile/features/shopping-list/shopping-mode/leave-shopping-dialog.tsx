@@ -3,7 +3,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
+import { sheetScrim } from "@/design-system/theme";
 import {
   brand,
   colors,
@@ -23,6 +24,7 @@ type Props = {
  * Branded confirm sheet when leaving Shopping Mode (replaces system Alert).
  */
 export function LeaveShoppingDialog({ visible, onStay, onLeave }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -47,7 +49,7 @@ export function LeaveShoppingDialog({ visible, onStay, onLeave }: Props) {
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.4)",
+            backgroundColor: sheetScrim(scheme),
           }}
         />
 

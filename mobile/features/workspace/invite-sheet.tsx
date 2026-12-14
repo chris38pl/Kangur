@@ -17,6 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
+import { sheetScrim } from "@/design-system/theme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { useMe } from "@/features/auth/useMe";
 import { nameProblem, normalizeNameInput } from "@/features/profile/display-name";
@@ -379,7 +380,7 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(0,0,0,0.4)",
+            backgroundColor: sheetScrim(scheme, "rgba(0,0,0,0.4)"),
           }}
         />
         <View

@@ -8,8 +8,14 @@ import { useTranslation } from "react-i18next";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
-import { colors, radius, spacing, typography } from "@/design-system/tokens";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
+import {
+  colors,
+  radius,
+  spacing,
+  typography,
+  type ThemeColors,
+} from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { ProfileIconChevronRight } from "@/features/profile/profile-icons";
 import {
@@ -26,7 +32,7 @@ const LEGAL_URLS = {
 
 function envBadgeColors(
   environment: AppEnvironment,
-  theme: (typeof colors)["light"],
+  theme: ThemeColors,
 ): { bg: string; text: string } {
   switch (environment) {
     case "development":
@@ -186,6 +192,7 @@ function EnvironmentBadge({ environment }: { environment: AppEnvironment }) {
 }
 
 export function AboutScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

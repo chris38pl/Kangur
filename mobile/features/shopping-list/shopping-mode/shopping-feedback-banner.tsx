@@ -183,7 +183,14 @@ export function ShoppingFeedbackBanner({
     { name: feedback.name },
   );
   const syncLine = sync.visible ? sync.message : t("offline.allSaved");
-  const barBg = isBought ? brand.accent : "#FEF3C7";
+  const barBg =
+    scheme === "dark"
+      ? isBought
+        ? theme.accent
+        : "#3D3424"
+      : isBought
+        ? brand.accent
+        : "#FEF3C7";
   const iconBg = isBought ? brand.primary : brand.unavailable;
 
   const content = barBody({

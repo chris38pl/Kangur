@@ -206,7 +206,7 @@ export default function WorkspaceScreen() {
               alignItems: "center",
             }}
           >
-            <Text style={{ ...typography.label, color: "#fff" }}>
+            <Text style={{ ...typography.label, color: theme.onPrimary }}>
               {t("auth.retry")}
             </Text>
           </Pressable>

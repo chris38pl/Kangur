@@ -631,7 +631,7 @@ export function ShoppingModeScreen({ listId }: Props) {
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ ...typography.label, color: "#fff" }}>
+                    <Text style={{ ...typography.label, color: theme.onPrimary }}>
                       {t("shoppingMode.finishShopping")}
                     </Text>
                   </Pressable>

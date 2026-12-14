@@ -154,13 +154,13 @@ export function KangurTabBar({
             width: FAB_SIZE,
             height: FAB_SIZE,
             borderRadius: FAB_SIZE / 2,
-            backgroundColor: brand.primary,
+            backgroundColor: theme.primary,
             alignItems: "center",
             justifyContent: "center",
             ...shadows.fab,
           }}
         >
-          <TabIconPlus color="#fff" size={28} />
+          <TabIconPlus color={theme.onPrimary} size={28} />
         </Pressable>
       </View>
 

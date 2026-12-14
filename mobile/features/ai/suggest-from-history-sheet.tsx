@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
+import { sheetScrim } from "@/design-system/theme";
 import {
   colors,
   radius,
@@ -72,7 +73,7 @@ function HistoryItemRow({
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
-  const badge = getCategoryBadgeColors(item.category);
+  const badge = getCategoryBadgeColors(item.category, scheme);
   const detailParts = [
     item.amount?.trim(),
     item.note?.trim(),
@@ -324,7 +325,7 @@ export function SuggestFromHistorySheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.32)",
+            backgroundColor: sheetScrim(scheme, "rgba(31, 43, 69, 0.32)"),
           }}
         />
 
@@ -507,13 +508,13 @@ export function SuggestFromHistorySheet({
               }}
             >
               {busy ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={theme.onPrimary} />
               ) : (
                 <Text
                   style={{
                     ...typography.headline,
                     color: canConfirm
-                      ? "#fff"
+                      ? theme.onPrimary
                       : nothingPicked
                         ? theme.textBody
                         : theme.textMuted,

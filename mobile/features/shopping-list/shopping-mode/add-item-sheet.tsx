@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
+import { sheetScrim } from "@/design-system/theme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { CategoryChips } from "@/features/shopping-item/category-chips";
 import {
@@ -174,7 +175,7 @@ export function AddItemSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(0,0,0,0.35)",
+            backgroundColor: sheetScrim(scheme, "rgba(0,0,0,0.35)"),
           }}
         />
 
@@ -323,7 +324,7 @@ export function AddItemSheet({
                 opacity: name.trim() ? 1 : 0.6,
               }}
             >
-              <Text style={{ ...typography.label, color: "#fff" }}>
+              <Text style={{ ...typography.label, color: theme.onPrimary }}>
                 {t("list.addItem")}
               </Text>
             </Pressable>

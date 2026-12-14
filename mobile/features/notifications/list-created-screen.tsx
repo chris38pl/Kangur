@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import {
@@ -95,6 +95,7 @@ function ListGlyph({ color, size }: { color: string; size: number }) {
 }
 
 export function ListCreatedNotificationScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme() ?? "light";

@@ -37,7 +37,7 @@ export function WorkspaceSummaryCard({ workspace, emoji, onMenuPress }: Props) {
 
   const roleBadge =
     workspace.isOwner || workspace.role === "owner"
-      ? { background: "#EAF7F2", text: theme.primary }
+      ? { background: scheme === "dark" ? theme.accent : "#EAF7F2", text: theme.primary }
       : { background: theme.surface, text: theme.textMuted };
 
   return (

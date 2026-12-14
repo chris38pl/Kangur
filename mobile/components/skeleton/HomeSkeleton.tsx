@@ -106,7 +106,7 @@ export function HomeSkeleton({
               width: 220,
               height: 200,
               borderRadius: radius.xl,
-              backgroundColor: brand.accent,
+              backgroundColor: theme.backdrop,
               alignItems: "center",
               justifyContent: "center",
               overflow: "hidden",
@@ -131,7 +131,7 @@ export function HomeSkeleton({
                   width={64}
                   height={64}
                   borderRadius={radius.full}
-                  style={{ backgroundColor: brand.accent }}
+                  style={{ backgroundColor: theme.backdrop }}
                 />
                 <SkeletonBone width="70%" height={12} borderRadius={6} />
               </View>

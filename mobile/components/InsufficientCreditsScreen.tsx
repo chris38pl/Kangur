@@ -15,7 +15,7 @@ import type { BillingProduct } from "@shared/billing";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   brand,
   colors,
@@ -52,6 +52,7 @@ export function InsufficientCreditsScreen({
   onPremium,
   onBack,
 }: InsufficientCreditsScreenProps) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -288,14 +289,14 @@ export function InsufficientCreditsScreen({
               accessibilityRole="button"
               accessibilityLabel={t("billing.tryFreeCta")}
               style={{
-                backgroundColor: brand.primary,
+                backgroundColor: theme.primary,
                 borderRadius: radius.full,
                 paddingVertical: spacing[4],
                 alignItems: "center",
               }}
             >
               <Text
-                style={{ ...typography.label, color: "#fff", fontSize: 16 }}
+                style={{ ...typography.label, color: theme.onPrimary, fontSize: 16 }}
               >
                 {t("billing.tryFreeCta")}
               </Text>

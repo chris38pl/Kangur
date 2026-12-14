@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { useMe, type MeUser } from "@/features/auth/useMe";
@@ -116,6 +116,7 @@ function stateForError(
 }
 
 export function InviteAcceptScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -771,6 +772,7 @@ function InvitePreviewBody({
   onSwitchAccount: () => void;
   nameBlock: ReactNode;
 }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
