@@ -126,6 +126,10 @@ export function shoppingFinishedProps(input: {
   durationSec: number;
   unavailableCount: number;
   boughtCount?: number;
+  /** How the trip ended (app 1.0.11). */
+  trigger?: "manual" | "auto" | "manual_open";
+  /** Products still open at a manual finish, now "Nie było". */
+  openCount?: number;
 }): EventPropsMap["shopping_finished"] {
   return {
     workspace_id: input.workspaceId,
@@ -135,6 +139,8 @@ export function shoppingFinishedProps(input: {
       input.boughtCount ?? Math.max(0, input.itemCount - input.unavailableCount),
     unavailable_count: input.unavailableCount,
     duration_sec: input.durationSec,
+    ...(input.trigger ? { finish_trigger: input.trigger } : {}),
+    ...(input.openCount !== undefined ? { open_count: input.openCount } : {}),
   };
 }
 

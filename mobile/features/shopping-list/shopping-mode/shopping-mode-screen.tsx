@@ -39,7 +39,6 @@ import { CategoryOrderHint } from "@/features/shopping-list/category-order-ui";
 import { CategoryReorderList } from "@/features/shopping-list/category-reorder-list";
 import { NestableScreenScroll } from "@/features/shopping-list/nestable-screen-scroll";
 import { useShoppingSession } from "@/features/shopping-list/session/useShoppingSession";
-import { notifyFinishedForActiveSession } from "@/features/shopping-list/session/notify-finished";
 import {
   useShoppingList,
   useUpdateShoppingList,
@@ -53,6 +52,12 @@ import { openTask } from "@/lib/navigation";
 import { RemoteChangeToast, useListRealtime } from "@/lib/realtime";
 
 import { AddItemSheet } from "./add-item-sheet";
+import { useAutoFinishRunning, useStopAutoFinishWhenOpen } from "./auto-finish";
+import { AutoFinishBanner } from "./auto-finish-banner";
+import { FinishOpenItemsSheet } from "./finish-open-items-sheet";
+import { FINISH_BAR_HEIGHT, FinishShoppingBar } from "./finish-shopping-bar";
+import { afterOwnTick, finishShoppingTrip } from "./finish-trip";
+import { FinishedElsewhereSheet, useFinishedElsewhere } from "./finished-elsewhere";
 import {
   getActiveCategoryProgress,
   getCompletedCategoryProgress,
@@ -145,14 +150,11 @@ export function ShoppingModeScreen({ listId }: Props) {
   const session = useShoppingSession(listId);
   const { mode: browseMode, setMode: setBrowseMode } = useShoppingBrowseMode();
   const [addOpen, setAddOpen] = useState(false);
+  const [finishSheetOpen, setFinishSheetOpen] = useState(false);
   const [fabVisible, setFabVisible] = useState(true);
   const lastScrollY = useRef(0);
   const startedRef = useRef(false);
-
-  useListRealtime(listId, {
-    workspaceId: listQuery.data?.workspaceId ?? null,
-    cadence: "shopping",
-  });
+  const autoFinishRunning = useAutoFinishRunning(listId);
 
   const { allowLeave, exitDialog } = useShoppingModeExitGuard(true, listId, {
     onLeave: () => {
@@ -167,6 +169,17 @@ export function ShoppingModeScreen({ listId }: Props) {
         item_count: count,
       });
     },
+  });
+
+  const finishedElsewhere = useFinishedElsewhere(listId, {
+    errors: [listQuery.error, itemsQuery.error],
+    beforeLeave: allowLeave,
+  });
+
+  useListRealtime(listId, {
+    workspaceId: listQuery.data?.workspaceId ?? null,
+    cadence: "shopping",
+    onGone: finishedElsewhere.check,
   });
 
   useEffect(() => {
@@ -279,6 +292,7 @@ export function ShoppingModeScreen({ listId }: Props) {
       const next = nextCycleStatus(latest.status);
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       patchCacheStatus(item.id, next);
+      afterOwnTick(listId, queryClient);
       await session.setItemStatus(item.id, next);
     },
     [listId, patchCacheStatus, queryClient, session],
@@ -319,8 +333,29 @@ export function ShoppingModeScreen({ listId }: Props) {
     updateList.mutate({ categoryOrder: nextOrder });
   };
 
+  useStopAutoFinishWhenOpen(listId, itemsQuery.data);
+
+  /** Products still open, in the order the full list shows them. */
+  const openItemsInOrder = useMemo(
+    () => flatSortedItems.filter((item) => item.status === "pending"),
+    [flatSortedItems],
+  );
+
+  // Someone else ticked the rest meanwhile: nothing left to ask about, and a
+  // product opened again later must not bring the sheet back by itself.
+  if (finishSheetOpen && openItemsInOrder.length === 0) {
+    setFinishSheetOpen(false);
+  }
+
+  const finishTrip = () => {
+    setFinishSheetOpen(false);
+    allowLeave();
+    void finishShoppingTrip({ listId, queryClient });
+  };
+
   const isPending = listQuery.isPending || itemsQuery.isPending;
   const showFinishCta = !isPending && categories.length === 0;
+  const showFinishBar = !isPending && openItemsInOrder.length > 0;
   const hasTrackedItems = flatSortedItems.length > 0;
   const showBrowseSection =
     browseMode === "list" ? hasTrackedItems : categories.length > 0;
@@ -420,10 +455,11 @@ export function ShoppingModeScreen({ listId }: Props) {
           overlay
           bottom
           quietSetStatus
-          style={{
-            bottom: 0,
-            paddingBottom: spacing[2] + insets.bottom,
-          }}
+          style={
+            showFinishBar
+              ? { bottom: FINISH_BAR_HEIGHT + insets.bottom, paddingBottom: spacing[2] }
+              : { bottom: 0, paddingBottom: spacing[2] + insets.bottom }
+          }
         />
         {!isPending ? (
           <View
@@ -447,7 +483,8 @@ export function ShoppingModeScreen({ listId }: Props) {
           contentContainerStyle={{
             paddingHorizontal: spacing[6],
             paddingTop: isPending ? spacing[6] : 0,
-            paddingBottom: 100 + insets.bottom,
+            paddingBottom:
+              100 + insets.bottom + (showFinishBar ? FINISH_BAR_HEIGHT : 0),
           }}
           onScroll={(e) => {
             const y = e.nativeEvent.contentOffset.y;
@@ -583,18 +620,7 @@ export function ShoppingModeScreen({ listId }: Props) {
                     {t("shoppingMode.allDone")}
                   </Text>
                   <Pressable
-                    onPress={() => {
-                      allowLeave();
-                      const unavailable = (itemsQuery.data ?? []).filter(
-                        (i) => i.status === "unavailable",
-                      ).length;
-                      void notifyFinishedForActiveSession(
-                        listId,
-                        getToken,
-                        unavailable,
-                      );
-                      openTask(`/list/${listId}/shop/finish`);
-                    }}
+                    onPress={finishTrip}
                     style={{
                       marginTop: spacing[6],
                       backgroundColor: theme.primary,
@@ -616,11 +642,19 @@ export function ShoppingModeScreen({ listId }: Props) {
 
         {!isPending ? (
           <ShoppingFab
-            visible={fabVisible}
+            visible={fabVisible && !autoFinishRunning}
             expanded={fabVisible}
             onPress={() => setAddOpen(true)}
+            bottomOffset={showFinishBar ? FINISH_BAR_HEIGHT : 0}
           />
         ) : null}
+        {showFinishBar ? (
+          <FinishShoppingBar
+            openCount={openItemsInOrder.length}
+            onPress={() => setFinishSheetOpen(true)}
+          />
+        ) : null}
+        <AutoFinishBanner listId={listId} />
       </View>
 
       <AddItemSheet
@@ -650,6 +684,19 @@ export function ShoppingModeScreen({ listId }: Props) {
           );
           void session.addItem({ ...input, clientId });
         }}
+      />
+
+      <FinishOpenItemsSheet
+        visible={finishSheetOpen && openItemsInOrder.length > 0}
+        items={openItemsInOrder}
+        onConfirm={finishTrip}
+        onBack={() => setFinishSheetOpen(false)}
+      />
+
+      <FinishedElsewhereSheet
+        notice={finishedElsewhere.notice}
+        onSummary={finishedElsewhere.openSummary}
+        onClose={finishedElsewhere.close}
       />
 
       {exitDialog}
