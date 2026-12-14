@@ -2,6 +2,7 @@ import { AppState, type AppStateStatus } from "react-native";
 
 import { DataSyncEngine } from "@/features/data-sync-engine";
 import { listShoppingEvents } from "@/features/shopping-item/api";
+import { ApiClientError } from "@/lib/api/client";
 import type { ShoppingEvent } from "@/features/shopping-item/schemas";
 
 import {
@@ -25,6 +26,8 @@ type SubState = {
   provider: EventPollingProviderInstance | null;
   getToken: GetToken | null;
   onBatch: BatchHandler | null;
+  /** The server no longer serves this list's events (finished, deleted or left). */
+  onGone: (() => void) | null;
   cadence: PollCadence;
   appSub: { remove: () => void } | null;
   offOnline: (() => void) | null;
@@ -36,6 +39,7 @@ const sub: SubState = {
   provider: null,
   getToken: null,
   onBatch: null,
+  onGone: null,
   cadence: "default",
   appSub: null,
   offOnline: null,
@@ -57,6 +61,10 @@ function ensureProvider(): EventPollingProviderInstance {
     onError: (error) => {
       if (__DEV__) {
         console.info("[realtime]", "PollFailed", error);
+      }
+      // An archived list answers NOT_FOUND here: someone else finished the trip.
+      if (error instanceof ApiClientError && error.code === "NOT_FOUND") {
+        sub.onGone?.();
       }
     },
   });
@@ -121,6 +129,7 @@ export function subscribeListEvents(input: {
   listId: string;
   getToken: GetToken;
   onBatch: BatchHandler;
+  onGone?: () => void;
   cadence?: PollCadence;
 }): () => void {
   const provider = ensureProvider();
@@ -128,6 +137,7 @@ export function subscribeListEvents(input: {
 
   sub.getToken = input.getToken;
   sub.onBatch = input.onBatch;
+  sub.onGone = input.onGone ?? null;
   sub.cadence = input.cadence ?? "default";
   provider.setCadence(sub.cadence);
 
@@ -164,6 +174,7 @@ export function subscribeListEvents(input: {
       provider.stop();
       sub.listId = null;
       sub.onBatch = null;
+      sub.onGone = null;
       sub.cadence = "default";
       provider.setCadence("default");
       detachGlobalListenersIfIdle();

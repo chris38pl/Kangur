@@ -141,13 +141,20 @@ export type EventPropsMap = {
   first_ai_import: WorkspaceIdProps & { source: AiImportSource };
   shopping_started: WorkspaceIdProps &
     ListIdProps & { item_count: number; request_id?: string };
-  /** `checked_count`: products bought on this trip; `unavailable_count`: marked missing. */
+  /**
+   * `checked_count`: products bought on this trip; `unavailable_count`: marked missing.
+   * Since 1.0.11 `finish_trigger` says how the trip ended: `auto` after the countdown,
+   * `manual` with everything ticked, `manual_open` with `open_count` products still open
+   * (they become "Nie było").
+   */
   shopping_finished: WorkspaceIdProps &
     ListIdProps & {
       item_count: number;
       checked_count: number;
       unavailable_count: number;
       duration_sec?: number;
+      finish_trigger?: "manual" | "auto" | "manual_open";
+      open_count?: number;
     };
   shopping_cancelled: WorkspaceIdProps & ListIdProps & { item_count: number };
   ai_import_started: WorkspaceIdProps &

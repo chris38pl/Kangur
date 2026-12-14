@@ -19,7 +19,8 @@ export default function ShopFinishRoute() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
+      {/* The shopper's trip already ended (1.0.11): no swipe back into shopping mode. */}
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: isViewer }} />
       {listId ? (
         <FinishSummaryScreen
           listId={listId}

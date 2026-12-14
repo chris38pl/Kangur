@@ -24,6 +24,8 @@ type Options = {
    * asymmetric remote edits discoverable. Default keeps 3/5/10s adaptive.
    */
   cadence?: PollCadence;
+  /** The list stopped answering (NOT_FOUND): finished elsewhere, deleted or left. */
+  onGone?: () => void;
 };
 
 function resolveActorName(
@@ -86,6 +88,8 @@ export function useListRealtime(
   workspaceIdRef.current = workspaceId;
   const tRef = useRef(t);
   tRef.current = t;
+  const onGoneRef = useRef(options.onGone);
+  onGoneRef.current = options.onGone;
 
   useEffect(() => {
     if (!enabled || !listId || !isSignedIn || !isFocused) return;
@@ -94,6 +98,7 @@ export function useListRealtime(
       listId,
       getToken,
       cadence,
+      onGone: () => onGoneRef.current?.(),
       onBatch: (events, meta) => {
         if (meta.bootstrap) return;
 

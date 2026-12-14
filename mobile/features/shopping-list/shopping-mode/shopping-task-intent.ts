@@ -1,72 +1,33 @@
-import type { QueryClient } from "@tanstack/react-query";
+import type { Href } from "expo-router";
 import { router } from "expo-router";
 
 import { DataSyncEngine } from "@/features/data-sync-engine";
 import { ShoppingSession } from "@/features/shopping-list/session/shopping-session";
-import { Analytics } from "@/lib/analytics";
-import { shoppingFinishedProps } from "@/lib/analytics/product-events";
-import { finishTask } from "@/lib/navigation";
+import { finishTask, finishTaskAndOpen } from "@/lib/navigation";
 
+import { AutoFinish } from "./auto-finish";
 import { recordFinishedTripAndMaybeAskForReview } from "./review-prompt";
-type CompleteArgs = {
-  listId: string;
-  workspaceId?: string;
-  itemCount: number;
-  durationSec: number;
-  unavailableCount: number;
-  /** Products marked bought on this trip (review prompt threshold). */
-  boughtCount?: number;
-  queryClient: QueryClient;
-};
 
 /**
  * Shopping Task Intent — screens call this; navigation lives here.
  * Session state machine stays in ShoppingSession; Intent owns side effects.
+ * Finishing a trip is `finishShoppingTrip` (finish-trip.ts).
  */
-export async function completeShoppingTask(args: CompleteArgs): Promise<void> {
-  const {
-    listId,
-    workspaceId,
-    itemCount,
-    durationSec,
-    unavailableCount,
-    queryClient,
-  } = args;
 
-  // The finish goes through the sync queue behind this trip's ticks and
-  // added items: archiving first would make them 404 on the archived list.
-  // Sent now when there is signal, replayed later when there is not.
-  await ShoppingSession.finish(listId, { unavailableCount });
-
-  if (workspaceId) {
-    Analytics.track(
-      "shopping_finished",
-      shoppingFinishedProps({
-        workspaceId,
-        listId,
-        itemCount,
-        durationSec,
-        unavailableCount,
-        boughtCount: args.boughtCount,
-      }),
-    );
-    queryClient.setQueryData(
-      ["shopping-lists", workspaceId],
-      (prev: { id: string }[] | undefined) =>
-        prev?.filter((l) => l.id !== listId) ?? prev,
-    );
-  }
-
-  await queryClient.invalidateQueries({
-    queryKey: workspaceId
-      ? ["shopping-lists", workspaceId]
-      : ["shopping-lists"],
-  });
-  await ShoppingSession.clearEnded(listId);
-  finishTask();
-  void recordFinishedTripAndMaybeAskForReview(
-    args.boughtCount ?? Math.max(0, itemCount - unavailableCount),
-  );
+/**
+ * Leave the summary of a finished trip (app 1.0.11). The list is already in
+ * History, so "Gotowe" only closes, or opens the list the missing products went to.
+ */
+export async function closeFinishedTrip(input: {
+  listId: string;
+  /** Products bought on this trip (review prompt threshold). */
+  boughtCount: number;
+  then?: Href;
+}): Promise<void> {
+  await ShoppingSession.clearEnded(input.listId);
+  if (input.then) finishTaskAndOpen(input.then);
+  else finishTask();
+  void recordFinishedTripAndMaybeAskForReview(input.boughtCount);
 }
 
 /**
@@ -75,6 +36,8 @@ export async function completeShoppingTask(args: CompleteArgs): Promise<void> {
  * has no list frame underneath).
  */
 export function leaveShoppingTask(listId: string): void {
+  // Leaving shopping mode is not finishing it: a running countdown stops.
+  AutoFinish.cancel(listId);
   // Settled reconcile once on leave (queue idle → one GET).
   DataSyncEngine.reconcileIfSettled(listId);
   router.replace(`/list/${listId}` as never);

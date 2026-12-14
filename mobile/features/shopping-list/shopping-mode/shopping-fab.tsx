@@ -17,9 +17,16 @@ type Props = {
   visible: boolean;
   expanded: boolean;
   onPress: () => void;
+  /** Extra lift above a bar docked at the bottom ("Zakończ zakupy"). */
+  bottomOffset?: number;
 };
 
-export function ShoppingFab({ visible, expanded, onPress }: Props) {
+export function ShoppingFab({
+  visible,
+  expanded,
+  onPress,
+  bottomOffset = 0,
+}: Props) {
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -54,7 +61,7 @@ export function ShoppingFab({ visible, expanded, onPress }: Props) {
         {
           position: "absolute",
           right: 20,
-          bottom: 28 + insets.bottom,
+          bottom: 28 + insets.bottom + bottomOffset,
           backgroundColor: theme.primary,
           alignItems: "center",
           justifyContent: "center",
