@@ -61,26 +61,42 @@ test("the second shopper learns who finished from the newest notification", () =
     createdAt,
     payload: { listId, actorDisplayName: name },
   });
+  const now = Date.parse("2026-12-14T11:05:00.000Z");
   assert.equal(
     finishActorFromNotifications(
       [
-        finished("list_1", "Kasia", "2026-12-10T10:00:00.000Z"),
-        finished("list_2", "Tomek", "2026-12-14T10:00:00.000Z"),
-        finished("list_1", "Ola", "2026-12-14T09:00:00.000Z"),
+        finished("list_1", "Kasia", "2026-12-14T10:50:00.000Z"),
+        finished("list_2", "Tomek", "2026-12-14T11:00:00.000Z"),
+        finished("list_1", "Ola", "2026-12-14T11:04:00.000Z"),
         {
           type: "SHOPPING_STARTED",
-          createdAt: "2026-12-14T11:00:00.000Z",
+          createdAt: "2026-12-14T11:05:00.000Z",
           payload: { listId: "list_1", actorDisplayName: "Ktoś" },
         },
       ],
       "list_1",
+      now,
     ),
     "Ola",
   );
 });
 
+test("a finish from an earlier trip does not name anyone (list brought back from History)", () => {
+  const now = Date.parse("2026-12-14T11:05:00.000Z");
+  const old = {
+    type: "SHOPPING_FINISHED",
+    createdAt: "2026-12-10T18:00:00.000Z",
+    payload: { listId: "list_1", actorDisplayName: "Tomek" },
+  };
+  assert.equal(finishActorFromNotifications([old], "list_1", now), null);
+  // 29 minutes ago still counts (a phone clock a bit off).
+  const recent = { ...old, createdAt: "2026-12-14T10:36:00.000Z" };
+  assert.equal(finishActorFromNotifications([old, recent], "list_1", now), "Tomek");
+});
+
 test("no finish notification means no name", () => {
-  assert.equal(finishActorFromNotifications([], "list_1"), null);
+  const now = Date.parse("2026-12-14T09:05:00.000Z");
+  assert.equal(finishActorFromNotifications([], "list_1", now), null);
   assert.equal(
     finishActorFromNotifications(
       [
@@ -90,8 +106,14 @@ test("no finish notification means no name", () => {
           payload: { listId: "list_1", actorDisplayName: "  " },
         },
         { type: "SHOPPING_FINISHED", createdAt: "2026-12-14T09:00:00.000Z", payload: null },
+        {
+          type: "SHOPPING_FINISHED",
+          createdAt: "not a date",
+          payload: { listId: "list_1", actorDisplayName: "Ola" },
+        },
       ],
       "list_1",
+      now,
     ),
     null,
   );

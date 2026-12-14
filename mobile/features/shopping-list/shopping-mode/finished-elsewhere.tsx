@@ -72,7 +72,11 @@ export function useFinishedElsewhere(
             queryFn: () => listNotifications(token),
             staleTime: 0,
           });
-          actorName = finishActorFromNotifications(data.notifications, listId);
+          actorName = finishActorFromNotifications(
+            data.notifications,
+            listId,
+            Date.now(),
+          );
         } catch {
           // No name: the notice says "Zakupy są już zakończone".
         }

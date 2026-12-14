@@ -70,16 +70,25 @@ type NotificationLike = {
 };
 
 /**
- * Who finished the trip on this list, from the newest "Zakupy zakończone" notification.
- * Null when there is none (push turned off, or the list was closed quietly).
+ * A finish notification older than this belongs to an earlier trip: a list brought back
+ * from History keeps its id, and the quiet nightly cleanup sends none.
+ */
+export const FINISH_NOTICE_MAX_AGE_MS = 30 * 60 * 1000;
+
+/**
+ * Who finished the trip on this list, from the newest recent "Zakupy zakończone"
+ * notification. Null when there is none (push turned off, or the list was closed quietly).
  */
 export function finishActorFromNotifications(
   notifications: readonly NotificationLike[],
   listId: string,
+  now: number,
 ): string | null {
   let best: { at: string; name: string } | null = null;
   for (const notification of notifications) {
     if (notification.type !== "SHOPPING_FINISHED") continue;
+    const at = Date.parse(notification.createdAt);
+    if (!Number.isFinite(at) || now - at > FINISH_NOTICE_MAX_AGE_MS) continue;
     const payload = notification.payload as
       | { listId?: unknown; actorDisplayName?: unknown }
       | null
