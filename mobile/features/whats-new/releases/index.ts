@@ -11,6 +11,7 @@ import v107 from "./1.0.7.json";
 import v108 from "./1.0.8.json";
 import v109 from "./1.0.9.json";
 import v1010 from "./1.0.10.json";
+import v1011 from "./1.0.11.json";
 
 /**
  * Explicit Metro registry. Adding a release = new JSON + one import line here.
@@ -28,4 +29,5 @@ export const RELEASE_NOTES_RAW: ReleaseNotes[] = [
   v108 as ReleaseNotes,
   v109 as ReleaseNotes,
   v1010 as ReleaseNotes,
+  v1011 as ReleaseNotes,
 ];
