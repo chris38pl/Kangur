@@ -165,7 +165,7 @@ export const ROUTES: Record<MarketingRouteId, MarketingRoute> = {
     paths: inPolishAndEnglish("/privacy"),
     englishFallback: true,
     languageNeutral: true,
-    updatedAt: "2026-12-08",
+    updatedAt: "2026-12-15",
     changeFrequency: "yearly",
     priority: 0.3,
   },
