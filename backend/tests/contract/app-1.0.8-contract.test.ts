@@ -23,7 +23,7 @@ import { presentInvitations, type InvitationRow } from "@/features/workspace/pre
 import {
   LEGACY_HIDDEN_EMAIL,
   presentMembers,
-  type MemberRow,
+  type MemberWithPhotoRow,
 } from "@/features/workspace/presentMembers";
 import {
   AcceptInvitationResponseSchema,
@@ -37,6 +37,7 @@ import { toWorkspaceDto } from "@/features/workspace/toWorkspaceDto";
 import { manualSubscriptionFields } from "@/lib/billing/manualPremium";
 import { nameWords } from "@/lib/names/words";
 
+import * as app1010 from "./app-1.0.10-schemas";
 import * as app108 from "./app-1.0.8-schemas";
 
 const RELAY = "x7k2m9q4pz@privaterelay.appleid.com";
@@ -49,27 +50,39 @@ const LATER = new Date("2026-12-05T09:00:00Z");
 const noRelay = (value: unknown, where: string) =>
   assert.equal(JSON.stringify(value).includes("privaterelay.appleid.com"), false, where);
 
-const members: MemberRow[] = [
+const PHOTO = "https://img.clerk.com/eyJ0eXBlIjoicHJveHkifQ";
+
+const members: MemberWithPhotoRow[] = [
   {
     id: "m1",
     userId: "owner",
     role: "owner",
     joinedAt: T0,
-    user: { email: "kasia.nowak@gmail.com", displayName: "Kasia", lastNameInitial: "N" },
+    user: {
+      email: "kasia.nowak@gmail.com",
+      displayName: "Kasia",
+      lastNameInitial: "N",
+      photoUrl: PHOTO,
+    },
   },
   {
     id: "m2",
     userId: "apple-hidden",
     role: "member",
     joinedAt: T1,
-    user: { email: RELAY, displayName: "Kasia", lastNameInitial: "K" },
+    user: { email: RELAY, displayName: "Kasia", lastNameInitial: "K", photoUrl: null },
   },
   {
     id: "m3",
     userId: "nameless",
     role: "member",
     joinedAt: T1,
-    user: { email: "z9q8@privaterelay.appleid.com", displayName: null, lastNameInitial: null },
+    user: {
+      email: "z9q8@privaterelay.appleid.com",
+      displayName: null,
+      lastNameInitial: null,
+      photoUrl: null,
+    },
   },
 ];
 
@@ -139,6 +152,21 @@ test("members: 1.0.9 gets null for a hidden address", () => {
   assert.equal(body.members[2]!.displayName, "Household member");
   assert.equal(body.members[2]!.hasName, false);
   noRelay(body, "members for 1.0.9");
+});
+
+test("members: the profile picture is an extra field that 1.0.8, 1.0.9 and 1.0.10 skip", () => {
+  const answer = (client: string | null) =>
+    WorkspaceMemberListResponseSchema.parse({
+      members: presentMembers(members, { words: nameWords("pl"), client }),
+    });
+  assert.deepEqual(answer("1.0.11").members.map((m) => m.photoUrl), [PHOTO, null, null]);
+
+  // Nobody disappears from the list: 1.0.9 and 1.0.10 drop a row they cannot read.
+  const in108 = app108.WorkspaceMemberListSchema.parse(answer(OLD));
+  const in1010 = app1010.WorkspaceMemberListSchema.parse(answer("1.0.10"));
+  assert.deepEqual(in108.members.map((m) => m.userId), ["owner", "apple-hidden", "nameless"]);
+  assert.deepEqual(in1010.members.map((m) => m.userId), ["owner", "apple-hidden", "nameless"]);
+  assert.equal("photoUrl" in in1010.members[0]!, false);
 });
 
 test("invitations: 1.0.8 gets only e-mail ones, a link would break its list", () => {
@@ -283,6 +311,8 @@ test("preview, accept and invite answers still fit 1.0.8", () => {
   app108.InvitationPreviewSchema.parse(preview);
   assert.equal(preview.differentEmail, null);
   noRelay(preview, "preview");
+  // Someone who only looks at the invitation is not in the space yet: names, no pictures.
+  assert.equal(JSON.stringify(preview).includes("photoUrl"), false);
 
   app108.AcceptInvitationResultSchema.parse(
     AcceptInvitationResponseSchema.parse({
