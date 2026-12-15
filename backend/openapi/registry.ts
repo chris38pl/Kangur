@@ -245,7 +245,7 @@ registry.registerPath({
   path: "/api/v1/me/photo/sync",
   summary: "Read the profile picture from Clerk again",
   description:
-    "Called right after the app sent a new picture to Clerk, so the people in the person's spaces see it at once (photoUrl of the member list). No body: the address comes from Clerk, never from the app. Without this call the picture is read again when the app opens (GET /api/v1/me), at most every 6 hours.",
+    "Called right after the app sent a new picture to Clerk or removed it there, so the people in the person's spaces see it at once (photoUrl of the member list). No body: the address comes from Clerk, never from the app. Without this call the picture is read again when the app opens (GET /api/v1/me), at most every 6 hours.",
   tags: ["Auth"],
   security: [{ bearerAuth: [] }],
   responses: {

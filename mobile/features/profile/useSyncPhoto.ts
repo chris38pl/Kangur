@@ -4,9 +4,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { syncMePhoto } from "./api";
 
 /**
- * Call after a new picture went to Clerk: member lists show it at once, here and for the
- * people in my spaces. Quiet when it fails: the server also looks for a new picture by
- * itself when the app opens.
+ * Call after the picture changed or was removed at Clerk: member lists follow at once, here
+ * and for the people in my spaces. Quiet when it fails: the server also looks at the picture
+ * by itself when the app opens.
  */
 export function useSyncPhoto() {
   const { getToken } = useAuth();
@@ -18,7 +18,7 @@ export function useSyncPhoto() {
       if (!token) throw new Error("Missing auth token");
       await syncMePhoto(token);
     },
-    retry: 1,
+    retry: 3,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["workspace-members"] }),
   });
 }

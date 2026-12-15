@@ -7,7 +7,8 @@ import { withTimeout } from "@/lib/withTimeout";
  * - the person opens the app (GET /me): at most once per pause and after the answer went out,
  *   so nobody waits. Accounts and pictures from before this feature come in this way, with no
  *   script to run, and so does a picture changed in an app older than 1.0.11;
- * - the person changed the picture in the app (POST /me/photo/sync), so others see it at once.
+ * - the person changed or removed the picture in the app (POST /me/photo/sync), so others see
+ *   it at once.
  * Pure: every outside call is passed in, so tests need neither a database nor Clerk.
  */
 
