@@ -23,7 +23,11 @@ import {
 } from "@/design-system/shopping-density";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { AuthBrandHero } from "@/features/auth/auth-brand-hero";
-import { getClerkErrorMessage } from "@/features/auth/clerk-error";
+import { requireClerkAnswer } from "@/features/auth/clerk-answer";
+import {
+  getAuthErrorMessage,
+  getClerkErrorMessage,
+} from "@/features/auth/clerk-error";
 import {
   AppleIcon,
   BackIcon,
@@ -193,18 +197,18 @@ export function SignInScreen() {
   const prepareEmailCode = async (factor: EmailCodeFactor) => {
     if (!signIn) throw new Error("Clerk not ready");
     if (factor.kind === "first") {
-      if (!factor.emailAddressId) {
+      const { emailAddressId } = factor;
+      if (!emailAddressId) {
         throw new Error("Missing emailAddressId for email_code");
       }
-      await signIn.prepareFirstFactor({
-        strategy: "email_code",
-        emailAddressId: factor.emailAddressId,
-      });
+      await requireClerkAnswer(signIn, () =>
+        signIn.prepareFirstFactor({ strategy: "email_code", emailAddressId }),
+      );
       return;
     }
-    await signIn.prepareSecondFactor({
-      strategy: "email_code",
-    });
+    await requireClerkAnswer(signIn, () =>
+      signIn.prepareSecondFactor({ strategy: "email_code" }),
+    );
   };
 
   const beginEmailCodeStep = async (
@@ -248,10 +252,12 @@ export function SignInScreen() {
     setBusy(true);
     setError(null);
     try {
-      const result = await signIn.create({
-        identifier: email.trim(),
-        password,
-      });
+      const result = await requireClerkAnswer(signIn, () =>
+        signIn.create({
+          identifier: email.trim(),
+          password,
+        }),
+      );
       if (result.status === "complete" && result.createdSessionId) {
         await setActive({ session: result.createdSessionId });
         logAuthSuccess({
@@ -284,7 +290,7 @@ export function SignInScreen() {
       setError(t("auth.errors.incomplete"));
     } catch (err) {
       console.info("[auth]", "SignInFailed", err);
-      setError(getClerkErrorMessage(err, t, "auth.errors.signInFailed"));
+      setError(getAuthErrorMessage(err, t, "auth.errors.signInFailed"));
     } finally {
       setBusy(false);
     }
@@ -301,16 +307,17 @@ export function SignInScreen() {
     setBusy(true);
     setError(null);
     try {
-      const result =
+      const result = await requireClerkAnswer(signIn, () =>
         verifyFactor.kind === "first"
-          ? await signIn.attemptFirstFactor({
+          ? signIn.attemptFirstFactor({
               strategy: "email_code",
               code: trimmed,
             })
-          : await signIn.attemptSecondFactor({
+          : signIn.attemptSecondFactor({
               strategy: "email_code",
               code: trimmed,
-            });
+            }),
+      );
 
       if (result.status === "complete" && result.createdSessionId) {
         await setActive({ session: result.createdSessionId });
@@ -336,7 +343,7 @@ export function SignInScreen() {
     } catch (err) {
       console.info("[auth]", "SignInVerifyFailed", err);
       setError(
-        getClerkErrorMessage(err, t, "auth.errors.verificationFailed"),
+        getAuthErrorMessage(err, t, "auth.errors.verificationFailed"),
       );
     } finally {
       setBusy(false);
@@ -357,7 +364,7 @@ export function SignInScreen() {
     } catch (err) {
       console.info("[auth]", "SignInEmailCodeResendFailed", err);
       setError(
-        getClerkErrorMessage(err, t, "auth.errors.verificationFailed"),
+        getAuthErrorMessage(err, t, "auth.errors.verificationFailed"),
       );
     } finally {
       setBusy(false);

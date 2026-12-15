@@ -23,6 +23,7 @@ import {
   EyeIcon,
   LockFieldIcon,
 } from "@/features/auth/auth-icons";
+import { requireClerkAnswer } from "@/features/auth/clerk-answer";
 import { getClerkErrorMessage } from "@/features/auth/clerk-error";
 
 /**
@@ -89,11 +90,13 @@ export function ChangePasswordScreen() {
     setBusy(true);
     setError(null);
     try {
-      await user.updatePassword({
-        ...(passwordEnabled ? { currentPassword: current } : {}),
-        newPassword: next,
-        signOutOfOtherSessions: true,
-      });
+      await requireClerkAnswer(user, () =>
+        user.updatePassword({
+          ...(passwordEnabled ? { currentPassword: current } : {}),
+          newPassword: next,
+          signOutOfOtherSessions: true,
+        }),
+      );
       console.info("[auth]", "PasswordUpdated", { clerkId: user.id });
       router.back();
     } catch (err) {

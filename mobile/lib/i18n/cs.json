@@ -1005,7 +1005,6 @@
       "thisDevice": "Toto zařízení",
       "unknownDevice": "Zařízení",
       "unknownLocation": "Neznámá poloha",
-      "empty": "Žádné aktivní relace.",
       "revokeOthers": "Odhlásit z ostatních zařízení",
       "revokeOthersTitle": "Odhlásit z ostatních zařízení?",
       "revokeOthersBody": "Ostatní relace skončí. Toto zařízení zůstane přihlášené.",
@@ -1116,7 +1115,7 @@
       "AUTH_REQUIRED": "Vyžadováno přihlášení.",
       "INVALID_TOKEN": "Relace je neplatná. Přihlas se znovu.",
       "TOKEN_EXPIRED": "Relace vypršela. Přihlas se znovu.",
-      "NETWORK_ERROR": "Chyba sítě. Zkontroluj URL API a připojení.",
+      "NETWORK_ERROR": "Chybí připojení. Zkontroluj internet a zkus to znovu.",
       "UNKNOWN": "Něco se pokazilo.",
       "clerk": {
         "form_password_incorrect": "Nesprávné heslo.",

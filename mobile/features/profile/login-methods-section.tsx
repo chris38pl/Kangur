@@ -10,6 +10,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { AppleIcon, GoogleIcon } from "@/features/auth/auth-icons";
+import { requireClerkAnswer } from "@/features/auth/clerk-answer";
 import { getClerkErrorMessage } from "@/features/auth/clerk-error";
 import { logAuthSuccess } from "@/features/auth/oauth";
 
@@ -186,7 +187,7 @@ export function LoginMethodsSection() {
     }
     setBusyProvider(provider);
     try {
-      await account.destroy();
+      await requireClerkAnswer(account, () => account.destroy());
       await user.reload();
       setDisconnectTarget(null);
     } catch (err) {
