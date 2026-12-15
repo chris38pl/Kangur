@@ -181,18 +181,25 @@ export function AccountDetailsScreen() {
       return;
     }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.85,
-    });
+    let asset: ImagePicker.ImagePickerAsset | undefined;
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.85,
+      });
+      asset = result.assets?.[0];
+    } catch {
+      // A damaged picture, or one whose file is gone while the gallery still lists it.
+      Alert.alert(t("profile.photoUnreadable"));
+      return;
+    }
 
-    if (result.canceled || !result.assets[0] || !user) return;
+    if (!asset || !user) return;
 
     setUploadingPhoto(true);
     try {
-      const asset = result.assets[0];
       const response = await fetch(asset.uri);
       const blob = await response.blob();
       await changePhoto(user, blob);

@@ -984,6 +984,7 @@
     "deleteAccountFailed": "Nie udało się usunąć konta. Spróbuj ponownie.",
     "changePhotoA11y": "Zmień zdjęcie profilowe",
     "changePhotoFailed": "Nie udało się zmienić zdjęcia. Spróbuj ponownie.",
+    "photoUnreadable": "Nie udało się otworzyć tego zdjęcia. Wybierz inne.",
     "photoPermissionBody": "Zezwól na dostęp do galerii, aby zmienić zdjęcie profilowe.",
     "removePhotoTitle": "Usunąć zdjęcie?",
     "removePhotoBody": "Domownicy zobaczą zamiast niego kółko z literą.",

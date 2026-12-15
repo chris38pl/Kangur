@@ -933,6 +933,7 @@
     "deleteAccountFailed": "Impossibile eliminare l'account. Riprova.",
     "changePhotoA11y": "Cambia foto profilo",
     "changePhotoFailed": "Impossibile cambiare la foto. Riprova.",
+    "photoUnreadable": "Impossibile aprire questa foto. Scegline un'altra.",
     "photoPermissionBody": "Consenti l’accesso alla galleria per cambiare la foto profilo.",
     "removePhotoTitle": "Rimuovere la foto?",
     "removePhotoBody": "In casa vedranno al suo posto un cerchio con una lettera.",

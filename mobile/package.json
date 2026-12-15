@@ -18,6 +18,7 @@
     "web": "expo start --web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:photo-crop": "node --test --experimental-strip-types features/profile/photo-crop.test.ts",
     "test:startup": "node --test --experimental-strip-types features/startup/startup-visible.test.ts",
     "test:auth-boot": "node --test --experimental-strip-types features/auth/canLoadWorkspaces.test.ts",
     "test:oauth": "node --test --experimental-strip-types features/auth/oauth-outcome.test.ts",
@@ -111,5 +112,19 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "^57.0.0",
     "typescript": "~6.0.3"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-image-picker"
+        ]
+      }
+    }
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "expo-image-picker@57.0.4": "patches/expo-image-picker@57.0.4.patch"
+    }
   }
 }
