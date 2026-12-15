@@ -304,6 +304,7 @@ Produkty katalogowe: `PREMIUM_MONTHLY`, `PREMIUM_YEARLY`.
 | Platform Console | Overview + Realtime KPIs; workspace browser; feedback inbox (ADMIN) |
 | Marketing | Landing + privacy/terms/contact/delete-account/faq/support (locale) |
 | i18n | 10 locale UI |
+| Theme | Jasny (domyślny), Ciemny, Jak w systemie; wybór w Profilu |
 | Observability | Sentry + PostHog |
 | Soft update | App version gate (`APP_LATEST_VERSION` / min supported) |
 | What’s New | Toast po update + historia release notes |
@@ -385,7 +386,7 @@ Gwiazdka na History („Prefer for next list”, nie „favorites”). Wpływa n
 
 ### 6.5 Important UX decisions
 
-- Light mode only.
+- Motyw domyślnie jasny; ciemny albo „Jak w systemie” wybiera się w Profilu (od 1.0.11). Nowe UI sprawdzamy w obu: kolory z `colors[scheme]`, rysunki z `useBrandAssets()`.
 - Bottom tabs: Home | Workspace | FAB create | History(Lists) | Profile.
 - App Menu = **full-screen stack** z hamburgera Home, nie drawer.
 - Tabs = daily workflows; Menu = secondary/ops/platform.
@@ -896,7 +897,7 @@ Patrz §6.2 + M14 remaining + IAP + M15 + M20 wizja.
 1. Zamknięta taksonomia alejek > custom categories na start (M15 później).  
 2. Użytkownik zaakceptuje Review friction dla zaufania (lub env auto-apply na early builds).  
 3. 10 locale early jest warte kosztu.  
-4. Light mode only jest OK.  
+4. Jasny motyw jako domyślny jest OK; ciemny jest do wyboru (od 1.0.11).  
 5. Meal proposal zwiększa retention / Premium interest.
 
 ### 13.4 Things that should be periodically validated

@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { FallbackSymbol } from "@/components/FallbackSymbol";
 import { useColorScheme } from "@/components/useColorScheme";
 import { PlusGlyph } from "@/features/shopping-list/carry-over/carry-over-glyphs";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
+import { sheetScrim } from "@/design-system/theme";
 import {
   brand,
   colors,
@@ -71,6 +72,7 @@ function ActionRow({
 }) {
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
+  const dark = scheme === "dark";
 
   const toneStyle: Record<ActionTone, { bg: string; icon: string; label: string }> = {
     neutral: {
@@ -79,17 +81,17 @@ function ActionRow({
       label: theme.text,
     },
     primary: {
-      bg: brand.accent,
-      icon: brand.primary,
-      label: brand.primary,
+      bg: theme.backdrop,
+      icon: theme.primary,
+      label: theme.primary,
     },
     restore: {
-      bg: "#E8F2FB",
-      icon: "#4A7FB5",
+      bg: dark ? "#293C51" : "#E8F2FB",
+      icon: dark ? "#92B2D3" : "#4A7FB5",
       label: theme.text,
     },
     danger: {
-      bg: "#FDECEC",
+      bg: dark ? "#3B2A31" : "#FDECEC",
       icon: theme.danger,
       label: theme.danger,
     },
@@ -166,6 +168,8 @@ function CarryOverActionRow({
 }) {
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
+  const dark = scheme === "dark";
+  const ink = dark ? theme.primary : "#1E7F6E";
   return (
     <Pressable
       onPress={onPress}
@@ -181,9 +185,9 @@ function CarryOverActionRow({
         paddingHorizontal: 10,
         paddingVertical: spacing[3],
         borderWidth: 1.5,
-        borderColor: "#BFE9DF",
+        borderColor: dark ? "#2F5E55" : "#BFE9DF",
         borderRadius: 16,
-        backgroundColor: "#F2FBF8",
+        backgroundColor: dark ? theme.accent : "#F2FBF8",
       }}
     >
       <View
@@ -191,16 +195,16 @@ function CarryOverActionRow({
           width: 44,
           height: 44,
           borderRadius: radius.full,
-          backgroundColor: brand.accent,
+          backgroundColor: dark ? "#2A4D47" : brand.accent,
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
         }}
       >
-        <PlusGlyph size={20} color="#1E7F6E" />
+        <PlusGlyph size={20} color={ink} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ ...typography.label, color: "#1E7F6E", fontWeight: "700" }}>
+        <Text style={{ ...typography.label, color: ink, fontWeight: "700" }}>
           {label}
         </Text>
         <Text
@@ -235,6 +239,7 @@ export function HistoryActionsSheet({
   onFinish,
   onDelete,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -259,7 +264,7 @@ export function HistoryActionsSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.4)",
+            backgroundColor: sheetScrim(scheme),
           }}
         />
 
@@ -428,7 +433,7 @@ export function HistoryActionsSheet({
                   onPress={onFinish}
                   tone="neutral"
                   fallback="✕"
-                  iconColor="#1E7F6E"
+                  iconColor={scheme === "dark" ? theme.primary : "#1E7F6E"}
                 />
               ) : null}
               <ActionRow

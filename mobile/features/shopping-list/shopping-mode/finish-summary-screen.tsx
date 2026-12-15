@@ -26,7 +26,7 @@ import type { TFunction } from "i18next";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { shoppingDensity } from "@/design-system/shopping-density";
 import {
   brand,
@@ -76,6 +76,8 @@ const SUCCESS = "#2F8F84";
 const DANGER = "#E05A5A";
 const TIME = "#E6A817";
 const UNAVAILABLE_BADGE_BG = "#FCE4E4";
+/** Stat circles in dark: tints of their own colour (pale pastels glare on the dark card). */
+const STAT_BG_DARK = { bought: "#26313C", unavailable: "#3B2A31", time: "#3D3424" } as const;
 
 function formatDurationMinutes(ms: number, t: TFunction) {
   const totalMin = Math.max(1, Math.round(ms / 60_000));
@@ -308,6 +310,7 @@ export function FinishSummaryScreen({
   viewer = false,
   actorDisplayName,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const me = useMe();
   const scheme = useColorScheme() ?? "light";
@@ -682,21 +685,21 @@ export function FinishSummaryScreen({
                 key: "bought",
                 value: String(boughtItems.length),
                 label: t("shoppingMode.purchased"),
-                iconBg: brand.accent,
-                icon: <CheckMark color={SUCCESS} size={12} />,
+                iconBg: scheme === "dark" ? STAT_BG_DARK.bought : brand.accent,
+                icon: <CheckMark color={scheme === "dark" ? theme.primary : SUCCESS} size={12} />,
               },
               {
                 key: "unavailable",
                 value: String(unavailableItems.length),
                 label: t("shoppingMode.unavailable"),
-                iconBg: UNAVAILABLE_BADGE_BG,
-                icon: <CrossMark color={DANGER} size={10} />,
+                iconBg: scheme === "dark" ? STAT_BG_DARK.unavailable : UNAVAILABLE_BADGE_BG,
+                icon: <CrossMark color={scheme === "dark" ? theme.danger : DANGER} size={10} />,
               },
               {
                 key: "time",
                 value: durationLabel,
                 label: t("shoppingMode.shoppingTime"),
-                iconBg: "#FFF6E0",
+                iconBg: scheme === "dark" ? STAT_BG_DARK.time : "#FFF6E0",
                 icon: <ClockGlyph color={TIME} />,
               },
             ].map((stat, index) => (

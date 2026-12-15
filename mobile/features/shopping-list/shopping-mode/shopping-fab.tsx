@@ -79,7 +79,7 @@ export function ShoppingFab({
           paddingHorizontal: 16,
         }}
       >
-        <Text style={{ ...typography.label, color: "#fff" }} numberOfLines={1}>
+        <Text style={{ ...typography.label, color: theme.onPrimary }} numberOfLines={1}>
           {expanded ? t("shoppingMode.addItem") : "+"}
         </Text>
       </Pressable>

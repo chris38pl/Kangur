@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet } from "@/components/feedback-sheet";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { listNotifications } from "@/features/notifications/api";
 import { NOTIFICATIONS_QUERY_KEY } from "@/features/notifications/useNotifications";
 import { getShoppingList } from "@/features/shopping-list/api";
@@ -142,6 +142,7 @@ export function FinishedElsewhereSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const brandAssets = useBrandAssets();
 
   return (
     <FeedbackSheet

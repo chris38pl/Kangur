@@ -28,7 +28,7 @@ import {
 import { Screen } from "@/components/Screen";
 import { ListsSkeleton } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { LoadingTransition, FadeInContent } from "@/lib/motion";
 import {
   brand,
@@ -38,7 +38,7 @@ import {
   typography,
 } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
-import { CATEGORY_BADGE_COLORS } from "@/features/shopping-item/category-badge-colors";
+import { categoryBadgePalette } from "@/features/shopping-item/category-badge-colors";
 import { DeleteListDialog } from "@/features/shopping-list/delete-list-dialog";
 import { updateShoppingList } from "@/features/shopping-list/api";
 import { listLifecycleAccentColor } from "@/features/shopping-list/list-lifecycle-status";
@@ -127,6 +127,7 @@ function filterListsByQuery(lists: ListCardModel[], query: string) {
 }
 
 function ListBagIcon({ size = 48 }: { size?: number }) {
+  const brandAssets = useBrandAssets();
   return (
     <View
       style={{
@@ -175,7 +176,7 @@ function ProductBadges({
       }}
     >
       {items.map((item, index) => {
-        const badge = CATEGORY_BADGE_COLORS[item.category];
+        const badge = categoryBadgePalette(scheme)[item.category];
         return (
           <View
             key={`${item.name}-${index}`}
@@ -486,6 +487,7 @@ function HistoryCard({
 }
 
 export function HistoryScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

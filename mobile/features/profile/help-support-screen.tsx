@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { REPLAYED_WITH_GUIDE } from "@/features/onboarding/seen-hints";
@@ -154,6 +154,7 @@ function HelpRow({
 }
 
 export function HelpSupportScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

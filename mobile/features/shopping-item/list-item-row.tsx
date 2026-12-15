@@ -6,7 +6,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import type { ShoppingItem } from "@/features/shopping-item/schemas";
 
-import { CATEGORY_BADGE_COLORS } from "./category-badge-colors";
+import { categoryBadgePalette } from "./category-badge-colors";
 
 type Props = {
   item: ShoppingItem;
@@ -78,6 +78,8 @@ function CategoryStatusBadge({
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const size = 14;
+  // Dark: the bright mint and coral need dark marks (white there is under 3:1).
+  const mark = scheme === "dark" ? theme.bg : "#fff";
 
   return (
     <View
@@ -102,9 +104,9 @@ function CategoryStatusBadge({
       }}
     >
       {status === "bought" ? (
-        <CheckMark color="#fff" size={7} />
+        <CheckMark color={mark} size={7} />
       ) : (
-        <CrossMark color="#fff" size={6} />
+        <CrossMark color={mark} size={6} />
       )}
     </View>
   );
@@ -120,7 +122,7 @@ export function ListItemRow({
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
-  const badge = CATEGORY_BADGE_COLORS[item.category];
+  const badge = categoryBadgePalette(scheme)[item.category];
   const bought = item.status === "bought";
   const unavailable = item.status === "unavailable";
   const dimmed = bought || unavailable;

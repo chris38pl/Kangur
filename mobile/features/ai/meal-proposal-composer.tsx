@@ -38,6 +38,15 @@ const DISH_BADGE_COLORS = [
   { background: "#FFF3C4", text: "#8A6A12", border: "#E6D07A" },
 ] as const;
 
+/** The same five chips for the dark theme: dark tints with light text. */
+const DISH_BADGE_COLORS_DARK = [
+  { background: "#1E3A36", text: "#8FE3D1", border: "#2F5E55" },
+  { background: "#3D2E22", text: "#F0B27A", border: "#6B4A2E" },
+  { background: "#232F45", text: "#A8BFE8", border: "#3A4E73" },
+  { background: "#33263A", text: "#D9B2E2", border: "#5A3F66" },
+  { background: "#3A3420", text: "#E6D07A", border: "#665A2E" },
+] as const;
+
 type Props = {
   listId: string;
   workspaceId: string;
@@ -199,9 +208,8 @@ export function MealProposalComposer({
           }}
         >
           {dishes.map((dish, index) => {
-            const badge =
-              DISH_BADGE_COLORS[index % DISH_BADGE_COLORS.length] ??
-              DISH_BADGE_COLORS[0];
+            const palette = scheme === "dark" ? DISH_BADGE_COLORS_DARK : DISH_BADGE_COLORS;
+            const badge = palette[index % palette.length] ?? palette[0];
             return (
               <Pressable
                 key={`${dish}-${index}`}

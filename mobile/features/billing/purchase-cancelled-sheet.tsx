@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet } from "@/components/feedback-sheet";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 
 type Props = {
   visible: boolean;
@@ -12,6 +12,7 @@ type Props = {
  * User dismissed Play / store purchase sheet — branded feedback, not a raw Alert.
  */
 export function PurchaseCancelledSheet({ visible, onClose }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
 
   return (

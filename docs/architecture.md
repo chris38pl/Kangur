@@ -187,7 +187,7 @@ Flat, minimal, premium, friendly; one-handed; large targets; few taps; fast over
 - **Radius:** fixed scale (e.g. sm/md/lg/xl) - no random radii  
 - **Typography:** `display | title | headline | body | label | caption`  
 - **Colors:** semantic tokens (`bg`, `surface`, `text`, `primary`, …); **warm orange** primary  
-- **Theme:** light mode only (no dark theme)  
+- **Theme:** light by default; dark or "as in the system" is picked in Profil › Motyw aplikacji (`features/theme`). Colors come from `colors[scheme]`, drawings from `useBrandAssets()`; the dark drawings are built from the light ones by `mobile/scripts/build-dark-brand-assets.mjs`  
 - **Icons:** one library only  
 - **Motion:** 2–3 intentional (enter, status change, toast)  
 

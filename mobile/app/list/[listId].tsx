@@ -39,7 +39,7 @@ import { AppResultScreen } from "@/components/AppResultScreen";
 import { useAppResult } from "@/components/AppResultProvider";
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { primaryButtonStyle } from "@/design-system/shopping-density";
 import { brand, colors, radius, spacing, typography } from "@/design-system/tokens";
 import { AiPhaseCrossfade, LoadingTransition, useReducedMotion } from "@/lib/motion";
@@ -235,6 +235,7 @@ const FRESH_COLLECT_MS = 3000;
 const FRESH_JOIN_MS = 2500;
 
 export default function ShoppingListScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -1868,11 +1869,22 @@ export default function ShoppingListScreen() {
                         borderRadius: radius.md,
                         alignItems: "center",
                         justifyContent: "center",
-                        backgroundColor: theme.primary,
-                        opacity: !name.trim() ? 0.5 : 1,
+                        // Dark: a faded bright mint turns muddy, so an empty field shows a
+                        // quiet tile with a grey plus instead.
+                        backgroundColor:
+                          !name.trim() && scheme === "dark" ? theme.backdrop : theme.primary,
+                        opacity: !name.trim() && scheme !== "dark" ? 0.5 : 1,
                       }}
                     >
-                      <Text style={{ color: theme.onPrimary, fontSize: 28, lineHeight: 30, fontWeight: "500" }}>
+                      <Text
+                        style={{
+                          color:
+                            !name.trim() && scheme === "dark" ? theme.textMuted : theme.onPrimary,
+                          fontSize: 28,
+                          lineHeight: 30,
+                          fontWeight: "500",
+                        }}
+                      >
                         +
                       </Text>
                     </Pressable>
@@ -2519,7 +2531,7 @@ export default function ShoppingListScreen() {
                     opacity: applyMutation.isPending ? 0.6 : 1,
                   }}
                 >
-                  <Text style={{ ...typography.label, color: "#fff" }}>
+                  <Text style={{ ...typography.label, color: theme.onPrimary }}>
                     {fastPathReady ? t("ai.applyFastPath") : t("ai.acceptAll")}
                   </Text>
                 </Pressable>
@@ -2701,7 +2713,7 @@ export default function ShoppingListScreen() {
               typeof listId === "string" ? (
                 <CreateListOptionRow
                   icon="✕"
-                  iconColor="#1E7F6E"
+                  iconColor={scheme === "dark" ? theme.primary : "#1E7F6E"}
                   title={t("list.finishList")}
                   subtitle={t("list.finishListHint")}
                   disabled={archiveList.isPending}
@@ -2985,9 +2997,10 @@ export default function ShoppingListScreen() {
                       height: 40,
                       borderRadius: radius.lg,
                       backgroundColor: sortFooterToast || aiImportFooterToast
-                        ? brand.accent
+                        ? theme.backdrop
                         : getCategoryBadgeColors(
                             itemActionFooterToast?.category ?? "other",
+                            scheme,
                           ).background,
                       alignItems: "center",
                       justifyContent: "center",
@@ -2996,9 +3009,9 @@ export default function ShoppingListScreen() {
                   >
                     {sortFooterToast ? (
                       sortFooterToast.sortMode === "category" ? (
-                        <CategorySortIcon color={brand.primary} size={20} />
+                        <CategorySortIcon color={theme.primary} size={20} />
                       ) : (
-                        <DateSortIcon color={brand.primary} size={20} />
+                        <DateSortIcon color={theme.primary} size={20} />
                       )
                     ) : aiImportFooterToast ? (
                       <Text style={{ fontSize: 20 }}>✨</Text>

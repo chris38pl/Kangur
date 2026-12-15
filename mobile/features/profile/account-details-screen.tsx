@@ -18,9 +18,8 @@ import { useTranslation } from "react-i18next";
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
-  brand,
   colors,
   radius,
   spacing,
@@ -127,6 +126,7 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 export function AccountDetailsScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -287,7 +287,7 @@ export function AccountDetailsScreen() {
                 width: 112,
                 height: 112,
                 borderRadius: radius.full,
-                backgroundColor: brand.accent,
+                backgroundColor: theme.backdrop,
                 overflow: "hidden",
                 alignItems: "center",
                 justifyContent: "center",

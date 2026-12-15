@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { AppleIcon, GoogleIcon } from "@/features/auth/auth-icons";
 import { getClerkErrorMessage } from "@/features/auth/clerk-error";
@@ -121,6 +121,7 @@ function MethodRow({
  * Login methods + password UX for account details (email / Google / Apple).
  */
 export function LoginMethodsSection() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

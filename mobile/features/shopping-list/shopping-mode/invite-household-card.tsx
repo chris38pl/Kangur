@@ -2,7 +2,7 @@ import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   colors,
   radius,
@@ -22,6 +22,7 @@ type Props = {
  * a shared list is the reason a second person joins.
  */
 export function InviteHouseholdCard({ busy = false, onInvite, onDismiss }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

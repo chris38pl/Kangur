@@ -15,4 +15,20 @@ module.exports = [
       "react-hooks/refs": "off",
     },
   },
+  {
+    // NativeWind (react-native-css-interop) turns a style function into an empty
+    // style on iOS and Android. The browser keeps it, so a preview hides the bug.
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name='style'] > JSXExpressionContainer > :matches(ArrowFunctionExpression, FunctionExpression)",
+          message:
+            "A style function is lost on phones. Use <Pressable>{({ pressed }) => <View style={{ ... }} />}</Pressable>.",
+        },
+      ],
+    },
+  },
 ];

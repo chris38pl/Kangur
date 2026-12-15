@@ -15,7 +15,14 @@ import type { BillingProduct } from "@shared/billing";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brand, colors, radius, spacing, typography } from "@/design-system/tokens";
+import {
+  brand,
+  colors,
+  radius,
+  spacing,
+  typography,
+  type ThemeColors,
+} from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { BillingService } from "@/features/billing/billing-service";
 import { useActiveWorkspace } from "@/features/workspace/useActiveWorkspace";
@@ -287,7 +294,7 @@ function Section({
   children,
 }: {
   title: string;
-  theme: (typeof colors)["light"];
+  theme: ThemeColors;
   children: React.ReactNode;
 }) {
   return (
@@ -295,7 +302,7 @@ function Section({
       <Text style={{ ...typography.label, color: theme.text }}>{title}</Text>
       <View
         style={{
-          backgroundColor: theme.surface ?? theme.bg,
+          backgroundColor: theme.surface,
           borderRadius: radius.md,
           padding: spacing[3],
           borderWidth: 1,
@@ -313,7 +320,7 @@ function Mono({
   theme,
   children,
 }: {
-  theme: (typeof colors)["light"];
+  theme: ThemeColors;
   children: React.ReactNode;
 }) {
   return (
@@ -330,7 +337,7 @@ function Mono({
   );
 }
 
-function btn(theme: (typeof colors)["light"]) {
+function btn(theme: ThemeColors) {
   return {
     borderRadius: radius.full,
     paddingVertical: spacing[3],

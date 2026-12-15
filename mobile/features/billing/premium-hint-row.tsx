@@ -3,6 +3,12 @@ import { Pressable, Text, View } from "react-native";
 import { useColorScheme } from "@/components/useColorScheme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 
+/** Warm Premium card; dark: a warm dark tone so white text stays readable. */
+const CARD = {
+  light: { bg: "#FFF9F2", border: "#F0E0D0", badgeBg: "#FFF3E6", badgeBorder: "#E8C9A8", badgeText: "#C47A3A" },
+  dark: { bg: "#2D2620", border: "#4A3B2C", badgeBg: "#3A2F24", badgeBorder: "#5C4630", badgeText: "#E8B07A" },
+} as const;
+
 type Props = {
   /** Single-line label (legacy). Ignored when title+subtitle are set. */
   label?: string;
@@ -27,6 +33,7 @@ export function PremiumHintRow({
 }: Props) {
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
+  const card = CARD[scheme];
   const twoLine = Boolean(title && subtitle);
   const a11y =
     accessibilityLabel ??
@@ -46,9 +53,9 @@ export function PremiumHintRow({
         paddingVertical: spacing[3],
         paddingHorizontal: spacing[3],
         borderRadius: radius.lg,
-        backgroundColor: "#FFF9F2",
+        backgroundColor: card.bg,
         borderWidth: 1,
-        borderColor: "#F0E0D0",
+        borderColor: card.border,
       }}
     >
       <Text style={{ fontSize: 26, lineHeight: 30 }}>👑</Text>
@@ -94,9 +101,9 @@ export function PremiumHintRow({
             paddingHorizontal: spacing[3],
             paddingVertical: spacing[1],
             borderRadius: radius.full,
-            backgroundColor: "#FFF3E6",
+            backgroundColor: card.badgeBg,
             borderWidth: 1,
-            borderColor: "#E8C9A8",
+            borderColor: card.badgeBorder,
           }}
         >
           <Text
@@ -104,7 +111,7 @@ export function PremiumHintRow({
               fontSize: 11,
               lineHeight: 14,
               fontWeight: "700",
-              color: "#C47A3A",
+              color: card.badgeText,
             }}
             numberOfLines={1}
           >

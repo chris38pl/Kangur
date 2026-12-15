@@ -80,8 +80,12 @@ export const colors = {
     warning: brand.unavailable,
     danger: "#E05A5A",
     onPrimary: "#FFFFFF",
+    /** Circles and tiles behind icons and drawings (quick actions, option rows). */
+    backdrop: brand.accent,
+    /** Dim layer under sheets and dialogs. */
+    scrim: "rgba(31, 43, 69, 0.4)",
   },
-  /** Soft dark - still airy, not Material black. */
+  /** Soft dark - still airy, not Material black. Chosen in Profil › Motyw aplikacji. */
   dark: {
     bg: "#12181F",
     section: "#1A222B",
@@ -97,7 +101,11 @@ export const colors = {
     success: brand.primaryLight,
     warning: "#FCC419",
     danger: "#FF7B7B",
-    onPrimary: "#FFFFFF",
+    /** Dark ink on the bright mint: 8:1, white there would be 1.8:1. */
+    onPrimary: "#0E2F2A",
+    /** Owner (14 XII): the background's tone, a little lighter. Same as the drawings' circles. */
+    backdrop: "#26313C",
+    scrim: "rgba(0, 0, 0, 0.6)",
   },
 } as const;
 

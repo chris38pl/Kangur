@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { brand, colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import {
@@ -54,6 +54,7 @@ function paramString(value: string | string[] | undefined): string {
 }
 
 function ListBagIcon({ size = 44 }: { size?: number }) {
+  const brandAssets = useBrandAssets();
   return (
     <View
       style={{
@@ -80,6 +81,7 @@ function ListBagIcon({ size = 44 }: { size?: number }) {
 }
 
 export function ShoppingFinishedNotificationScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme() ?? "light";

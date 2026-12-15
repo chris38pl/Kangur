@@ -12,7 +12,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
+import { sheetScrim } from "@/design-system/theme";
 import {
   colors,
   radius,
@@ -38,6 +39,7 @@ export function DeleteAccountSheet({
   onCancel,
   onConfirm,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -79,7 +81,7 @@ export function DeleteAccountSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.4)",
+            backgroundColor: sheetScrim(scheme),
           }}
         />
 
