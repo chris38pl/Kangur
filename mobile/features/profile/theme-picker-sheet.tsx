@@ -223,32 +223,43 @@ export function ThemePickerSheet({ visible, onClose }: Props) {
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                   accessibilityLabel={`${t(text.title)}. ${t(text.hint)}`}
-                  style={({ pressed }) => ({
-                    minHeight: 76,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    paddingHorizontal: spacing[4],
-                    paddingVertical: spacing[3],
-                    gap: spacing[3],
-                    borderBottomWidth: index < THEME_PREFERENCES.length - 1 ? 1 : 0,
-                    borderBottomColor: theme.border,
-                    backgroundColor: selected
-                      ? theme.accent
-                      : pressed
-                        ? theme.section
-                        : "transparent",
-                  })}
                 >
-                  <ThemePreview option={option} border={selected ? theme.primary : theme.border} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ ...typography.body, color: theme.text, fontWeight: "600" }}>
-                      {t(text.title)}
-                    </Text>
-                    <Text style={{ ...typography.caption, color: theme.textBody, marginTop: 2 }}>
-                      {t(text.hint)}
-                    </Text>
-                  </View>
-                  <Radio selected={selected} color={theme.primary} border={theme.textMuted} />
+                  {/* The row is a View: a style function on Pressable is lost on phones. */}
+                  {({ pressed }) => (
+                    <View
+                      style={{
+                        minHeight: 76,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        paddingHorizontal: spacing[4],
+                        paddingVertical: spacing[3],
+                        gap: spacing[3],
+                        borderBottomWidth: index < THEME_PREFERENCES.length - 1 ? 1 : 0,
+                        borderBottomColor: theme.border,
+                        backgroundColor: selected
+                          ? theme.accent
+                          : pressed
+                            ? theme.section
+                            : "transparent",
+                      }}
+                    >
+                      <ThemePreview
+                        option={option}
+                        border={selected ? theme.primary : theme.border}
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ ...typography.body, color: theme.text, fontWeight: "600" }}>
+                          {t(text.title)}
+                        </Text>
+                        <Text
+                          style={{ ...typography.caption, color: theme.textBody, marginTop: 2 }}
+                        >
+                          {t(text.hint)}
+                        </Text>
+                      </View>
+                      <Radio selected={selected} color={theme.primary} border={theme.textMuted} />
+                    </View>
+                  )}
                 </Pressable>
               );
             })}
