@@ -87,3 +87,5 @@ jobs:
         run: pnpm test:history-selection
       - name: Dark theme colours, the theme choice and the dark drawings
         run: pnpm test:dark-theme
+      - name: A long amount wraps before a plus, never inside "2 szt."
+        run: pnpm test:amount-wrap
