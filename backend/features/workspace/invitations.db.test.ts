@@ -11,8 +11,10 @@ import { after, before, test } from "node:test";
 
 import type { User } from "@prisma/client";
 
+import { profilePhotoDeps } from "@/features/auth/profilePhotoDeps";
 import { acceptInvitation } from "@/features/workspace/acceptInvitation";
 import type { InvitationDeps } from "@/features/workspace/invitationDeps";
+import { listWorkspaceMembers } from "@/features/workspace/listWorkspaceMembers";
 import { previewInvitation } from "@/features/workspace/previewInvitation";
 import { ApiError } from "@/lib/auth/errors";
 import { generateInviteRawToken, hashInviteToken } from "@/lib/invite/token";
@@ -282,4 +284,28 @@ test("a member opening a pending link does not use it up", { skip: !enabled }, a
   assert.equal(result.alreadyMember, true);
   const row = await prisma.invitation.findUniqueOrThrow({ where: { id: invitation.id } });
   assert.equal(row.status, "pending");
+});
+
+test("a profile picture: for members, not for someone looking at an invitation", { skip: !enabled }, async () => {
+  const owner = users[0]!;
+  const photo = `https://img.clerk.com/${RUN}`;
+  const asked = new Date("2026-12-15T12:00:00.000Z");
+  await profilePhotoDeps.savePhoto(owner.id, photo, asked);
+  // A slow answer to an earlier question does not bring the previous picture back.
+  await profilePhotoDeps.savePhoto(owner.id, "https://img.clerk.com/previous", new Date(asked.getTime() - 1));
+
+  const members = await listWorkspaceMembers(workspaceId, owner, "1.0.11");
+  assert.equal(members.find((m) => m.userId === owner.id)?.photoUrl, photo);
+  assert.equal(members.filter((m) => m.photoUrl !== null).length, 1);
+
+  const guest = await makeUser("guest", `guest.${RUN}@example.com`, "Ania");
+  const { rawToken } = await makeInvitation({ kind: "link" });
+  const preview = await previewInvitation({ rawToken, viewer: viewer(guest) }, deps);
+  assert.ok(preview.members.some((m) => m.userId === owner.id));
+  assert.equal(JSON.stringify(preview).includes("img.clerk.com"), false);
+
+  // A removed picture is cleared by the next answer.
+  await profilePhotoDeps.savePhoto(owner.id, null, new Date(asked.getTime() + 1));
+  const cleared = await listWorkspaceMembers(workspaceId, owner, "1.0.11");
+  assert.equal(cleared.find((m) => m.userId === owner.id)?.photoUrl, null);
 });

@@ -6,7 +6,12 @@ import {
 } from "@asteasolutions/zod-to-openapi";
 
 import { AppVersionResponseSchema } from "@/features/app/schemas";
-import { ApiErrorSchema, MeResponseSchema, UpdateMeBodySchema } from "@/features/auth/schemas";
+import {
+  ApiErrorSchema,
+  MeResponseSchema,
+  ProfilePhotoResponseSchema,
+  UpdateMeBodySchema,
+} from "@/features/auth/schemas";
 import {
   CreateFeedbackBodySchema,
   CreateFeedbackResponseSchema,
@@ -226,6 +231,42 @@ registry.registerPath({
     },
     401: {
       description: "Authentication failed",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/v1/me/photo/sync",
+  summary: "Read the profile picture from Clerk again",
+  description:
+    "Called right after the app sent a new picture to Clerk, so the people in the person's spaces see it at once (photoUrl of the member list). No body: the address comes from Clerk, never from the app. Without this call the picture is read again when the app opens (GET /api/v1/me), at most every 6 hours.",
+  tags: ["Auth"],
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: "The picture the member list shows from now on",
+      content: {
+        "application/json": {
+          schema: ProfilePhotoResponseSchema,
+        },
+      },
+    },
+    401: {
+      description: "Authentication failed",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
+    429: {
+      description: "Too many requests",
       content: {
         "application/json": {
           schema: ApiErrorSchema,

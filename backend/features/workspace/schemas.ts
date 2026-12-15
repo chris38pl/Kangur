@@ -92,6 +92,11 @@ export const WorkspaceMemberDTOSchema = z
     displayName: z.string(),
     /** False when displayName is the fallback word ("Domownik"). */
     hasName: z.boolean(),
+    /**
+     * Profile picture in Clerk, full size: the app asks for a small one with ?width, ?height
+     * and ?fit=crop. Null when the person has none. Read from app 1.0.11, older apps ignore it.
+     */
+    photoUrl: z.string().url().nullable(),
     role: WorkspaceRoleSchema,
     joinedAt: z.string().datetime(),
   })
