@@ -38,7 +38,7 @@
     "test:text-review": "node --test --experimental-strip-types features/ai/text-proposal-selection.test.ts",
     "test:history-selection": "node --test --experimental-strip-types features/ai/history-selection.test.ts",
     "test:dark-theme": "node --test --experimental-strip-types --import ./scripts/node-test-register.mjs design-system/dark-theme.test.ts",
-    "test:review-prompt": "node --test --experimental-strip-types features/shopping-list/shopping-mode/review-prompt-eligibility.test.ts",
+    "test:review-prompt": "node --test --experimental-strip-types --import ./scripts/node-test-register.mjs features/shopping-list/shopping-mode/review-prompt-eligibility.test.ts features/shopping-list/shopping-mode/review-prompt.test.ts",
     "test:carry-over": "node --test --experimental-strip-types features/shopping-list/carry-over/carry-over-logic.test.ts",
     "test:list-gone": "node --test --experimental-strip-types features/shopping-list/list-availability.test.ts",
     "test:finish-shopping": "node --test --experimental-strip-types features/shopping-list/shopping-mode/finish-trip-logic.test.ts lib/analytics/product-events.test.ts",
