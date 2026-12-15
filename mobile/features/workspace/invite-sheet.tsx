@@ -324,36 +324,42 @@ function InviteSheetContent({ visible, workspace, onClose }: Props) {
       disabled={busy}
       accessibilityRole="button"
       accessibilityLabel={input.title}
-      style={({ pressed }) => ({
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing[3],
-        backgroundColor: theme.section,
-        borderRadius: radius.lg,
-        paddingVertical: spacing[4],
-        paddingHorizontal: spacing[4],
-        marginTop: spacing[3],
-        opacity: pressed || busy ? 0.7 : 1,
-      })}
+      style={{ marginTop: spacing[3] }}
     >
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: radius.full,
-          backgroundColor: theme.surface,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {input.icon}
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ ...typography.label, color: theme.text }}>{input.title}</Text>
-        <Text style={{ ...typography.caption, color: theme.textMuted, marginTop: 2 }}>
-          {input.hint}
-        </Text>
-      </View>
+      {/* The row is a View: a style function on Pressable is lost on phones. */}
+      {({ pressed }) => (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing[3],
+            backgroundColor: theme.section,
+            borderRadius: radius.lg,
+            paddingVertical: spacing[4],
+            paddingHorizontal: spacing[4],
+            opacity: pressed || busy ? 0.7 : 1,
+          }}
+        >
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: radius.full,
+              backgroundColor: theme.surface,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {input.icon}
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ ...typography.label, color: theme.text }}>{input.title}</Text>
+            <Text style={{ ...typography.caption, color: theme.textMuted, marginTop: 2 }}>
+              {input.hint}
+            </Text>
+          </View>
+        </View>
+      )}
     </Pressable>
   );
 

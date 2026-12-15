@@ -268,9 +268,7 @@ export function ProductNameSuggestions({
                 }
                 delayLongPress={HOLD_DELAY_MS}
                 android_ripple={{ color: theme.border }}
-                style={({ pressed }) => ({
-                  backgroundColor: pressed ? theme.bg : theme.surface,
-                })}
+                style={{ backgroundColor: theme.surface }}
               >
                 {/* Row MUST be a View — not Pressable — for Android flexDirection */}
                 <View
