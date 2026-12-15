@@ -1,4 +1,4 @@
-/** Minimal react-native stand-in for node tests (AppState only). */
+/** Minimal react-native stand-in for node tests (AppState, Appearance, Platform). */
 const listeners = new Set();
 
 export const AppState = {
@@ -21,4 +21,14 @@ export function setAppStateForTest(next) {
 
 export const Platform = { OS: "ios", select: (choices) => choices.ios };
 
-export default { AppState, Platform };
+/** Test-only: every scheme the app handed to Appearance.setColorScheme, in order. */
+export const appearanceCallsForTest = [];
+
+export const Appearance = {
+  getColorScheme: () => "light",
+  setColorScheme(scheme) {
+    appearanceCallsForTest.push(scheme);
+  },
+};
+
+export default { AppState, Appearance, Platform };

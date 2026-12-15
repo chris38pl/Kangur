@@ -83,3 +83,5 @@ jobs:
         run: pnpm test:premium-active
       - name: Select all and deselect all from previous lists
         run: pnpm test:history-selection
+      - name: Dark theme colours, the theme choice and the dark drawings
+        run: pnpm test:dark-theme
