@@ -28,6 +28,7 @@ import {
 import { BackIcon } from "@/features/auth/auth-icons";
 import { useMe } from "@/features/auth/useMe";
 import { NameSheet } from "@/features/profile/name-sheet";
+import { useSyncPhoto } from "@/features/profile/useSyncPhoto";
 import {
   EmailOnlyPasswordRow,
   LoginMethodsSection,
@@ -134,6 +135,7 @@ export function AccountDetailsScreen() {
   const [comingSoonOpen, setComingSoonOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const me = useMe();
+  const syncPhoto = useSyncPhoto();
 
   const showSoon = () => setComingSoonOpen(true);
 
@@ -183,6 +185,7 @@ export function AccountDetailsScreen() {
       const response = await fetch(asset.uri);
       const blob = await response.blob();
       await user.setProfileImage({ file: blob });
+      syncPhoto.mutate();
     } catch {
       Alert.alert(t("profile.comingSoon"));
     } finally {

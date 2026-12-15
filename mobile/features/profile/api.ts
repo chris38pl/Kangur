@@ -10,6 +10,14 @@ export async function deleteMeAccount(token: string): Promise<void> {
   });
 }
 
+/**
+ * Tells the server to read my profile picture from Clerk again, so the people in my spaces see
+ * the new one at once. A server before 1.0.11 answers 404.
+ */
+export async function syncMePhoto(token: string): Promise<void> {
+  await apiFetch<unknown>("/api/v1/me/photo/sync", { method: "POST", token });
+}
+
 /** Persist app language to the user profile. */
 export async function updateMeLocale(
   token: string,

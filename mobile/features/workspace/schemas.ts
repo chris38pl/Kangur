@@ -45,6 +45,11 @@ export const WorkspaceMemberSchema = z.object({
   displayName: z.string(),
   /** False when displayName is the fallback word. */
   hasName: z.boolean().optional().default(true),
+  /**
+   * Profile picture. Null: none set, a server before 1.0.11, or a value this app cannot read.
+   * Then the first letter of the name is shown.
+   */
+  photoUrl: z.string().nullable().catch(null),
   role: RoleSchema,
   joinedAt: z.string(),
 });
