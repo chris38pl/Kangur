@@ -18,6 +18,8 @@
  *    (leaves, sparks, motion lines) become a dim teal;
  * 4. the figure goes on top.
  * list-empty (pale greys) and ai-unavailable (black square) have their own way.
+ * ai-unavailable is the one drawing made on black, so its light copy is built here too
+ * (assets/brand/ai-unavailable.webp): the mint circle of the others, see-through corners.
  *
  * Needs Playwright with Chromium: the browser canvas reads and writes the pixels and
  * encodes WebP. The app does not depend on it; give a copy in PLAYWRIGHT_PATH.
@@ -31,9 +33,12 @@ import { fileURLToPath } from "node:url";
 const mobileRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BRAND = path.join(mobileRoot, "assets/brand");
 const OUT = process.env.OUT_DIR || path.join(BRAND, "dark");
+const LIGHT_OUT = process.env.OUT_DIR ? path.join(process.env.OUT_DIR, "light") : BRAND;
 
 /** colors.dark.backdrop (#26313C) in design-system/tokens.ts, and the teal of decorations. */
 const COLORS = { backdrop: [38, 49, 60], raised: [52, 66, 79], teal: [72, 152, 140] };
+/** The circle of the light drawings. */
+const LIGHT_BACKDROP = [223, 245, 241];
 
 const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 /** The phone in app-update: its screen has the shade of the circle. */
@@ -43,6 +48,29 @@ const PHONE = [
 ];
 /** The common template: a mint circle with a radius of 380.5 px. */
 const circle = (cx = 447.8, cy = 446.5, r = 380.5) => ({ circle: [cx, cy, r] });
+/** ai-unavailable is drawn on black: black is the ground and the circle is new. */
+const ON_BLACK = {
+  name: "ai-unavailable",
+  file: "ai-unavailable.png",
+  ...circle(512, 506, 462),
+  black: 30,
+  // the seams between the laptop, the sleeve and the jumper stay dark
+  keep: [
+    [
+      [643, 577], [662, 590], [650, 700], [662, 745], [600, 800], [672, 808], [672, 842], [640, 846], [634, 916],
+      [624, 916], [608, 850], [536, 806], [536, 786], [614, 740],
+    ],
+  ],
+  // the flat stump under the jumper: along the tail, then along the lower seam of the jumper
+  cut: [
+    [
+      [168, 956], [175, 957.5], [183, 963], [195, 967.5], [210, 970], [228, 971], [246, 969.5], [264, 966], [280, 961.5],
+      [294, 956], [306, 950.5], [312, 952.5], [320, 956], [334, 960], [348, 963], [362, 965], [376, 967], [390, 968.5],
+      [404, 970], [418, 971], [432, 972], [460, 973], [488, 973], [516, 972], [530, 971], [544, 970], [558, 969],
+      [572, 967], [586, 965], [600, 962], [614, 959], [628, 956], [632, 953], [640, 950], [640, 1012], [168, 1012],
+    ],
+  ],
+};
 
 /**
  * circle: centre and radius of the light circle, drawn again in the backdrop colour.
@@ -60,6 +88,12 @@ const circle = (cx = 447.8, cy = 446.5, r = 380.5) => ({ circle: [cx, cy, r] });
  * shapes: drawn on the new ground, under the figure.
  * dim: how light the white and grey things inside `keep` stay (a white basket glares).
  * black: the ground is black up to this value, not light.
+ * light: the copy for the light theme; black inside the figure stays, only `holes` and
+ *   `gaps` are ground.
+ * line: how soft and wide the dark line around the figure is, as in the other light
+ *   drawings. Black took the place of the original one.
+ * ink: outlines of grey scribbles on black and the grey that counts as full ink; on light
+ *   they become dark lines.
  * tones: no ground at all, a pale grey drawing gets dark greys in the same order.
  */
 const JOBS = [
@@ -200,8 +234,23 @@ const JOBS = [
     ],
   },
   { name: "list-empty", tones: { from: [38, 49, 60], by: [58, 61, 64] }, floor: [[270, 789], [720, 789], [720, 850], [270, 850]] },
-  // Drawn on black, so black is the ground and the circle is new.
-  { name: "ai-unavailable", file: "ai-unavailable.png", ...circle(512, 506, 462), black: 30, holes: [[503, 178]] },
+  { ...ON_BLACK, holes: [[503, 178]] },
+  {
+    ...ON_BLACK,
+    light: true,
+    // under the raised arm, then the loops of the squiggles
+    holes: [[319, 423], [556, 122], [519, 160], [503, 178], [220, 239]],
+    gaps: [box(740, 878, 834, 954)],
+    line: 1.1,
+    ink: [
+      { full: 84, points: [[188, 148], [252, 148], [252, 255], [178, 255], [178, 207], [188, 207]] },
+      { full: 84, points: box(366, 134, 398, 185) },
+      { full: 84, points: box(406, 111, 425, 169) },
+      { full: 84, points: box(492, 106, 588, 187) },
+      { full: 84, points: box(519, 76, 593, 96) },
+      { full: 150, points: box(738, 878, 832, 957) },
+    ],
+  },
 ];
 
 function loadPlaywright() {
@@ -353,7 +402,8 @@ async function darken({ url, job, colors }) {
   // Enclosed ground in the circle's own shade, and lone specks left by the old cut-out.
   const gaps = maskOf(job.gaps);
   for (const patch of patches((k) => !ground[k] && groundLike(k))) {
-    const mint = () => (job.circle || job.blob) && Math.hypot(...meanOf(patch).map((v, c) => v - MINT[c])) < 14;
+    const mint = () =>
+      !job.light && (job.circle || job.blob) && Math.hypot(...meanOf(patch).map((v, c) => v - MINT[c])) < 14;
     const gap = patch.length > 2 && patch.filter((k) => gaps[k]).length > patch.length / 2;
     if (gap || (patch.length >= 40 && mint())) for (const k of patch) ground[k] = 1;
   }
@@ -363,6 +413,44 @@ async function darken({ url, job, colors }) {
       ground[k] = 1;
       for (let c = 0; c < 3; c++) flat[k * 3 + c] = job.circle && radiusAt(k) < r ? MINT[c] : 255;
     }
+  }
+
+  // The black line around the figure: the big parts and the crumbs right next to them.
+  const body = new Uint8Array(N);
+  const line = new Float32Array(N);
+  const lineColour = new Float32Array(N * 3);
+  if (job.line) {
+    const softened = () => {
+      const [sharp, sctx] = newCanvas();
+      const image = sctx.createImageData(w, h);
+      for (let k = 0; k < N; k++) image.data[k * 4 + 3] = body[k] * 255;
+      sctx.putImageData(image, 0, 0);
+      const [, bctx] = newCanvas();
+      bctx.filter = `blur(${job.line}px)`;
+      bctx.drawImage(sharp, 0, 0);
+      const a = bctx.getImageData(0, 0, w, h).data;
+      return (k) => a[k * 4 + 3] / 255;
+    };
+    /** The line is a very dark shade of what it goes around: brown, green or grey. */
+    const shade = () => {
+      const [sharp, sctx] = newCanvas();
+      const image = sctx.createImageData(w, h);
+      for (let k = 0; k < N; k++) if (body[k]) image.data.set([flat[k * 3], flat[k * 3 + 1], flat[k * 3 + 2], 255], k * 4);
+      sctx.putImageData(image, 0, 0);
+      const [, bctx] = newCanvas();
+      bctx.filter = "blur(4px)";
+      bctx.drawImage(sharp, 0, 0);
+      return bctx.getImageData(0, 0, w, h).data;
+    };
+    const parts = patches((k) => !ground[k]);
+    const take = (part) => part.forEach((k) => (body[k] = 1));
+    parts.filter((part) => part.length > 60000).forEach(take);
+    const by = softened();
+    parts.filter((part) => !body[part[0]] && part.some((k) => by(k) > 0.02)).forEach(take);
+    const cover = softened();
+    for (let k = 0; k < N; k++) if (ground[k]) line[k] = Math.max(0, Math.min(1, (cover(k) - 0.06) / 0.12));
+    const around = shade();
+    for (let k = 0; k < N * 3; k++) lineColour[k] = 0.22 * around[Math.floor(k / 3) * 4 + (k % 3)];
   }
 
   // 2. Edges. P = a * figure + (1 - a) * ground: the figure's colour is looked up among the
@@ -404,7 +492,7 @@ async function darken({ url, job, colors }) {
   const faint = [];
   for (let k = 0; k < N; k++) {
     const d = dist[k];
-    if (d < 1 || d > 3) continue;
+    if (d < 1 || d > 3 || body[k]) continue;
     const P = colorAt(k);
     let G = null;
     let light = -1;
@@ -544,10 +632,16 @@ async function darken({ url, job, colors }) {
   // 4. Figure.
   const [, fctx] = newCanvas();
   const f = fctx.createImageData(w, h);
+  const ink = maskOf(job.ink, (outline) => outline.full);
   for (let k = 0; k < N; k++) {
-    if (ground[k]) continue;
     const i = k * 4;
     const P = colorAt(k);
+    if (ink[k] && !body[k] && !line[k] && Math.max(...P) - Math.min(...P) < 24) {
+      f.data.set([84, 92, 96, 255 * Math.max(0, Math.min(1, (Math.max(...P) - 14) / (ink[k] - 14)))], i);
+      continue;
+    }
+    if (line[k]) f.data.set([...lineColour.subarray(k * 3, k * 3 + 3), 255 * line[k]], i);
+    if (ground[k]) continue;
     const a = share[k];
     if (a < 0.04) continue;
     let by = 1;
@@ -568,6 +662,7 @@ async function darken({ url, job, colors }) {
 async function main() {
   const { chromium } = loadPlaywright();
   mkdirSync(OUT, { recursive: true });
+  mkdirSync(LIGHT_OUT, { recursive: true });
   const only = process.argv.slice(2);
   const browser = await chromium.launch();
   const page = await browser.newPage();
@@ -577,10 +672,11 @@ async function main() {
     const file = job.file ?? `${job.name}.webp`;
     const src = readFileSync(path.join(BRAND, file));
     const url = `data:image/${path.extname(file).slice(1)};base64,${src.toString("base64")}`;
-    const dataUrl = await page.evaluate(darken, { url, job, colors: COLORS });
+    const colors = job.light ? { ...COLORS, backdrop: LIGHT_BACKDROP } : COLORS;
+    const dataUrl = await page.evaluate(darken, { url, job, colors });
     const out = Buffer.from(dataUrl.split(",")[1], "base64");
-    writeFileSync(path.join(OUT, `${job.name}.webp`), out);
-    console.log(`${job.name}.webp`, src.length, "->", out.length);
+    writeFileSync(path.join(job.light ? LIGHT_OUT : OUT, `${job.name}.webp`), out);
+    console.log(`${job.name}.webp`, job.light ? "light" : "dark", src.length, "->", out.length);
   }
   await browser.close();
 }

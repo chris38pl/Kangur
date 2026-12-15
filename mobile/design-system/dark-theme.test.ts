@@ -98,6 +98,25 @@ describe("theme choice in Profil", () => {
   });
 });
 
+/** A WebP without an alpha channel brings its own ground: a square behind the drawing. */
+function seeThrough(file: string): boolean {
+  const bytes = readFileSync(path.join(MOBILE, file));
+  return bytes.toString("latin1", 12, 16) === "VP8X" && (bytes[20] & 0x10) !== 0;
+}
+
+describe("drawings on their ground", () => {
+  it("shows no square behind a drawing, in either theme", () => {
+    const source = readFileSync(path.join(MOBILE, "design-system/brand-assets.ts"), "utf8");
+    const files = [...source.matchAll(/require\("@\/(assets\/brand\/[^"]+)"\)/g)].map((m) => m[1]);
+    // Three light drawings have white corners: they stand on white in the light theme only.
+    const onWhite = ["kangur-hero", "leave-shopping", "create-list-mascot"].map((n) => `assets/brand/${n}.webp`);
+    assert.deepEqual(
+      files.filter((file) => !file.endsWith(".webp") || !seeThrough(file)).sort(),
+      onWhite.sort(),
+    );
+  });
+});
+
 describe("dark drawings", () => {
   it("has a file for every drawing with a dark twin", () => {
     const source = readFileSync(path.join(MOBILE, "design-system/brand-assets.ts"), "utf8");

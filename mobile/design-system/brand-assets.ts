@@ -9,7 +9,7 @@ export const brandAssets = {
   leaveShopping: require("@/assets/brand/leave-shopping.webp"),
   error: require("@/assets/brand/error.webp"),
   /** AI temporarily unavailable / timeout (ingest, suggest, meal). */
-  aiUnavailable: require("@/assets/brand/ai-unavailable.png"),
+  aiUnavailable: require("@/assets/brand/ai-unavailable.webp"),
   createListMascot: require("@/assets/brand/create-list-mascot.webp"),
   homeHero: require("@/assets/brand/home-hero.webp"),
   listBag: require("@/assets/brand/list-bag.webp"),
