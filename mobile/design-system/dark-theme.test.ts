@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -104,7 +104,26 @@ describe("dark drawings", () => {
     const files = [...source.matchAll(/require\("@\/(assets\/brand\/dark\/[^"]+)"\)/g)].map(
       (m) => m[1],
     );
-    assert.equal(files.length, 18);
+    assert.equal(files.length, 21);
     for (const file of files) assert.ok(existsSync(path.join(MOBILE, file)), file);
+  });
+
+  it("reaches every screen: one that skips useBrandAssets() takes no drawing with a dark twin", () => {
+    const source = readFileSync(path.join(MOBILE, "design-system/brand-assets.ts"), "utf8");
+    const twins = new Set(
+      [...source.matchAll(/(\w+): require\("@\/assets\/brand\/dark\//g)].map((m) => m[1]),
+    );
+    const wrong: string[] = [];
+    for (const dir of ["app", "components", "features"]) {
+      for (const name of readdirSync(path.join(MOBILE, dir), { recursive: true }) as string[]) {
+        if (!name.endsWith(".tsx")) continue;
+        const code = readFileSync(path.join(MOBILE, dir, name), "utf8");
+        if (!/import \{[^}]*\bbrandAssets\b[^}]*\} from "@\/design-system\/brand-assets"/.test(code)) continue;
+        for (const [, key] of code.matchAll(/\bbrandAssets\.(\w+)/g)) {
+          if (twins.has(key)) wrong.push(`${dir}/${name}: ${key}`);
+        }
+      }
+    }
+    assert.deepEqual(wrong, []);
   });
 });

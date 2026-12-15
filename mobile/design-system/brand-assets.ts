@@ -31,9 +31,10 @@ export const brandAssets = {
 } as const;
 
 /**
- * Dark-theme copies of the drawings that sit on a light circle or a white rectangle:
- * the circle takes colors.dark.backdrop and the white edge is gone. Built from the light
- * files by scripts/build-dark-brand-assets.mjs. The rest have no light ground and serve both.
+ * Dark-theme copies of the drawings that have a ground of their own: a light circle takes
+ * colors.dark.backdrop, a white or black square is gone, the pale empty basket gets dark
+ * greys. Built from the light files by scripts/build-dark-brand-assets.mjs. The rest have no
+ * ground and serve both.
  */
 const darkBrandAssets = {
   ...brandAssets,
@@ -41,8 +42,11 @@ const darkBrandAssets = {
   hero: require("@/assets/brand/dark/kangur-hero.webp"),
   leaveShopping: require("@/assets/brand/dark/leave-shopping.webp"),
   error: require("@/assets/brand/dark/error.webp"),
+  aiUnavailable: require("@/assets/brand/dark/ai-unavailable.webp"),
   createListMascot: require("@/assets/brand/dark/create-list-mascot.webp"),
   homeHero: require("@/assets/brand/dark/home-hero.webp"),
+  listEmpty: require("@/assets/brand/dark/list-empty.webp"),
+  workspaceHero: require("@/assets/brand/dark/workspace-hero.webp"),
   premiumUpgrade: require("@/assets/brand/dark/premium-upgrade.webp"),
   premiumActive: require("@/assets/brand/dark/premium-active.webp"),
   deleteList: require("@/assets/brand/dark/delete-list.webp"),
