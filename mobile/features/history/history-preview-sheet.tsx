@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
+import { sheetScrim } from "@/design-system/theme";
 import {
   colors,
   radius,
@@ -78,7 +79,7 @@ export function HistoryPreviewSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.4)",
+            backgroundColor: sheetScrim(scheme),
           }}
         />
 

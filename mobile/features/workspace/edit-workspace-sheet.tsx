@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
+import { sheetScrim } from "@/design-system/theme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 
@@ -94,7 +95,7 @@ export function EditWorkspaceSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(0,0,0,0.4)",
+            backgroundColor: sheetScrim(scheme, "rgba(0,0,0,0.4)"),
           }}
         />
 

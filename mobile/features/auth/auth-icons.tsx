@@ -1,5 +1,8 @@
 import { Image, type ImageStyle, type StyleProp } from "react-native";
 
+import { useColorScheme } from "@/components/useColorScheme";
+import { colors } from "@/design-system/tokens";
+
 type IconProps = {
   size?: number;
   /** Optional tint for monochrome PNGs (e.g. back chevron). */
@@ -36,9 +39,17 @@ function BrandImage({
   );
 }
 
-/** Envelope - white, for primary CTA. */
+/** Envelope - white, for primary CTA (dark ink on the bright mint button in dark). */
 export function MailIcon({ size = 20, style }: IconProps) {
-  return <BrandImage source={mailWhiteSource} size={size} style={style} />;
+  const scheme = useColorScheme();
+  return (
+    <BrandImage
+      source={mailWhiteSource}
+      size={size}
+      color={scheme === "dark" ? colors.dark.onPrimary : undefined}
+      style={style}
+    />
+  );
 }
 
 /** Envelope - teal, for form fields. */
@@ -66,10 +77,12 @@ export function EyeIcon({
   );
 }
 
-/** Back chevron. */
+/** Back chevron. Without a colour: the PNG's own grey, light grey in dark. */
 export function BackIcon({ size = 20, color, style }: IconProps) {
+  const scheme = useColorScheme();
+  const tint = color ?? (scheme === "dark" ? colors.dark.textBody : undefined);
   return (
-    <BrandImage source={backSource} size={size} color={color} style={style} />
+    <BrandImage source={backSource} size={size} color={tint} style={style} />
   );
 }
 
@@ -78,7 +91,15 @@ export function GoogleIcon({ size = 20, style }: IconProps) {
   return <BrandImage source={googleSource} size={size} style={style} />;
 }
 
-/** Apple logo mark. */
+/** Apple logo mark: navy, white in dark (the navy one is invisible there). */
 export function AppleIcon({ size = 20, style }: IconProps) {
-  return <BrandImage source={appleSource} size={size} style={style} />;
+  const scheme = useColorScheme();
+  return (
+    <BrandImage
+      source={appleSource}
+      size={size}
+      color={scheme === "dark" ? colors.dark.text : undefined}
+      style={style}
+    />
+  );
 }

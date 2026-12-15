@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { requireOptionalNativeModule } from "expo";
 import { Platform } from "react-native";
 
 import { Analytics } from "@/lib/analytics";
@@ -31,8 +32,11 @@ export async function recordFinishedTripAndMaybeAskForReview(
       nowMs: Date.now(),
     });
     if (!eligible) return;
-    // Loaded only when needed: a build without the native module (Expo Go)
-    // must not crash at start because of a review prompt.
+    // A build without the native module (an older Kangur DEV, Expo Go) skips the
+    // prompt. Checked before the import: Metro reports a package that throws while
+    // loading as a fatal error (a red screen in dev), so the catch below is too late.
+    if (!requireOptionalNativeModule("ExpoStoreReview")) return;
+    // Loaded only when needed, not at app start.
     const StoreReview = await import("expo-store-review");
     if (!(await StoreReview.isAvailableAsync())) return;
     await AsyncStorage.setItem(LAST_KEY, String(Date.now()));

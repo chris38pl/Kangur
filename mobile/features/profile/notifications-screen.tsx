@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Screen } from "@/components/Screen";
 import { IconBell } from "@/components/tab-bar/tab-icons";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   colors,
   radius,
@@ -73,7 +73,8 @@ function NotificationRow({
         value={value}
         onValueChange={onValueChange}
         trackColor={{ false: theme.border, true: theme.primary }}
-        thumbColor={theme.surface}
+        // Dark: a surface-coloured knob would vanish on the "off" track.
+        thumbColor={scheme === "dark" ? theme.text : theme.surface}
         ios_backgroundColor={theme.border}
         accessibilityLabel={label}
       />
@@ -150,6 +151,7 @@ function SilentModeEmpty({
   onEnable: () => void;
   enabling: boolean;
 }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme() ?? "light";

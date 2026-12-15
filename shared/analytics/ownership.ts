@@ -93,6 +93,7 @@ export const EVENT_OWNERSHIP = {
   push_permission_result: "mobile",
   push_registered: "mobile",
   push_opened: "mobile",
+  app_theme_changed: "mobile",
   notification_preferences_changed: "backend",
   feedback_sent: "backend",
   account_deleted: "backend",

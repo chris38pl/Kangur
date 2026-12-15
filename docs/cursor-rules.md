@@ -30,7 +30,7 @@ Read the PRD, architecture, [roadmap.md](./roadmap.md), and [deploy.md](./deploy
 ## Branding
 
 - Mascot: flat friendly kangaroo; warm orange; pocket / shopping bag motifs.
-- Minimal, premium, flat - use design-system tokens (8px grid, radius scale). Light mode only.
+- Minimal, premium, flat - use design-system tokens (8px grid, radius scale). Light theme by default, dark to choose in Profil: check new UI in both (`colors[scheme]`, `useBrandAssets()`).
 
 ---
 

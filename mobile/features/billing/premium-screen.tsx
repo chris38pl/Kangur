@@ -20,7 +20,7 @@ import { DEFAULT_PREMIUM_PRODUCT } from "@shared/billing";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   brand,
   colors,
@@ -74,8 +74,12 @@ function openStripeCheckoutUrl(
 }
 const TRIAL_BADGE_BG = "#FFF3CD";
 const TRIAL_BADGE_TEXT = "#8A6A1A";
-const FEATURE_ICON_BG = "#E8F8F4";
-const CROWN_CIRCLE_BG = "#E8F8F4";
+/** Pale mint circles and cards; dark: the backdrop tone (owner, 14 XII 2026). */
+const FEATURE_ICON_BG = { light: "#E8F8F4", dark: colors.dark.backdrop } as const;
+const CROWN_CIRCLE_BG = { light: "#E8F8F4", dark: colors.dark.backdrop } as const;
+/** Cancelled subscription card. */
+const CANCELLED_BG = { light: "#FDECEC", dark: "#3B2A31" } as const;
+const CANCELLED_LINE = { light: "#F5C2C2", dark: "#6B3E46" } as const;
 /** Matches Stripe Checkout trial_period_days. */
 const TRIAL_PERIOD_DAYS = 30;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -113,6 +117,7 @@ function formatPeriodEndDate(iso: string, locale: string): string {
 }
 
 function PremiumHeroBadge() {
+  const brandAssets = useBrandAssets();
   return (
     <Image
       source={brandAssets.premiumActive}
@@ -143,7 +148,7 @@ function BenefitCheckRow({ label }: { label: string }) {
           width: 22,
           height: 22,
           borderRadius: 11,
-          backgroundColor: CROWN_CIRCLE_BG,
+          backgroundColor: CROWN_CIRCLE_BG[scheme],
           alignItems: "center",
           justifyContent: "center",
           marginTop: 1,
@@ -249,10 +254,10 @@ function PremiumActiveView({
           <View
             style={{
               width: "100%",
-              backgroundColor: isCancelled ? "#FDECEC" : theme.surface,
+              backgroundColor: isCancelled ? CANCELLED_BG[scheme] : theme.surface,
               borderRadius: radius.xl,
               borderWidth: 1,
-              borderColor: isCancelled ? "#F5C2C2" : theme.border,
+              borderColor: isCancelled ? CANCELLED_LINE[scheme] : theme.border,
               paddingVertical: spacing[5],
               paddingHorizontal: spacing[4],
               alignItems: "center",
@@ -307,7 +312,7 @@ function PremiumActiveView({
                   width: "100%",
                   height: 6,
                   borderRadius: 3,
-                  backgroundColor: isCancelled ? "#F5C2C2" : theme.border,
+                  backgroundColor: isCancelled ? CANCELLED_LINE[scheme] : theme.border,
                   marginTop: spacing[4],
                   overflow: "hidden",
                 }}
@@ -356,7 +361,7 @@ function PremiumActiveView({
             accessibilityRole="button"
             accessibilityLabel={t("billing.manageBillingCta")}
             style={{
-              backgroundColor: brand.primary,
+              backgroundColor: theme.primary,
               borderRadius: radius.full,
               paddingVertical: spacing[4],
               alignItems: "center",
@@ -364,9 +369,9 @@ function PremiumActiveView({
             }}
           >
             {busy ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={theme.onPrimary} />
             ) : (
-              <Text style={{ ...typography.label, color: "#fff", fontSize: 16 }}>
+              <Text style={{ ...typography.label, color: theme.onPrimary, fontSize: 16 }}>
                 {t("billing.manageBillingCta")}
               </Text>
             )}
@@ -393,6 +398,7 @@ function FeatureRow({
   label: string;
   textColor: string;
 }) {
+  const scheme = useColorScheme() ?? "light";
   return (
     <View
       style={{
@@ -406,7 +412,7 @@ function FeatureRow({
           width: 36,
           height: 36,
           borderRadius: radius.full,
-          backgroundColor: FEATURE_ICON_BG,
+          backgroundColor: FEATURE_ICON_BG[scheme],
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -444,12 +450,12 @@ function CheckoutStepIcon({
           width: 28,
           height: 28,
           borderRadius: 14,
-          backgroundColor: brand.primary,
+          backgroundColor: theme.primary,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <Text style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}>✓</Text>
+        <Text style={{ color: theme.onPrimary, fontSize: 14, fontWeight: "700" }}>✓</Text>
       </View>
     );
   }
@@ -461,7 +467,7 @@ function CheckoutStepIcon({
           width: 28,
           height: 28,
           borderRadius: 14,
-          backgroundColor: CROWN_CIRCLE_BG,
+          backgroundColor: CROWN_CIRCLE_BG[scheme],
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -509,6 +515,7 @@ function PremiumCheckoutProgressView({
   onCancel: () => void;
   refreshing?: boolean;
 }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -672,7 +679,7 @@ function PremiumCheckoutProgressView({
             flexDirection: "row",
             alignItems: "flex-start",
             gap: spacing[3],
-            backgroundColor: CROWN_CIRCLE_BG,
+            backgroundColor: CROWN_CIRCLE_BG[scheme],
             borderRadius: radius.xl,
             padding: spacing[4],
           }}
@@ -808,6 +815,7 @@ function PremiumPurchaseView({
   priceLoading: boolean;
   showVerifyingPaymentCta?: boolean;
 }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -873,12 +881,12 @@ function PremiumPurchaseView({
             style={{ width: "100%", gap: spacing[4], marginBottom: spacing[4] }}
           >
             <FeatureRow
-              icon={<ProfileIconShield color={brand.primary} size={18} />}
+              icon={<ProfileIconShield color={theme.primary} size={18} />}
               label={t("billing.featureUnlimitedCredits")}
               textColor={theme.text}
             />
             <FeatureRow
-              icon={<ProfileIconList color={brand.primary} size={18} />}
+              icon={<ProfileIconList color={theme.primary} size={18} />}
               label={t("billing.featureHistoryDepth")}
               textColor={theme.text}
             />
@@ -982,7 +990,7 @@ function PremiumPurchaseView({
                 : t("billing.tryFreeCta")
             }
             style={{
-              backgroundColor: brand.primary,
+              backgroundColor: theme.primary,
               borderRadius: radius.full,
               paddingVertical: spacing[4],
               alignItems: "center",
@@ -997,17 +1005,17 @@ function PremiumPurchaseView({
                   gap: spacing[2],
                 }}
               >
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={theme.onPrimary} />
                 {showVerifyingPaymentCta ? (
                   <Text
-                    style={{ ...typography.label, color: "#fff", fontSize: 16 }}
+                    style={{ ...typography.label, color: theme.onPrimary, fontSize: 16 }}
                   >
                     {t("billing.verifyingPaymentCta")}
                   </Text>
                 ) : null}
               </View>
             ) : (
-              <Text style={{ ...typography.label, color: "#fff", fontSize: 16 }}>
+              <Text style={{ ...typography.label, color: theme.onPrimary, fontSize: 16 }}>
                 {t("billing.tryFreeCta")}
               </Text>
             )}

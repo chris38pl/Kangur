@@ -22,7 +22,7 @@ import {
   SkeletonBone,
 } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { shoppingDensity } from "@/design-system/shopping-density";
 import { LoadingTransition, layoutTransition } from "@/lib/motion";
 import {
@@ -162,6 +162,7 @@ export function ShoppingCategoryScreen({
   listId,
   category: categoryParam,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

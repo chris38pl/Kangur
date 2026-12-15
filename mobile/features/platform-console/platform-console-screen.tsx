@@ -15,7 +15,13 @@ import { z } from "zod";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { colors, radius, spacing, typography } from "@/design-system/tokens";
+import {
+  colors,
+  radius,
+  spacing,
+  typography,
+  type ThemeColors,
+} from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { useMe } from "@/features/auth/useMe";
 import { apiFetch } from "@/lib/api/client";
@@ -209,7 +215,7 @@ function p95Qualitative(
   return t("platformConsole.qualHigh");
 }
 
-function healthColors(level: HealthLevel, theme: (typeof colors)["light"]) {
+function healthColors(level: HealthLevel, theme: ThemeColors) {
   if (level === "healthy") {
     return { accent: theme.success, soft: softTint(theme.success, "26") };
   }

@@ -1,6 +1,12 @@
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import {
+  getSessions,
+  revokeOtherSessions,
+  revokeSession,
+} from "@/features/profile/clerk-sessions";
+
 export type ClerkSessionRow = {
   id: string;
   isCurrent: boolean;
@@ -35,7 +41,6 @@ type SessionLike = {
   id: string;
   lastActiveAt?: Date | string | number | null;
   latestActivity?: ActivityLike | null;
-  revoke: () => Promise<unknown>;
 };
 
 function mapSession(
@@ -75,7 +80,7 @@ export function useClerkSessions() {
     enabled: isLoaded && Boolean(user),
     queryFn: async (): Promise<ClerkSessionRow[]> => {
       if (!user) return [];
-      const sessions = (await user.getSessions()) as SessionLike[];
+      const sessions = await getSessions(user);
       const rows = sessions.map((s) => mapSession(s, sessionId));
       rows.sort((a, b) => {
         if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
@@ -85,6 +90,8 @@ export function useClerkSessions() {
       });
       return rows;
     },
+    // The library has repeated a lost request for over half a minute already.
+    retry: false,
   });
 
   const invalidate = () =>
@@ -98,10 +105,7 @@ export function useClerkSessions() {
       if (targetSessionId === sessionId) {
         throw new Error("Cannot revoke current session");
       }
-      const sessions = (await user.getSessions()) as SessionLike[];
-      const target = sessions.find((s) => s.id === targetSessionId);
-      if (!target) throw new Error("Session not found");
-      await target.revoke();
+      await revokeSession(user, targetSessionId);
     },
     onSuccess: () => {
       void invalidate();
@@ -111,14 +115,7 @@ export function useClerkSessions() {
   const revokeOthers = useMutation({
     mutationFn: async (): Promise<{ ok: number; total: number }> => {
       if (!user) throw new Error("No user");
-      const sessions = (await user.getSessions()) as SessionLike[];
-      const others = sessions.filter((s) => s.id !== sessionId);
-      if (others.length === 0) return { ok: 0, total: 0 };
-      const results = await Promise.allSettled(
-        others.map((s) => s.revoke()),
-      );
-      const ok = results.filter((r) => r.status === "fulfilled").length;
-      return { ok, total: others.length };
+      return revokeOtherSessions(user, sessionId);
     },
     onSuccess: () => {
       void invalidate();
@@ -127,7 +124,7 @@ export function useClerkSessions() {
 
   return {
     sessions: query.data ?? [],
-    isLoading: query.isLoading || !isLoaded,
+    isLoading: query.isPending || !isLoaded,
     isError: query.isError,
     refetch: query.refetch,
     invalidate,

@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brand, colors, shadows, typography } from "@/design-system/tokens";
+import { colors, shadows, typography } from "@/design-system/tokens";
 import { useTourTarget } from "@/features/onboarding/tour-targets";
 
 import {
@@ -154,13 +154,13 @@ export function KangurTabBar({
             width: FAB_SIZE,
             height: FAB_SIZE,
             borderRadius: FAB_SIZE / 2,
-            backgroundColor: brand.primary,
+            backgroundColor: theme.primary,
             alignItems: "center",
             justifyContent: "center",
             ...shadows.fab,
           }}
         >
-          <TabIconPlus color="#fff" size={28} />
+          <TabIconPlus color={theme.onPrimary} size={28} />
         </Pressable>
       </View>
 

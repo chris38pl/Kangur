@@ -1,14 +1,23 @@
 import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { brandAssets } from "@/design-system/brand-assets";
-import { radius, shadows, spacing, typography } from "@/design-system/tokens";
+import { useColorScheme } from "@/components/useColorScheme";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
+import { colors, radius, shadows, spacing, typography } from "@/design-system/tokens";
+
+/** Warm Premium card; dark: a warm dark tone with light text. */
+const CARD = {
+  light: { bg: "#FFF9F2", title: "#A65E2E", body: "#3C4858" },
+  dark: { bg: "#2D2620", title: "#F0B27A", body: colors.dark.textBody },
+} as const;
 
 type Props = {
   onPress?: () => void;
 };
 
 export function PremiumUpgradeBanner({ onPress }: Props) {
+  const brandAssets = useBrandAssets();
+  const card = CARD[useColorScheme() ?? "light"];
   const { t } = useTranslation();
 
   return (
@@ -18,7 +27,7 @@ export function PremiumUpgradeBanner({ onPress }: Props) {
       accessibilityLabel={t("billing.upgradeCta")}
       style={{
         marginTop: spacing[6],
-        backgroundColor: "#FFF9F2",
+        backgroundColor: card.bg,
         borderRadius: radius.xl,
         paddingVertical: spacing[4],
         paddingLeft: spacing[4],
@@ -42,7 +51,7 @@ export function PremiumUpgradeBanner({ onPress }: Props) {
             style={{
               ...typography.headline,
               flex: 1,
-              color: "#A65E2E",
+              color: card.title,
               fontSize: 16,
               lineHeight: 22,
             }}
@@ -53,7 +62,7 @@ export function PremiumUpgradeBanner({ onPress }: Props) {
         <Text
           style={{
             ...typography.caption,
-            color: "#3C4858",
+            color: card.body,
             marginTop: spacing[2],
             lineHeight: 18,
           }}

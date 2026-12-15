@@ -69,6 +69,8 @@ jobs:
         run: pnpm test:push-permission
       - name: What a tapped notification opens
         run: pnpm test:notification-open
+      - name: Account screens do not say "done" when Clerk gave no answer
+        run: pnpm test:clerk-answer
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Invitation and site links, the Space screen, lists from a newer server
@@ -79,7 +81,13 @@ jobs:
         run: pnpm test:list-gone
       - name: Finishing shopping (countdown, open products, who finished)
         run: pnpm test:finish-shopping
+      - name: Store review sheet after shopping, also in a build without it
+        run: pnpm test:review-prompt
       - name: Premium given by hand is not a cancelled plan
         run: pnpm test:premium-active
       - name: Select all and deselect all from previous lists
         run: pnpm test:history-selection
+      - name: Dark theme colours, the theme choice and the dark drawings
+        run: pnpm test:dark-theme
+      - name: A long amount wraps before a plus, never inside "2 szt."
+        run: pnpm test:amount-wrap

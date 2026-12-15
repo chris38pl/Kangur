@@ -86,66 +86,70 @@ function FeedbackRow({
       : null;
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => ({
-        opacity: pressed ? 0.75 : 1,
-        backgroundColor: theme.surface,
-        borderRadius: radius.lg,
-        borderWidth: 1,
-        borderColor: theme.border,
-        padding: spacing[4],
-        gap: spacing[2],
-      })}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: spacing[2],
-        }}
-      >
-        <Text
+    <Pressable onPress={onPress}>
+      {/* The card is a View: a style function on Pressable is lost on phones. */}
+      {({ pressed }) => (
+        <View
           style={{
-            ...typography.caption,
-            fontWeight: "700",
-            color: theme.primary,
+            opacity: pressed ? 0.75 : 1,
+            backgroundColor: theme.surface,
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: theme.border,
+            padding: spacing[4],
+            gap: spacing[2],
           }}
         >
-          {item.type === "BUG"
-            ? t("platformFeedback.typeBug")
-            : t("platformFeedback.typeIdea")}
-        </Text>
-        {item.hasAttachment ? (
-          <Text
-            accessibilityLabel={t("platformFeedback.hasAttachment")}
-            style={{ fontSize: 14 }}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing[2],
+            }}
           >
-            📷
+            <Text
+              style={{
+                ...typography.caption,
+                fontWeight: "700",
+                color: theme.primary,
+              }}
+            >
+              {item.type === "BUG"
+                ? t("platformFeedback.typeBug")
+                : t("platformFeedback.typeIdea")}
+            </Text>
+            {item.hasAttachment ? (
+              <Text
+                accessibilityLabel={t("platformFeedback.hasAttachment")}
+                style={{ fontSize: 14 }}
+              >
+                📷
+              </Text>
+            ) : null}
+            <View style={{ flex: 1 }} />
+            <Text style={{ ...typography.caption, color: theme.textMuted }}>
+              {t(`platformFeedback.statuses.${item.status}`)}
+            </Text>
+          </View>
+          <Text
+            style={{ ...typography.body, fontWeight: "600", color: theme.text }}
+            numberOfLines={2}
+          >
+            {item.title}
           </Text>
-        ) : null}
-        <View style={{ flex: 1 }} />
-        <Text style={{ ...typography.caption, color: theme.textMuted }}>
-          {t(`platformFeedback.statuses.${item.status}`)}
-        </Text>
-      </View>
-      <Text
-        style={{ ...typography.body, fontWeight: "600", color: theme.text }}
-        numberOfLines={2}
-      >
-        {item.title}
-      </Text>
-      <Text
-        style={{ ...typography.caption, color: theme.textMuted }}
-        numberOfLines={1}
-      >
-        {item.user?.email ?? item.userId}
-        {lang ? ` · ${lang.emoji} ${lang.id}` : ` · ${item.language}`}
-        {item.appVersion ? ` · v${item.appVersion}` : ""}
-      </Text>
-      <Text style={{ ...typography.caption, color: theme.textMuted }}>
-        {new Date(item.createdAt).toLocaleString()}
-      </Text>
+          <Text
+            style={{ ...typography.caption, color: theme.textMuted }}
+            numberOfLines={1}
+          >
+            {item.user?.email ?? item.userId}
+            {lang ? ` · ${lang.emoji} ${lang.id}` : ` · ${item.language}`}
+            {item.appVersion ? ` · v${item.appVersion}` : ""}
+          </Text>
+          <Text style={{ ...typography.caption, color: theme.textMuted }}>
+            {new Date(item.createdAt).toLocaleString()}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }

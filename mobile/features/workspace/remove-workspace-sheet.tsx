@@ -2,7 +2,8 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet, type FeedbackSheetProps } from "@/components/feedback-sheet";
-import { brandAssets } from "@/design-system/brand-assets";
+import type { BrandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 
 import type { Workspace } from "./schemas";
 import type {
@@ -34,6 +35,7 @@ type SheetContent = Omit<FeedbackSheetProps, "visible" | "busy">;
 function confirmContent(
   t: TFunction,
   props: Props,
+  brandAssets: BrandAssets,
 ): SheetContent {
   const { workspace, mode } = props;
 
@@ -94,6 +96,7 @@ function failureContent(
   t: TFunction,
   props: Props,
   failure: WorkspaceRemovalFailure,
+  brandAssets: BrandAssets,
 ): SheetContent {
   switch (failure.kind) {
     case "active_subscription": {
@@ -153,9 +156,10 @@ function failureContent(
  */
 export function RemoveWorkspaceSheet(props: Props) {
   const { t } = useTranslation();
+  const brandAssets = useBrandAssets();
   const content = props.failure
-    ? failureContent(t, props, props.failure)
-    : confirmContent(t, props);
+    ? failureContent(t, props, props.failure, brandAssets)
+    : confirmContent(t, props, brandAssets);
 
   return (
     <FeedbackSheet
