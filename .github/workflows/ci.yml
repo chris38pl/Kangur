@@ -73,6 +73,8 @@ jobs:
         run: pnpm test:clerk-answer
       - name: The app does not stay invisible after the start
         run: pnpm test:startup
+      - name: A picture that cannot be opened does not close the app
+        run: pnpm test:photo-crop
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Invitation and site links, the Space screen, lists from a newer server
