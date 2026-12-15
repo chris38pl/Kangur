@@ -13,6 +13,8 @@ import { changePhoto, removePhoto } from "@/features/profile/profile-photo";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const LOCALES = ["pl", "en", "de", "fr", "es", "it", "cs", "ru", "uk", "be"];
 const file = new Blob(["drawing"], { type: "image/png" });
+const NEW_PICTURE = { id: "img_new", publicUrl: "https://img.clerk.com/new" };
+const EMPTY_ANSWER = { id: undefined, publicUrl: null };
 
 /** Clerk for one signed-in person. `network: false` is the phone library offline: no error. */
 function clerkWith({ network }: { network: boolean }) {
@@ -21,9 +23,9 @@ function clerkWith({ network }: { network: boolean }) {
     hasImage,
     async setProfileImage(params: { file: Blob | null }) {
       sent.push(params.file);
-      if (!network) return {};
+      if (!network) return EMPTY_ANSWER;
       clerk.user = person(params.file !== null);
-      return params.file ? { id: "img_new" } : {};
+      return params.file ? NEW_PICTURE : EMPTY_ANSWER;
     },
   });
   const clerk = { user: person(true) };
@@ -35,6 +37,15 @@ describe("changing my picture", () => {
     const { clerk, sent } = clerkWith({ network: true });
     await changePhoto(clerk.user, file);
     assert.deepEqual(sent, [file]);
+  });
+
+  it("works when the answer has only the id or only the address", async () => {
+    for (const answer of [
+      { ...NEW_PICTURE, id: undefined },
+      { ...NEW_PICTURE, publicUrl: null },
+    ]) {
+      await changePhoto({ hasImage: true, setProfileImage: () => Promise.resolve(answer) }, file);
+    }
   });
 
   it("fails without a network, although Clerk's library says nothing", async () => {
