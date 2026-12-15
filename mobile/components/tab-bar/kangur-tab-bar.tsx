@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brand, colors, shadows, typography } from "@/design-system/tokens";
+import { colors, shadows, typography } from "@/design-system/tokens";
 import { useTourTarget } from "@/features/onboarding/tour-targets";
 
 import {

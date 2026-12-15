@@ -2,7 +2,7 @@ import { Pressable, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brand, colors, radius, spacing } from "@/design-system/tokens";
+import { colors, radius, spacing } from "@/design-system/tokens";
 
 export type ItemsSortMode = "category" | "date";
 

@@ -95,6 +95,6 @@ export function usePremiumOfferAfterWin() {
         }, OFFER_DELAY_MS);
       })();
     },
-    [queryClient, show, t],
+    [queryClient, show, t, brandAssets.premiumUpgrade],
   );
 }

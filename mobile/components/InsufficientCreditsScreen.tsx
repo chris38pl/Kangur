@@ -17,7 +17,6 @@ import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
 import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
-  brand,
   colors,
   radius,
   spacing,
