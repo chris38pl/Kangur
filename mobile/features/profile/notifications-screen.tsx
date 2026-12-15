@@ -73,7 +73,8 @@ function NotificationRow({
         value={value}
         onValueChange={onValueChange}
         trackColor={{ false: theme.border, true: theme.primary }}
-        thumbColor={theme.surface}
+        // Dark: a surface-coloured knob would vanish on the "off" track.
+        thumbColor={scheme === "dark" ? theme.text : theme.surface}
         ios_backgroundColor={theme.border}
         accessibilityLabel={label}
       />

@@ -6,7 +6,6 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { sheetScrim } from "@/design-system/theme";
 import {
-  brand,
   colors,
   radius,
   shadows,
@@ -128,12 +127,12 @@ export function LeaveShoppingDialog({ visible, onStay, onLeave }: Props) {
               minHeight: 56,
               borderRadius: radius.full,
               borderWidth: 1.5,
-              borderColor: brand.primary,
+              borderColor: theme.primary,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text style={{ ...typography.label, color: brand.primary }}>
+            <Text style={{ ...typography.label, color: theme.primary }}>
               {t("shoppingMode.exitStay")}
             </Text>
           </Pressable>
@@ -144,7 +143,7 @@ export function LeaveShoppingDialog({ visible, onStay, onLeave }: Props) {
               marginTop: spacing[3],
               minHeight: 56,
               borderRadius: radius.full,
-              backgroundColor: brand.primary,
+              backgroundColor: theme.primary,
               alignItems: "center",
               justifyContent: "center",
             }}

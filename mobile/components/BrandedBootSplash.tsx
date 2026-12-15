@@ -12,8 +12,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { useColorScheme } from "@/components/useColorScheme";
 import { brandAssets } from "@/design-system/brand-assets";
-import { brand } from "@/design-system/tokens";
+import { colors } from "@/design-system/tokens";
 
 const ENTER_DELAY_MS = 100;
 const ENTER_DURATION_MS = 400;
@@ -32,10 +33,12 @@ type Props = {
 };
 
 /**
- * Cold-start brand splash: white canvas + mascot over an expanding mint circle.
+ * Cold-start brand splash: page background + mascot over an expanding circle.
+ * The system's own splash before it stays white: it cannot know the choice made in the app.
  * Ignores SafeArea - optically centered on the physical screen.
  */
 export function BrandedBootSplash({ exiting, onExitComplete }: Props) {
+  const theme = colors[useColorScheme() ?? "light"];
   const mascotSize = MASCOT_SIZE_PX;
   const circleSize = Math.round(mascotSize * CIRCLE_SIZE_RATIO);
 
@@ -69,7 +72,7 @@ export function BrandedBootSplash({ exiting, onExitComplete }: Props) {
       ),
     );
 
-    // Soft mint disc grows under the mascot, then breathes while boot waits.
+    // Soft disc grows under the mascot, then breathes while boot waits.
     circleOpacity.value = withDelay(
       ENTER_DELAY_MS,
       withTiming(1, { duration: ENTER_DURATION_MS, easing: cubicOut }),
@@ -128,7 +131,12 @@ export function BrandedBootSplash({ exiting, onExitComplete }: Props) {
 
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, styles.root, rootStyle]}
+      style={[
+        StyleSheet.absoluteFill,
+        styles.root,
+        { backgroundColor: theme.bg },
+        rootStyle,
+      ]}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -141,6 +149,7 @@ export function BrandedBootSplash({ exiting, onExitComplete }: Props) {
               width: circleSize,
               height: circleSize,
               borderRadius: circleSize / 2,
+              backgroundColor: theme.backdrop,
             },
             circleStyle,
           ]}
@@ -161,7 +170,6 @@ export function BrandedBootSplash({ exiting, onExitComplete }: Props) {
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 1000,
@@ -172,7 +180,6 @@ const styles = StyleSheet.create({
   },
   circle: {
     position: "absolute",
-    backgroundColor: brand.accent,
   },
   mascot: {
     zIndex: 1,
