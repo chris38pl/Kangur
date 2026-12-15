@@ -186,6 +186,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           backgroundColor: "#FFFFFF",
         },
       ],
+      // Android: the strip with the system buttons follows the theme picked in the app.
+      "./plugins/with-navigation-bar-theme",
       [
         "expo-localization",
         // iOS only: writes CFBundleLocalizations. Android per-app language
