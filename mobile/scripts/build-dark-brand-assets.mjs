@@ -39,7 +39,8 @@ const BACKDROP = [38, 49, 60];
  *   at least this many pixels inside the drawing (gaps between a leg and a cart).
  * keepWhite: pure white inside the drawing stays (the heart badge).
  * seeThrough: alpha of a see-through circle, made solid. shadowFrom: where the floor
- *   shadow starts, as a share of the height.
+ *   shadow starts, as a share of the height; shadowRimFrom: a few rows higher, where only
+ *   the shadow's see-through upper edge counts (the opaque glow around the figure stays).
  */
 const JOBS = [
   ...[
@@ -58,7 +59,7 @@ const JOBS = [
     "kangur-icon",
   ].map((name) => ({ name, match: "cool" })),
   { name: "notifications-empty", match: "mint" },
-  { name: "home-hero", match: "cool", seeThrough: 174, shadowFrom: 0.93 },
+  { name: "home-hero", match: "cool", seeThrough: 174, shadowFrom: 0.93, shadowRimFrom: 0.92 },
   { name: "create-list-mascot", match: "cool", white: true },
   { name: "kangur-hero", match: "cool", white: true, whiteMin: 228, whiteHoles: 400 },
   { name: "leave-shopping", match: "cool", white: true, keepWhite: true },
@@ -150,16 +151,20 @@ async function darken({ url, job, backdrop }) {
     }
   }
 
-  // 2. Floor shadow: neutral grey below the figure becomes black, as dense as it was dark.
+  // 2. Floor shadow: grey below the figure becomes black, as dense as it was dark. The
+  //    shadow is a cool grey with a hint of green; a tinted pixel counts only when it is
+  //    darker than the light mint circle, and warm light pixels (the paper bag) stay.
   if (job.shadowFrom) {
-    for (let y = Math.floor(h * job.shadowFrom); y < h; y++) {
+    const body = Math.floor(h * job.shadowFrom);
+    for (let y = Math.floor(h * (job.shadowRimFrom ?? job.shadowFrom)); y < h; y++) {
       for (let x = 0; x < w; x++) {
         const k = y * w + x;
         const i = k * 4;
-        if (d[i + 3] < 8) continue;
+        if (d[i + 3] < 8 || (y < body && d[i + 3] >= 250)) continue;
         const mx = Math.max(d[i], d[i + 1], d[i + 2]);
         const mn = Math.min(d[i], d[i + 1], d[i + 2]);
-        if (mx - mn > 10 || mn < 60) continue;
+        if (mx - mn > 24 || mn < 60 || d[i + 2] < d[i] - 4) continue;
+        if (mx - mn > 10 && lum(d, i) > 215) continue;
         shadow[k] = 1;
         d[i + 3] = Math.round((255 - lum(d, i)) * 0.85 * (d[i + 3] / 255));
         d[i] = 0;
@@ -240,6 +245,35 @@ async function darken({ url, job, backdrop }) {
     d[i + 1] = T[1] + t;
     d[i + 2] = T[2] + t;
     if (job.seeThrough) d[i + 3] = Math.min(255, Math.round((d[i + 3] * 255) / job.seeThrough));
+  }
+
+  // Shadow edge: the figure's outline where it met the old light floor gives up the white
+  // it was blended with (colour to alpha), so no light line stays under the bag or hem.
+  if (job.shadowFrom) {
+    for (let pass = 0; pass < 2; pass++) {
+      const copy = new Uint8ClampedArray(d);
+      const ring = [];
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const k = y * w + x;
+          if (fill[k] || shadow[k]) continue;
+          const i = k * 4;
+          if (copy[i + 3] < 8) continue;
+          if (!N4.some(([dx, dy]) => shadow[(y + dy) * w + x + dx])) continue;
+          const mn = Math.min(copy[i], copy[i + 1], copy[i + 2]);
+          if (mn < (pass === 0 ? 150 : 190)) continue;
+          const a = Math.max(255 - copy[i], 255 - copy[i + 1], 255 - copy[i + 2]) / 255;
+          ring.push(k);
+          if (a <= 0.02) {
+            d[i + 3] = 0;
+            continue;
+          }
+          for (let c = 0; c < 3; c++) d[i + c] = Math.round((copy[i + c] - (1 - a) * 255) / a);
+          d[i + 3] = Math.round(copy[i + 3] * a);
+        }
+      }
+      for (const k of ring) shadow[k] = 1;
+    }
   }
 
   // 4a. White rectangle edges: removed white next to the new ground becomes its soft rim;
