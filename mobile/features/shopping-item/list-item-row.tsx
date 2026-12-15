@@ -6,6 +6,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import type { ShoppingItem } from "@/features/shopping-item/schemas";
 
+import { amountForWrapping } from "./amount-wrap";
 import { categoryBadgePalette } from "./category-badge-colors";
 
 type Props = {
@@ -153,16 +154,41 @@ export function ListItemRow({
       </View>
 
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text
-          numberOfLines={2}
+        {/* The name keeps its full width. The amount stays beside it only when
+            both fit; a long amount ("2 szt. + 4 szt. + 6 szt.") takes its own
+            line under the name instead of squeezing it. */}
+        <View
           style={{
-            ...typography.headline,
-            color: dimmed ? theme.textMuted : theme.text,
-            textDecorationLine: bought ? "line-through" : "none",
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "center",
+            columnGap: spacing[3],
           }}
         >
-          {item.name}
-        </Text>
+          <Text
+            numberOfLines={2}
+            style={{
+              ...typography.headline,
+              flexGrow: 1,
+              flexShrink: 1,
+              color: dimmed ? theme.textMuted : theme.text,
+              textDecorationLine: bought ? "line-through" : "none",
+            }}
+          >
+            {item.name}
+          </Text>
+          {item.amount ? (
+            <Text
+              style={{
+                ...typography.caption,
+                flexShrink: 1,
+                color: theme.textMuted,
+              }}
+            >
+              {amountForWrapping(item.amount)}
+            </Text>
+          ) : null}
+        </View>
         {item.note ? (
           <Text
             numberOfLines={2}
@@ -176,18 +202,6 @@ export function ListItemRow({
           </Text>
         ) : null}
       </View>
-
-      {item.amount ? (
-        <Text
-          style={{
-            ...typography.caption,
-            color: theme.textMuted,
-            flexShrink: 0,
-          }}
-        >
-          {item.amount}
-        </Text>
-      ) : null}
 
       <View
         style={{
