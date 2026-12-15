@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { presentMembers } from "./presentMembers";
 import type { WorkspaceMemberDTO } from "./schemas";
 
+/** Also for the invitation preview, so no picture here. */
 export const MEMBER_USER_SELECT = {
   id: true,
   email: true,
@@ -23,7 +24,7 @@ export async function listWorkspaceMembers(
 
   const rows = await prisma.workspaceMember.findMany({
     where: { workspaceId },
-    include: { user: { select: MEMBER_USER_SELECT } },
+    include: { user: { select: { ...MEMBER_USER_SELECT, photoUrl: true } } },
   });
 
   return presentMembers(rows, {

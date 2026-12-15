@@ -485,6 +485,8 @@ Workspace membership, invitations, and billing identity **must not** branch on O
 
 Apple Private Relay (`@privaterelay.appleid.com`) is a normal primary email. There are **no** product exceptions for Apple, Google, or relay addresses. Account linking (Profile → login methods) attaches providers to the same Clerk user; it must not create a second DB `User` row.
 
+Profile picture (since 2026-12, app 1.0.11): the file stays in Clerk, `User.photoUrl` is only its address and is null when Clerk holds no picture (`hasImage`). Clerk is asked in two places only (`lib/photos/profilePhoto.ts`): `GET /api/v1/me`, after the answer went out and at most every 6 hours per person (`User.photoCheckedAt`), and `POST /api/v1/me/photo/sync`, which the app calls right after a person changed or removed the picture. `GET /api/v1/workspaces/{workspaceId}/members` returns it as `photoUrl` to the people in the space; the invitation preview never does.
+
 Roles: workspace `owner` / `admin` / `member` - invites & billing: owner + admin.
 
 Platform: `User.platformRole` (`USER` | `ADMIN`). Platform Console, Workspace browser, and `/api/v1/platform/*` require `ADMIN` via `requirePlatformAdmin` - hiding menu items is not authorization. Platform admins may also pass `authorize` / `authorizeList` for any workspace via a synthetic owner membership (not stored in `WorkspaceMember`).

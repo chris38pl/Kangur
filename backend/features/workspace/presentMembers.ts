@@ -28,6 +28,12 @@ export type MemberRow = {
   };
 };
 
+/**
+ * A member as the other members see them. The picture is only here: someone who just looks at
+ * an invitation is not in the space yet and gets names alone (previewInvitation.ts).
+ */
+export type MemberWithPhotoRow = MemberRow & { user: { photoUrl: string | null } };
+
 const ROLE_RANK: Record<WorkspaceRole, number> = { owner: 0, admin: 1, member: 2 };
 
 /** owner → admin → member, then by the day they joined. */
@@ -55,7 +61,7 @@ export function memberLabels(rows: readonly MemberRow[], words: NameWords): Map<
 }
 
 export function presentMembers(
-  rows: readonly MemberRow[],
+  rows: readonly MemberWithPhotoRow[],
   ctx: { words: NameWords; client: ClientVersion },
 ): WorkspaceMemberDTO[] {
   const labels = memberLabels(rows, ctx.words);
@@ -67,6 +73,7 @@ export function presentMembers(
     email: isPrivateRelayEmail(row.user.email) ? hiddenEmail : row.user.email,
     displayName: labels.get(row.userId) ?? ctx.words.fallback,
     hasName: resolveDisplayName(row.user) !== null,
+    photoUrl: row.user.photoUrl,
     role: row.role,
     joinedAt: row.joinedAt.toISOString(),
   }));

@@ -484,7 +484,9 @@ Brak root `package.json` / pnpm workspace / `packages/`.
 **Modele:**  
 `User`, `Workspace`, `WorkspaceMember`, `Invitation`, `WorkspaceSettings`, `Subscription`, `BillingPurchase`, `BillingEvent`, `AIUsage`, `AiCreditHold`, `ShoppingList` (`preferredForAi`, `categoryOrder`, …), `ShoppingItem`, `ShoppingEvent`, **`AiProposalRun`** (docs czasem mówią `AiIngestRun` — **błędna nazwa**), `Notification`, `UserNotificationPreferences`, `PushDevice`, `ShoppingSession`, `Feedback`, `UserActivityDay`, `PremiumGrant`.
 
-**Profile PII:** UI profilu w Clerk; DB User: `clerkId`, `email`, `locale`, `platformRole`.
+**Profile PII:** UI profilu w Clerk; DB User: `clerkId`, `email`, `locale`, `platformRole`, imię (`displayName`, `displayNameSource`, `lastNameInitial`) i adres zdjęcia profilowego (`photoUrl`, `photoCheckedAt`).
+
+**Zdjęcie profilowe (XII 2026, aplikacja 1.0.11):** plik leży tylko w Clerk (w UploadThing są wyłącznie zdjęcia ze zgłoszeń), a `User.photoUrl` to jego adres, pusty, gdy Clerk nie ma zdjęcia (`hasImage`). `GET /api/v1/me` pyta Clerk najwyżej co 6 godzin na osobę i dopiero po wysłaniu odpowiedzi, a aplikacja po zmianie albo usunięciu zdjęcia (Profil › Dane konta) woła `POST /api/v1/me/photo/sync` (`lib/photos/profilePhoto.ts`). Zdjęcie widzą osoby z tych samych przestrzeni (`WorkspaceMemberDTO.photoUrl`), nie widzi go ktoś, kto dopiero ogląda zaproszenie. Aplikacja pobiera obrazek w rozmiarze kółka (`features/workspace/member-photo.ts`) i pokazuje literę, gdy się nie wczyta.
 
 **Panel admina (od XII 2026):** `User.accountTag` (regular, own, test, store_review; kto i kiedy zmienił), „ostatnio w aplikacji” `User.lastSeenAt`, `lastSeenPlatform`, `lastSeenAppVersion` (zapis w `requireUser` najwyżej co 2 minuty, `lib/auth/lastSeen.ts`, bez zmiany `updatedAt`), `UserActivityDay` (osoba i dzień użycia, Europe/Warsaw), `PremiumGrant` (ręczne Premium: kto, kiedy, notatka, do kiedy, odebranie). O Premium nadal decyduje `Subscription`; ręczne nie ma `activePurchaseId`.
 

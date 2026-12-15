@@ -350,6 +350,7 @@ export default function WorkspaceScreen() {
         <WorkspaceMembersList
           workspaceId={activeWorkspace.id}
           members={membersQuery.data ?? []}
+          refreshedAt={membersQuery.dataUpdatedAt}
           currentUserId={meQuery.data?.id ?? null}
           actorRole={activeWorkspace.role}
           loading={membersQuery.isPending}

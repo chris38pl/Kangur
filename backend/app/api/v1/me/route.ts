@@ -1,7 +1,8 @@
 import type { User } from "@prisma/client";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { presentMe } from "@/features/auth/presentMe";
+import { profilePhotoDeps } from "@/features/auth/profilePhotoDeps";
 import { providerNameDeps } from "@/features/auth/providerNameDeps";
 import { UpdateMeBodySchema } from "@/features/auth/schemas";
 import { accountFileKeys, deleteAccountFiles } from "@/features/auth/accountFiles";
@@ -11,6 +12,7 @@ import { verifyClerkBearer } from "@/lib/auth/clerk";
 import { requireUser } from "@/lib/auth/requireUser";
 import { checkDisplayName } from "@/lib/names/displayName";
 import { fillNameFromProvider } from "@/lib/names/providerName";
+import { isPhotoCheckDue, refreshProfilePhoto } from "@/lib/photos/profilePhoto";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
@@ -23,6 +25,10 @@ export async function GET(request: Request) {
     const current = filled
       ? await prisma.user.findUniqueOrThrow({ where: { id: user.id } })
       : user;
+    // The picture others see comes from Clerk too, but the app does not wait for it.
+    if (isPhotoCheckDue(user.photoCheckedAt, Date.now())) {
+      after(() => refreshProfilePhoto(user, profilePhotoDeps));
+    }
     return NextResponse.json(presentMe(current));
   } catch (error) {
     if (error instanceof ApiError) {

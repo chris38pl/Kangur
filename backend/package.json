@@ -19,7 +19,7 @@
     "test:admin": "tsx --test lib/admin/*.test.ts",
     "test:analytics": "tsx --test lib/billing/billingAnalytics.test.ts",
     "test:analytics:db": "tsx --test tests/analytics/productEvents.db.test.ts",
-    "test:invites": "tsx --test lib/names/*.test.ts lib/clientVersion.test.ts features/workspace/invitationAccess.test.ts features/notifications/notificationText.test.ts tests/contract/*.test.ts",
+    "test:invites": "tsx --test lib/names/*.test.ts lib/photos/*.test.ts lib/clientVersion.test.ts features/workspace/invitationAccess.test.ts features/notifications/notificationText.test.ts tests/contract/*.test.ts",
     "test:invites:db": "tsx --test features/workspace/invitations.db.test.ts",
     "names:backfill": "tsx scripts/backfill-display-names.ts",
     "test:marketing": "tsx --test lib/marketing/*.test.ts lib/marketing/aisles/*.test.ts lib/marketing/lists/*.test.ts lib/marketing/qr/*.test.ts",
