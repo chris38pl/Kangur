@@ -21,7 +21,7 @@ export function PrivacyContent({ locale }: Props) {
     return (
       <article className="mkt-legal">
         <h1>Polityka prywatności</h1>
-        <p className="mkt-meta">Ostatnia aktualizacja: 8 grudnia 2026</p>
+        <p className="mkt-meta">Ostatnia aktualizacja: 15 grudnia 2026</p>
 
         <p>
           Niniejsza polityka opisuje, jak Kangur („my”, „aplikacja”) przetwarza
@@ -103,11 +103,12 @@ export function PrivacyContent({ locale }: Props) {
         <h2>4. Udostępnianie</h2>
         <p>
           Dane mogą być przetwarzane przez zaufanych dostawców wyłącznie w
-          zakresie niezbędnym do działania aplikacji: Clerk (logowanie), Neon
-          (baza danych), Vercel (hosting i licznik odwiedzin strony), Google Play i App Store (płatności),
-          OpenAI (funkcje AI), PostHog (statystyki), Sentry (błędy), Expo
-          (powiadomienia), UploadThing (zdjęcie w profilu i załączniki do
-          zgłoszeń), Resend (e-mail). Nie sprzedajemy Twoich danych osobowych.
+          zakresie niezbędnym do działania aplikacji: Clerk (logowanie i zdjęcie
+          w profilu), Neon (baza danych), Vercel (hosting i licznik odwiedzin
+          strony), Google Play i App Store (płatności), OpenAI (funkcje AI),
+          PostHog (statystyki), Sentry (błędy), Expo (powiadomienia),
+          UploadThing (załączniki do zgłoszeń), Resend (e-mail). Nie sprzedajemy
+          Twoich danych osobowych.
         </p>
         <p>
           Niektórzy dostawcy mogą przetwarzać dane poza Europejskim Obszarem
@@ -175,7 +176,7 @@ export function PrivacyContent({ locale }: Props) {
     <article className="mkt-legal" lang={locale === lang ? undefined : lang}>
       <h1>Privacy Policy</h1>
       <p className="mkt-meta">
-        Last updated: 8 December 2026
+        Last updated: 15 December 2026
         {locale !== "en" ? <> · English</> : null}
       </p>
 
@@ -258,12 +259,11 @@ export function PrivacyContent({ locale }: Props) {
       <h2>4. Sharing</h2>
       <p>
         Data may be processed by trusted providers only as needed to run the
-        app: Clerk (sign-in), Neon (database), Vercel (hosting and website visit
-        counts), Google Play and
-        the App Store (payments), OpenAI (AI features), PostHog (statistics),
-        Sentry (errors), Expo (notifications), UploadThing (profile picture and
-        attachments to reports), Resend (email). We do not sell your personal
-        data.
+        app: Clerk (sign-in and profile picture), Neon (database), Vercel
+        (hosting and website visit counts), Google Play and the App Store
+        (payments), OpenAI (AI features), PostHog (statistics), Sentry (errors),
+        Expo (notifications), UploadThing (attachments to reports), Resend
+        (email). We do not sell your personal data.
       </p>
       <p>
         Some providers may process data outside the European Economic Area. In
