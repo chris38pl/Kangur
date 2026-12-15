@@ -1005,7 +1005,6 @@
       "thisDevice": "To urządzenie",
       "unknownDevice": "Urządzenie",
       "unknownLocation": "Nieznana lokalizacja",
-      "empty": "Brak aktywnych sesji.",
       "revokeOthers": "Wyloguj z pozostałych urządzeń",
       "revokeOthersTitle": "Wylogować z innych urządzeń?",
       "revokeOthersBody": "Pozostałe sesje zostaną zakończone. To urządzenie pozostanie zalogowane.",
@@ -1116,7 +1115,7 @@
       "AUTH_REQUIRED": "Wymagane logowanie.",
       "INVALID_TOKEN": "Sesja nieprawidłowa. Zaloguj się ponownie.",
       "TOKEN_EXPIRED": "Sesja wygasła. Zaloguj się ponownie.",
-      "NETWORK_ERROR": "Błąd sieci. Sprawdź URL API i połączenie.",
+      "NETWORK_ERROR": "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
       "UNKNOWN": "Coś poszło nie tak.",
       "clerk": {
         "form_password_incorrect": "Nieprawidłowe hasło.",

@@ -955,7 +955,6 @@
       "thisDevice": "This device",
       "unknownDevice": "Device",
       "unknownLocation": "Unknown location",
-      "empty": "No active sessions.",
       "revokeOthers": "Sign out of other devices",
       "revokeOthersTitle": "Sign out of other devices?",
       "revokeOthersBody": "Other sessions will end. This device stays signed in.",
@@ -1066,7 +1065,7 @@
       "AUTH_REQUIRED": "Authentication required.",
       "INVALID_TOKEN": "Session invalid. Sign in again.",
       "TOKEN_EXPIRED": "Session expired. Sign in again.",
-      "NETWORK_ERROR": "Network error. Check API URL and connection.",
+      "NETWORK_ERROR": "No connection. Check your internet and try again.",
       "UNKNOWN": "Something went wrong.",
       "clerk": {
         "form_password_incorrect": "Incorrect password.",

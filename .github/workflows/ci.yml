@@ -69,6 +69,8 @@ jobs:
         run: pnpm test:push-permission
       - name: What a tapped notification opens
         run: pnpm test:notification-open
+      - name: Account screens do not say "done" when Clerk gave no answer
+        run: pnpm test:clerk-answer
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Invitation and site links, the Space screen, lists from a newer server
