@@ -3,14 +3,15 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { colors, radius, shadows, spacing } from "@/design-system/tokens";
+import { brand, colors, radius, shadows, spacing } from "@/design-system/tokens";
 
 import { AutoFinish, useAutoFinishCountdown } from "./auto-finish";
 import { countdownShare, secondsLeft } from "./finish-trip-logic";
 
 /** Dark green for text on white, as on the "Nie było" card (the app is light-only). */
-const ACTION_TEXT = "#1E7F6E";
-const BORDER = "#BFE9DF";
+/** Each colour with its dark-theme twin. */
+const ACTION_TEXT = { light: "#1E7F6E", dark: brand.primaryLight } as const;
+const BORDER = { light: "#BFE9DF", dark: "#2F5E55" } as const;
 
 /**
  * The last product was ticked, so the trip ends by itself after a short countdown
@@ -44,7 +45,7 @@ export function AutoFinishBanner({ listId }: { listId: string }) {
           backgroundColor: theme.surface,
           borderRadius: radius.xl,
           borderWidth: 1.5,
-          borderColor: BORDER,
+          borderColor: BORDER[scheme],
           overflow: "hidden",
           ...shadows.fab,
         }}
@@ -131,7 +132,7 @@ export function AutoFinishBanner({ listId }: { listId: string }) {
             }}
           >
             <Text
-              style={{ fontSize: 14.5, fontWeight: "600", color: ACTION_TEXT }}
+              style={{ fontSize: 14.5, fontWeight: "600", color: ACTION_TEXT[scheme] }}
             >
               {t("shoppingMode.autoFinishUndo")}
             </Text>

@@ -3,10 +3,11 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { colors, radius, spacing, typography } from "@/design-system/tokens";
+import { brand, colors, radius, spacing, typography } from "@/design-system/tokens";
 
 /** Dark green for text on white, as on the "Nie było" card (the app is light-only). */
-const ACTION_TEXT = "#1E7F6E";
+/** Dark-theme twin: the bright mint (the dark green reads 3:1 on dark). */
+const ACTION_TEXT = { light: "#1E7F6E", dark: brand.primaryLight } as const;
 
 /** Height of the bar without the safe area: the FAB and the sync line sit above it. */
 export const FINISH_BAR_HEIGHT = 72;
@@ -75,7 +76,7 @@ export function FinishShoppingBar({ openCount, onPress }: Props) {
         <Text
           style={{
             ...typography.label,
-            color: ACTION_TEXT,
+            color: ACTION_TEXT[scheme],
           }}
         >
           {t("shoppingMode.finishShopping")}
