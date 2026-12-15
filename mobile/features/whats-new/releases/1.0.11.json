@@ -1,0 +1,53 @@
+{
+  "version": "1.0.11",
+  "releaseDate": "2026-12-17",
+  "highlight": true,
+  "title": {
+    "pl": "Ciemny motyw i prostsze zakupy",
+    "en": "Dark theme and simpler shopping"
+  },
+  "changes": [
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Ciemny motyw. Włączysz go w Profil › Motyw aplikacji.",
+        "en": "Dark theme. Turn it on in Profile › App theme."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Zakupy kończą się same, gdy odhaczysz wszystko. Zakończysz je też, gdy coś zostało.",
+        "en": "Shopping finishes by itself once everything is ticked. You can also finish with items left."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "Czego nie było w sklepie, dodasz jednym dotknięciem do nowej listy.",
+        "en": "Add what the shop did not have to a new list with one tap."
+      }
+    },
+    {
+      "type": "feature",
+      "text": {
+        "pl": "W zakładce Przestrzeń widać zdjęcia domowników.",
+        "en": "The Spaces tab shows your household’s photos."
+      }
+    },
+    {
+      "type": "improvement",
+      "text": {
+        "pl": "Produkty z poprzednich list zaznaczysz lub odznaczysz wszystkie naraz.",
+        "en": "Select or deselect all products from previous lists at once."
+      }
+    },
+    {
+      "type": "fix",
+      "text": {
+        "pl": "Długa ilość nie ucina już nazwy produktu, a powiadomienia otwierają właściwe miejsce.",
+        "en": "A long amount no longer cuts the product name, and notifications open the right place."
+      }
+    }
+  ]
+}
