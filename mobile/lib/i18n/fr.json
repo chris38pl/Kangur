@@ -955,7 +955,6 @@
       "thisDevice": "Cet appareil",
       "unknownDevice": "Appareil",
       "unknownLocation": "Emplacement inconnu",
-      "empty": "Aucune session active.",
       "revokeOthers": "Se déconnecter des autres appareils",
       "revokeOthersTitle": "Se déconnecter des autres appareils ?",
       "revokeOthersBody": "Les autres sessions seront terminées. Cet appareil restera connecté.",
@@ -1066,7 +1065,7 @@
       "AUTH_REQUIRED": "Authentification requise.",
       "INVALID_TOKEN": "Session invalide. Reconnectez-vous.",
       "TOKEN_EXPIRED": "Session expirée. Reconnectez-vous.",
-      "NETWORK_ERROR": "Erreur réseau. Vérifiez l'URL de l'API et la connexion.",
+      "NETWORK_ERROR": "Pas de connexion. Vérifiez votre accès à internet et réessayez.",
       "UNKNOWN": "Une erreur s'est produite.",
       "clerk": {
         "form_password_incorrect": "Mot de passe incorrect.",

@@ -955,7 +955,6 @@
       "thisDevice": "Dieses Gerät",
       "unknownDevice": "Gerät",
       "unknownLocation": "Unbekannter Standort",
-      "empty": "Keine aktiven Sitzungen.",
       "revokeOthers": "Auf anderen Geräten abmelden",
       "revokeOthersTitle": "Auf anderen Geräten abmelden?",
       "revokeOthersBody": "Andere Sitzungen werden beendet. Dieses Gerät bleibt angemeldet.",
@@ -1066,7 +1065,7 @@
       "AUTH_REQUIRED": "Authentifizierung erforderlich.",
       "INVALID_TOKEN": "Sitzung ungültig. Bitte erneut anmelden.",
       "TOKEN_EXPIRED": "Sitzung abgelaufen. Bitte erneut anmelden.",
-      "NETWORK_ERROR": "Netzwerkfehler. API-URL und Verbindung prüfen.",
+      "NETWORK_ERROR": "Keine Verbindung. Prüfe dein Internet und versuche es erneut.",
       "UNKNOWN": "Etwas ist schiefgelaufen.",
       "clerk": {
         "form_password_incorrect": "Falsches Passwort.",
