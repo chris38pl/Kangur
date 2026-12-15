@@ -2,7 +2,7 @@ import { Image, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, spacing, typography } from "@/design-system/tokens";
 
 type Props = {
@@ -17,6 +17,7 @@ type Props = {
  * invitation is saved either way, but "sent" is said only when the e-mail really went out.
  */
 export function InviteSentBody({ email, resent = false, delivered = true }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

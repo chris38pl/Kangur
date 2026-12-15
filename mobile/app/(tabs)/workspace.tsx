@@ -16,7 +16,6 @@ import { useTranslation } from "react-i18next";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { useMe } from "@/features/auth/useMe";
@@ -51,6 +50,7 @@ import { WorkspaceInviteSection } from "@/features/workspace/workspace-invite-se
 import { WorkspaceMembersList } from "@/features/workspace/workspace-members-list";
 import { WorkspaceSummaryCard } from "@/features/workspace/workspace-summary-card";
 import { WorkspaceSwitcher } from "@/features/workspace/workspace-switcher";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 import { useTabBarClearance } from "@/hooks/useSafeAreaLayout";
 import { goRoot, showRootBackToast } from "@/lib/navigation";
@@ -61,6 +61,7 @@ type RemovalTarget = {
 };
 
 export default function WorkspaceScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const router = useRouter();
   const scheme = useColorScheme() ?? "light";
@@ -206,7 +207,7 @@ export default function WorkspaceScreen() {
               alignItems: "center",
             }}
           >
-            <Text style={{ ...typography.label, color: "#fff" }}>
+            <Text style={{ ...typography.label, color: theme.onPrimary }}>
               {t("auth.retry")}
             </Text>
           </Pressable>

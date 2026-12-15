@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet } from "@/components/feedback-sheet";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 
 type Props = {
   visible: boolean;
@@ -22,6 +22,7 @@ export function RevokeInviteSheet({
   onCancel,
   onConfirm,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
 
   return (

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 
 import { useAppResult } from "@/components/AppResultProvider";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { BillingService } from "@/features/billing/billing-service";
 import {
   shouldOfferPremiumAfterWin,
@@ -26,6 +26,7 @@ const OFFER_DELAY_MS = 1500;
  * gets products onto a list with AI, it offers the Premium trial once.
  */
 export function usePremiumOfferAfterWin() {
+  const brandAssets = useBrandAssets();
   const { show, visible } = useAppResult();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -94,6 +95,6 @@ export function usePremiumOfferAfterWin() {
         }, OFFER_DELAY_MS);
       })();
     },
-    [queryClient, show, t],
+    [queryClient, show, t, brandAssets.premiumUpgrade],
   );
 }

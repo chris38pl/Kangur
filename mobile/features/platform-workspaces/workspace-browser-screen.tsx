@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   colors,
   radius,
@@ -198,6 +198,7 @@ function WorkspaceRow({
 }
 
 export function WorkspaceBrowserScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

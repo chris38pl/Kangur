@@ -23,6 +23,9 @@ type Props = {
   onPress: () => void;
 };
 
+/** Circle behind a destructive option's icon: soft red, a dark red tint in dark. */
+const DANGER_CIRCLE = { light: "#FDECEC", dark: "#3B2A31" } as const;
+
 export function CreateListOptionRow({
   icon,
   title,
@@ -74,7 +77,7 @@ export function CreateListOptionRow({
           width: 44,
           height: 44,
           borderRadius: radius.full,
-          backgroundColor: isDanger ? "#FDECEC" : brand.accent,
+          backgroundColor: isDanger ? DANGER_CIRCLE[scheme] : theme.backdrop,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -113,7 +116,7 @@ export function CreateListOptionRow({
             paddingHorizontal: spacing[3],
             paddingVertical: spacing[1],
             borderRadius: radius.full,
-            backgroundColor: brand.accent,
+            backgroundColor: theme.accent,
           }}
         >
           <Text
@@ -122,7 +125,7 @@ export function CreateListOptionRow({
               lineHeight: 14,
               fontWeight: "700",
               letterSpacing: 0.6,
-              color: brand.primaryHover,
+              color: scheme === "dark" ? theme.primary : brand.primaryHover,
               textTransform: "uppercase",
             }}
           >
@@ -135,9 +138,9 @@ export function CreateListOptionRow({
             paddingHorizontal: spacing[3],
             paddingVertical: spacing[1],
             borderRadius: radius.full,
-            backgroundColor: "#FFF9F2",
+            backgroundColor: scheme === "dark" ? "#3A2F24" : "#FFF9F2",
             borderWidth: 1,
-            borderColor: "#F0E0D0",
+            borderColor: scheme === "dark" ? "#5C4630" : "#F0E0D0",
           }}
         >
           <Text
@@ -146,7 +149,7 @@ export function CreateListOptionRow({
               lineHeight: 14,
               fontWeight: "700",
               letterSpacing: 0.4,
-              color: "#C47A3A",
+              color: scheme === "dark" ? "#E8B07A" : "#C47A3A",
               textTransform: "uppercase",
             }}
           >

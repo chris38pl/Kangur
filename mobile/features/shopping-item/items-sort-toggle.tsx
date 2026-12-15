@@ -2,7 +2,7 @@ import { Pressable, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brand, colors, radius, spacing } from "@/design-system/tokens";
+import { colors, radius, spacing } from "@/design-system/tokens";
 
 export type ItemsSortMode = "category" | "date";
 
@@ -109,18 +109,18 @@ export function ItemsSortToggle({ value, onChange }: Props) {
         borderRadius: radius.md,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: selected ? brand.accent : "transparent",
+        backgroundColor: selected ? theme.accent : "transparent",
         marginLeft: spacing[1],
       }}
     >
       {mode === "category" ? (
         <CategorySortIcon
-          color={selected ? brand.primary : theme.textMuted}
+          color={selected ? theme.primary : theme.textMuted}
           size={18}
         />
       ) : (
         <DateSortIcon
-          color={selected ? brand.primary : theme.textMuted}
+          color={selected ? theme.primary : theme.textMuted}
           size={18}
         />
       )}

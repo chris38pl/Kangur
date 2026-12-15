@@ -12,9 +12,10 @@ import { useTranslation } from "react-i18next";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import type { BrandAssets } from "@/design-system/brand-assets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 
 export type AppResultVariant = "error" | "info" | "success";
 
@@ -40,7 +41,10 @@ type Props = {
   presentation?: "modal" | "sheet" | "embedded" | "cover";
 };
 
-function defaultImage(variant: AppResultVariant): ImageSourcePropType {
+function defaultImage(
+  variant: AppResultVariant,
+  brandAssets: BrandAssets,
+): ImageSourcePropType {
   if (variant === "error") return brandAssets.error;
   if (variant === "success") return brandAssets.listCreated;
   return brandAssets.createListMascot;
@@ -68,7 +72,8 @@ export function AppResultScreen({
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
   const cta = primaryLabel ?? t("common.continue");
-  const source = image ?? defaultImage(variant);
+  const brandAssets = useBrandAssets();
+  const source = image ?? defaultImage(variant, brandAssets);
 
   const body = (
     <>

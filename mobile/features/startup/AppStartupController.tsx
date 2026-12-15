@@ -19,6 +19,8 @@ import Animated, {
 
 import { BootDiagnosticsOverlay } from "@/components/BootDiagnosticsOverlay";
 import { BrandedBootSplash } from "@/components/BrandedBootSplash";
+import { useColorScheme } from "@/components/useColorScheme";
+import { colors } from "@/design-system/tokens";
 import {
   bootLog,
   hideNativeSplashLogged,
@@ -60,6 +62,7 @@ type Props = { children: ReactNode };
  * beyond the min aesthetic window. Soft update lives in AppUpdateGate (sibling).
  */
 export function AppStartupController({ children }: Props) {
+  const theme = colors[useColorScheme() ?? "light"];
   const { isLoaded, isSignedIn } = useAuth();
   const [phase, setPhase] = useState<StartupPhase>(() =>
     coldStartSplashConsumed ? "done" : "enter",
@@ -157,7 +160,8 @@ export function AppStartupController({ children }: Props) {
 
   return (
     <AppStartupContext.Provider value={value}>
-      <View style={styles.root}>
+      {/* Shows through while the splash fades out; without it a white flash in dark. */}
+      <View style={[styles.root, { backgroundColor: theme.bg }]}>
         <Animated.View style={contentStyle}>{children}</Animated.View>
         {showSplash ? (
           <BrandedBootSplash

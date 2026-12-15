@@ -402,6 +402,8 @@ export type EventPropsMap = {
   };
   /** A push notification tapped. */
   push_opened: PhonePlatformProps & { kind: PushOpenedKind };
+  /** Profil › Motyw aplikacji: the theme picked (light is the default, never sent at start). */
+  app_theme_changed: { theme: "light" | "dark" | "system" };
   /**
    * Notification settings changed: the switches turned off and on (names of the
    * switches, e.g. `shopping_started`, `silent_mode`), never any notification text.

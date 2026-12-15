@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
 import { NotificationsSkeleton } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { FadeInContent } from "@/lib/motion";
 import { BackIcon } from "@/features/auth/auth-icons";
@@ -44,6 +44,7 @@ const SECTION_ORDER: NotificationSectionKey[] = ["today", "earlier"];
 const HEADER_SIDE = 40;
 
 export function NotificationCenterScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();

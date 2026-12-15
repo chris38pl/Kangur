@@ -1,7 +1,7 @@
 import { Image, Text, View } from "react-native";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, shadows } from "@/design-system/tokens";
 
 type Props = {
@@ -22,6 +22,7 @@ const RATIO = 830 / 900;
  * The badge of the person on the screen follows what they type.
  */
 export function NameBadgesArt({ left, right, you, width = 280 }: Props) {
+  const brandAssets = useBrandAssets();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const height = Math.round(width * RATIO);
