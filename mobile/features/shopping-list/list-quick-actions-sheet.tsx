@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
+import { sheetScrim } from "@/design-system/theme";
 import { colors, radius, shadows, spacing, typography } from "@/design-system/tokens";
 
 import { CreateListOptionRow } from "./create-list-option-row";
@@ -42,7 +43,7 @@ export function ListQuickActionsSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.32)",
+            backgroundColor: sheetScrim(scheme, "rgba(31, 43, 69, 0.32)"),
           }}
         />
         <View
@@ -65,7 +66,7 @@ export function ListQuickActionsSheet({
           </Text>
           <CreateListOptionRow
             icon="✕"
-            iconColor="#1E7F6E"
+            iconColor={scheme === "dark" ? theme.primary : "#1E7F6E"}
             title={t("list.finishList")}
             subtitle={t("list.finishListHint")}
             onPress={onFinish}

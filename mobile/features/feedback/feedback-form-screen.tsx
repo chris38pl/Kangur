@@ -25,8 +25,9 @@ import { AppResultScreen } from "@/components/AppResultScreen";
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { primaryButtonStyle } from "@/design-system/shopping-density";
+import { sheetScrim } from "@/design-system/theme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import {
@@ -56,6 +57,7 @@ function parseType(raw: string | string[] | undefined): FeedbackType {
 }
 
 export function FeedbackFormScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
@@ -459,13 +461,13 @@ export function FeedbackFormScreen() {
             accessibilityState={{ disabled: !canSubmit, busy }}
           >
             {busy ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={theme.onPrimary} />
             ) : (
               <Text
                 style={{
                   ...typography.body,
                   fontWeight: "700",
-                  color: "#fff",
+                  color: theme.onPrimary,
                   textAlign: "center",
                 }}
               >
@@ -485,7 +487,7 @@ export function FeedbackFormScreen() {
         <Pressable
           style={{
             flex: 1,
-            backgroundColor: "rgba(0,0,0,0.4)",
+            backgroundColor: sheetScrim(scheme, "rgba(0,0,0,0.4)"),
             justifyContent: "flex-end",
           }}
           onPress={() => setLanguageOpen(false)}

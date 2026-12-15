@@ -21,7 +21,7 @@ export function PrivacyContent({ locale }: Props) {
     return (
       <article className="mkt-legal">
         <h1>Polityka prywatności</h1>
-        <p className="mkt-meta">Ostatnia aktualizacja: 8 grudnia 2026</p>
+        <p className="mkt-meta">Ostatnia aktualizacja: 15 grudnia 2026</p>
 
         <p>
           Niniejsza polityka opisuje, jak Kangur („my”, „aplikacja”) przetwarza
@@ -43,6 +43,12 @@ export function PrivacyContent({ locale }: Props) {
             <strong>Imię:</strong> imię, które podasz w Kangurze albo przy
             logowaniu, widzą osoby w Twoich przestrzeniach. Podanie imienia jest
             dobrowolne. Usunięcie konta usuwa też imię.
+          </li>
+          <li>
+            <strong>Zdjęcie w profilu:</strong> zdjęcie, które ustawisz w
+            Kangurze, albo zdjęcie z konta Google, którym się logujesz, widzą
+            osoby w Twoich przestrzeniach. Możesz je zmienić albo usunąć w
+            Profilu. Usunięcie konta usuwa też zdjęcie.
           </li>
           <li>
             <strong>Treści użytkownika:</strong> listy zakupów, pozycje,
@@ -103,11 +109,12 @@ export function PrivacyContent({ locale }: Props) {
         <h2>4. Udostępnianie</h2>
         <p>
           Dane mogą być przetwarzane przez zaufanych dostawców wyłącznie w
-          zakresie niezbędnym do działania aplikacji: Clerk (logowanie), Neon
-          (baza danych), Vercel (hosting i licznik odwiedzin strony), Google Play i App Store (płatności),
-          OpenAI (funkcje AI), PostHog (statystyki), Sentry (błędy), Expo
-          (powiadomienia), UploadThing (zdjęcie w profilu i załączniki do
-          zgłoszeń), Resend (e-mail). Nie sprzedajemy Twoich danych osobowych.
+          zakresie niezbędnym do działania aplikacji: Clerk (logowanie i zdjęcie
+          w profilu), Neon (baza danych), Vercel (hosting i licznik odwiedzin
+          strony), Google Play i App Store (płatności), OpenAI (funkcje AI),
+          PostHog (statystyki), Sentry (błędy), Expo (powiadomienia),
+          UploadThing (załączniki do zgłoszeń), Resend (e-mail). Nie sprzedajemy
+          Twoich danych osobowych.
         </p>
         <p>
           Niektórzy dostawcy mogą przetwarzać dane poza Europejskim Obszarem
@@ -175,7 +182,7 @@ export function PrivacyContent({ locale }: Props) {
     <article className="mkt-legal" lang={locale === lang ? undefined : lang}>
       <h1>Privacy Policy</h1>
       <p className="mkt-meta">
-        Last updated: 8 December 2026
+        Last updated: 15 December 2026
         {locale !== "en" ? <> · English</> : null}
       </p>
 
@@ -201,6 +208,12 @@ export function PrivacyContent({ locale }: Props) {
           <strong>Name:</strong> the name you give in Kangur or when signing in
           is seen by the people in your spaces. Giving a name is optional.
           Deleting the account deletes the name too.
+        </li>
+        <li>
+          <strong>Profile picture:</strong> the picture you set in Kangur, or the
+          one from the Google account you sign in with, is seen by the people in
+          your spaces. You can change or remove it in Profile. Deleting the
+          account deletes the picture too.
         </li>
         <li>
           <strong>User content:</strong> shopping lists, items, notes, workspace
@@ -258,12 +271,11 @@ export function PrivacyContent({ locale }: Props) {
       <h2>4. Sharing</h2>
       <p>
         Data may be processed by trusted providers only as needed to run the
-        app: Clerk (sign-in), Neon (database), Vercel (hosting and website visit
-        counts), Google Play and
-        the App Store (payments), OpenAI (AI features), PostHog (statistics),
-        Sentry (errors), Expo (notifications), UploadThing (profile picture and
-        attachments to reports), Resend (email). We do not sell your personal
-        data.
+        app: Clerk (sign-in and profile picture), Neon (database), Vercel
+        (hosting and website visit counts), Google Play and the App Store
+        (payments), OpenAI (AI features), PostHog (statistics), Sentry (errors),
+        Expo (notifications), UploadThing (attachments to reports), Resend
+        (email). We do not sell your personal data.
       </p>
       <p>
         Some providers may process data outside the European Economic Area. In

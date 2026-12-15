@@ -70,3 +70,10 @@ export const UpdateMeBodySchema = z
   .openapi("UpdateMeBody");
 
 export type UpdateMeBody = z.infer<typeof UpdateMeBodySchema>;
+
+export const ProfilePhotoResponseSchema = z
+  .object({
+    /** What the member list shows from now on. Null: no picture, the first letter is shown. */
+    photoUrl: z.string().url().nullable(),
+  })
+  .openapi("ProfilePhotoResponse");

@@ -171,6 +171,10 @@ model User {
   displayNameSource DisplayNameSource?
   /** First letter of the Clerk last name, only to tell apart two people of one name. */
   lastNameInitial   String?
+  /** Address of the profile picture in Clerk, for the people in their spaces. Null: none set. */
+  photoUrl          String?
+  /** When Clerk was last asked for the picture (lib/photos/profilePhoto.ts). Null: never. */
+  photoCheckedAt    DateTime?
   /** Admin panel only. Changed by an admin: who and when in the next two fields. */
   accountTag            AccountTag @default(regular)
   accountTagSetAt       DateTime?

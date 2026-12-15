@@ -1,6 +1,6 @@
 import { Image, type ImageStyle, type StyleProp, View } from "react-native";
 
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 
 type Props = {
   variant?: "hero" | "icon";
@@ -15,6 +15,7 @@ export function KangurMascot({
   height,
   style,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const source = variant === "icon" ? brandAssets.icon : brandAssets.hero;
   const w = width ?? (variant === "icon" ? 96 : 280);
   const h = height ?? (variant === "icon" ? 96 : 220);

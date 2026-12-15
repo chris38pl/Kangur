@@ -1,6 +1,7 @@
 import Svg, { Circle, Path } from "react-native-svg";
 
-import { brand } from "@/design-system/tokens";
+import { useColorScheme } from "@/components/useColorScheme";
+import { brand, colors } from "@/design-system/tokens";
 
 /** Picked: a filled circle with a tick (A1 rows). */
 export function PickedGlyph({ size = 24, color = brand.primary }: { size?: number; color?: string }) {
@@ -21,9 +22,17 @@ export function PickedGlyph({ size = 24, color = brand.primary }: { size?: numbe
 
 /** Not picked: an empty ring. */
 export function UnpickedGlyph({ size = 24 }: { size?: number }) {
+  const dark = (useColorScheme() ?? "light") === "dark";
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
-      <Circle cx={12} cy={12} r={10.2} fill="#FFFFFF" stroke="#B5C2C9" strokeWidth={1.6} />
+      <Circle
+        cx={12}
+        cy={12}
+        r={10.2}
+        fill={dark ? colors.dark.surface : "#FFFFFF"}
+        stroke={dark ? "#5B6B7A" : "#B5C2C9"}
+        strokeWidth={1.6}
+      />
     </Svg>
   );
 }

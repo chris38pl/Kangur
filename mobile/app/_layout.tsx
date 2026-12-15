@@ -5,19 +5,23 @@ import { ClerkProvider, useAuth } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
 import { Stack } from "expo-router";
 import {
+  DarkTheme,
   DefaultTheme,
   ThemeProvider,
 } from "expo-router/react-navigation";
 import Constants from "expo-constants";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { type ReactNode, useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppResultProvider } from "@/components/AppResultProvider";
+import { useColorScheme } from "@/components/useColorScheme";
 import { colors } from "@/design-system/tokens";
 import { AppUpdateGate } from "@/features/app-update/AppUpdateGate";
 import { useDataSyncEngineBootstrap } from "@/features/data-sync-engine/useBootstrap";
 import { NotificationSyncTrigger } from "@/features/notifications/NotificationSyncTrigger";
+import { loadThemePreference } from "@/features/theme/theme-preference";
 import { WorkspaceListIndexSync } from "@/features/shopping-list/workspace-list-index-sync";
 import { usePushRegistration } from "@/features/notifications/usePushRegistration";
 import { AppStartupController } from "@/features/startup/AppStartupController";
@@ -46,6 +50,8 @@ bootLog("root_layout_module", "app/_layout.tsx evaluating");
 setApiAppVersion(Constants.expoConfig?.version);
 suppressClerkDevKeysWarning();
 suppressNestableDragMeasureLayoutWarning();
+// The stored light/dark choice settles under the brand splash, before any screen shows.
+void loadThemePreference();
 initSentry();
 bootLog("root_layout_module", "initSentry done");
 
@@ -74,6 +80,19 @@ const lightTheme = {
     text: colors.light.text,
     border: colors.light.border,
     notification: colors.light.primary,
+  },
+};
+
+const darkTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.dark.primary,
+    background: colors.dark.bg,
+    card: colors.dark.surface,
+    text: colors.dark.text,
+    border: colors.dark.border,
+    notification: colors.dark.primary,
   },
 };
 
@@ -125,6 +144,7 @@ function NavigationBootProbe() {
 export default function RootLayout() {
   bootLog("root_layout_render", "RootLayout render()");
   const env = checkRequiredPublicEnv();
+  const scheme = useColorScheme();
 
   if (!publishableKey) {
     void hideNativeSplashLogged("missing_clerk_key");
@@ -138,7 +158,9 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
           <AppQueryProvider>
-            <ThemeProvider value={lightTheme}>
+            <ThemeProvider value={scheme === "dark" ? darkTheme : lightTheme}>
+              {/* Clock and battery: light on the dark theme, dark on the light one. */}
+              <StatusBar style={scheme === "dark" ? "light" : "dark"} />
               <AppResultProvider>
                 <ClerkEffects>
                   <PostHogBootProbe />

@@ -1,6 +1,4 @@
 /**
- * Kangur UI is light-only for now - ignore system dark mode.
+ * Light by default; dark or the phone setting when chosen in Profil › Motyw aplikacji.
  */
-export function useColorScheme(): "light" {
-  return "light";
-}
+export { useAppColorScheme as useColorScheme } from "@/features/theme/use-app-color-scheme";

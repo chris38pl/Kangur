@@ -2,7 +2,7 @@ import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 
 import type { ListAvailability } from "./list-availability";
@@ -21,6 +21,7 @@ type Props = {
  * notification that leads to a list. Never an empty screen (owner, 8 XII 2026).
  */
 export function ListUnavailableNotice({ kind, onHome, onRetry, retrying = false }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

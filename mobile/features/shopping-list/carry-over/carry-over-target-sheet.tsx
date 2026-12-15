@@ -4,15 +4,17 @@ import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
 import { brandAssets } from "@/design-system/brand-assets";
-import { colors, radius, shadows, spacing } from "@/design-system/tokens";
+import { sheetScrim } from "@/design-system/theme";
+import { brand, colors, radius, shadows, spacing } from "@/design-system/tokens";
 import type { ShoppingList } from "@/features/shopping-list/schemas";
 
 import type { CarryOverTargetChoice } from "./carry-over-logic";
 import { PlusGlyph, RadioGlyph } from "./carry-over-glyphs";
 
-const PICKED_BORDER = "#43BFA8";
-const PICKED_BG = "#F2FBF8";
-const DARK_GREEN = "#1E7F6E";
+/** Each colour with its dark-theme twin. */
+const PICKED_BORDER = { light: "#43BFA8", dark: brand.primaryLight } as const;
+const PICKED_BG = { light: "#F2FBF8", dark: colors.dark.accent } as const;
+const DARK_GREEN = { light: "#1E7F6E", dark: brand.primaryLight } as const;
 
 type Props = {
   visible: boolean;
@@ -49,8 +51,8 @@ export function CarryOverTargetSheet({
     paddingVertical: spacing[2],
     borderRadius: 18,
     borderWidth: on ? 2 : 1,
-    borderColor: on ? PICKED_BORDER : theme.border,
-    backgroundColor: on ? PICKED_BG : theme.surface,
+    borderColor: on ? PICKED_BORDER[scheme] : theme.border,
+    backgroundColor: on ? PICKED_BG[scheme] : theme.surface,
   });
 
   const newOn = value.kind === "new";
@@ -74,7 +76,7 @@ export function CarryOverTargetSheet({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: "rgba(31, 43, 69, 0.4)",
+            backgroundColor: sheetScrim(scheme),
           }}
         />
         <View
@@ -94,7 +96,7 @@ export function CarryOverTargetSheet({
               width: 40,
               height: 5,
               borderRadius: radius.full,
-              backgroundColor: "#DCE5E4",
+              backgroundColor: scheme === "dark" ? "#3A4552" : "#DCE5E4",
             }}
           />
           <View
@@ -158,7 +160,7 @@ export function CarryOverTargetSheet({
                   justifyContent: "center",
                 }}
               >
-                <PlusGlyph size={20} color={DARK_GREEN} />
+                <PlusGlyph size={20} color={DARK_GREEN[scheme]} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={{ fontSize: 15.5, fontWeight: "600", color: theme.text }}>

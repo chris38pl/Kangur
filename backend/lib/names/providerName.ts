@@ -1,3 +1,5 @@
+import { withTimeout } from "@/lib/withTimeout";
+
 import { nameFromProvider } from "./displayName";
 
 /**
@@ -38,22 +40,6 @@ export function forgetProviderNameAttempts(): void {
   lastAsked.clear();
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("Clerk did not answer in time")), ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}
-
 /** True when a name from Clerk was just saved, and the caller should read the user again. */
 export async function fillNameFromProvider(
   user: ProviderNameUser,
@@ -68,7 +54,11 @@ export async function fillNameFromProvider(
   lastAsked.set(user.id, now);
 
   try {
-    const clerk = await withTimeout(deps.clerkName(user.clerkId), PROVIDER_NAME_TIMEOUT_MS);
+    const clerk = await withTimeout(
+      deps.clerkName(user.clerkId),
+      PROVIDER_NAME_TIMEOUT_MS,
+      "Clerk did not answer in time",
+    );
     const { displayName, lastNameInitial } = nameFromProvider(clerk.firstName, clerk.lastName);
     if (!displayName) return false;
     const saved = await deps.saveName(user.id, { displayName, lastNameInitial });

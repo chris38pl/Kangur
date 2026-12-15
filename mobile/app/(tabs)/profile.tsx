@@ -1,7 +1,7 @@
 import { useAuth } from "@clerk/clerk-expo";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   Image,
   Pressable,
@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   brand,
   colors,
@@ -41,7 +41,12 @@ import {
   ProfileIconPerson,
   ProfileIconShield,
 } from "@/features/profile/profile-icons";
+import {
+  THEME_OPTION_TEXT,
+  ThemePickerSheet,
+} from "@/features/profile/theme-picker-sheet";
 import { useShoppingLists } from "@/features/shopping-list/useShoppingLists";
+import { useThemePreference } from "@/features/theme/use-app-color-scheme";
 import { useActiveWorkspace } from "@/features/workspace/useActiveWorkspace";
 import { useWorkspaces } from "@/features/workspace/useWorkspaces";
 import { useTabBarClearance } from "@/hooks/useSafeAreaLayout";
@@ -234,6 +239,7 @@ function StatCell({
 }
 
 export default function ProfileScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -270,6 +276,8 @@ export default function ProfileScreen() {
       : t("about.versionLine", { version: buildInfo.version });
 
   const languageLabel = localeMeta(resolveAppLocale(i18n.language)).nativeName;
+  const themePreference = useThemePreference();
+  const [themeSheetOpen, setThemeSheetOpen] = useState(false);
 
   const openAccount = () => {
     router.push("/account");
@@ -378,7 +386,7 @@ export default function ProfileScreen() {
                 width: 56,
                 height: 56,
                 borderRadius: radius.full,
-                backgroundColor: brand.accent,
+                backgroundColor: theme.backdrop,
                 alignItems: "center",
                 justifyContent: "center",
                 overflow: "hidden",
@@ -418,7 +426,7 @@ export default function ProfileScreen() {
                     flexDirection: "row",
                     alignItems: "center",
                     gap: 4,
-                    backgroundColor: "#EAF7F2",
+                    backgroundColor: scheme === "dark" ? theme.accent : "#EAF7F2",
                     borderRadius: radius.full,
                     paddingHorizontal: spacing[2] + 2,
                     paddingVertical: 3,
@@ -526,9 +534,9 @@ export default function ProfileScreen() {
           <ProfileMenuRow
             icon={<ProfileIconPalette color={theme.primary} />}
             title={t("profile.appTheme")}
-            value={t("profile.themeLight")}
+            value={t(THEME_OPTION_TEXT[themePreference].title)}
             showDivider
-            showChevron={false}
+            onPress={() => setThemeSheetOpen(true)}
           />
           <ProfileMenuRow
             icon={<ProfileIconHelp color={theme.primary} />}
@@ -569,6 +577,11 @@ export default function ProfileScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+
+      <ThemePickerSheet
+        visible={themeSheetOpen}
+        onClose={() => setThemeSheetOpen(false)}
+      />
     </Screen>
   );
 }
