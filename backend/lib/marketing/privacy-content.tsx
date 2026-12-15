@@ -47,8 +47,8 @@ export function PrivacyContent({ locale }: Props) {
           <li>
             <strong>Zdjęcie w profilu:</strong> zdjęcie, które ustawisz w
             Kangurze, albo zdjęcie z konta Google, którym się logujesz, widzą
-            osoby w Twoich przestrzeniach. Zmienisz je w Profilu. Usunięcie
-            konta usuwa też zdjęcie.
+            osoby w Twoich przestrzeniach. Możesz je zmienić albo usunąć w
+            Profilu. Usunięcie konta usuwa też zdjęcie.
           </li>
           <li>
             <strong>Treści użytkownika:</strong> listy zakupów, pozycje,
@@ -212,8 +212,8 @@ export function PrivacyContent({ locale }: Props) {
         <li>
           <strong>Profile picture:</strong> the picture you set in Kangur, or the
           one from the Google account you sign in with, is seen by the people in
-          your spaces. You can change it in Profile. Deleting the account deletes
-          the picture too.
+          your spaces. You can change or remove it in Profile. Deleting the
+          account deletes the picture too.
         </li>
         <li>
           <strong>User content:</strong> shopping lists, items, notes, workspace
