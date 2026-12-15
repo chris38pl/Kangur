@@ -528,7 +528,7 @@ Purpose: bootstrap Platform Console access on new environments without manual SQ
 | Backend | **Vercel** - `api.getkangur.com` (`main`), `staging-api.getkangur.com` (`staging`) |
 | Landing | **getkangur.com** - marketing / privacy / terms / contact / delete-account (no API or `/health` on apex) |
 | Database | **Neon** (serverless Postgres) - `kangur-dev` / `kangur-staging` / `kangur-prod` |
-| Mobile | EAS Build / Submit (`development` / `preview` / `production`) |
+| Mobile | EAS Build / Submit (`development` / `preview` / `production`). One library is patched: `mobile/patches/expo-image-picker@57.0.4.patch` (a picture that cannot be opened closed the app on Android). It works only because Android builds that library from source (`expo.autolinking` in `mobile/package.json`). Remove both with Expo SDK 58 |
 | Vendors | Clerk, Billing Platform (Stripe + Google Play + Apple), OpenAI, Resend (optional), Expo Push, PostHog, Sentry |
 
 ### Why Neon

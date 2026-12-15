@@ -933,6 +933,7 @@
     "deleteAccountFailed": "Konto konnte nicht gelöscht werden. Bitte versuche es erneut.",
     "changePhotoA11y": "Profilfoto ändern",
     "changePhotoFailed": "Foto konnte nicht geändert werden. Bitte versuche es erneut.",
+    "photoUnreadable": "Dieses Foto konnte nicht geöffnet werden. Bitte wähle ein anderes.",
     "photoPermissionBody": "Erlaube den Zugriff auf die Galerie, um dein Profilfoto zu ändern.",
     "removePhotoTitle": "Foto entfernen?",
     "removePhotoBody": "Dein Haushalt sieht stattdessen einen Kreis mit einem Buchstaben.",

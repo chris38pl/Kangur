@@ -1,0 +1,2 @@
+# pnpm applies these patches on Linux builders. A build archive made on Windows must keep LF.
+mobile/patches/*.patch text eol=lf

@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  expo-image-picker@57.0.4:
+    hash: jvz5wudzppg3wf3wuq6xmd4sgu
+    path: patches/expo-image-picker@57.0.4.patch
+
 importers:
 
   .:
@@ -22,7 +27,7 @@ importers:
         version: 5.101.2(react@19.2.3)
       '@uploadthing/expo':
         specifier: ^7.2.6
-        version: 7.2.6(expo-constants@57.0.5)(expo-document-picker@57.0.1(expo@57.0.6))(expo-image-picker@57.0.4(expo@57.0.6))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)(uploadthing@7.7.4(tailwindcss@3.4.19(yaml@2.9.0)))
+        version: 7.2.6(expo-constants@57.0.5)(expo-document-picker@57.0.1(expo@57.0.6))(expo-image-picker@57.0.4(patch_hash=jvz5wudzppg3wf3wuq6xmd4sgu)(expo@57.0.6))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)(uploadthing@7.7.4(tailwindcss@3.4.19(yaml@2.9.0)))
       expo:
         specifier: ~57.0.6
         version: 57.0.6(@babel/core@7.29.7)(@expo/dom-webview@57.0.1)(@expo/metro-runtime@57.0.5)(bufferutil@4.1.0)(expo-router@57.0.6)(react-dom@19.2.3(react@19.2.3))(react-native-web@0.21.2(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native-worklets@0.10.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)(typescript@6.0.3)(utf-8-validate@6.0.6)
@@ -70,7 +75,7 @@ importers:
         version: 5.0.1(expo@57.0.6)(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)
       expo-image-picker:
         specifier: ~57.0.4
-        version: 57.0.4(expo@57.0.6)
+        version: 57.0.4(patch_hash=jvz5wudzppg3wf3wuq6xmd4sgu)(expo@57.0.6)
       expo-keep-awake:
         specifier: ~57.0.1
         version: 57.0.1(expo@57.0.6)(react@19.2.3)
@@ -9942,13 +9947,13 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@uploadthing/expo@7.2.6(expo-constants@57.0.5)(expo-document-picker@57.0.1(expo@57.0.6))(expo-image-picker@57.0.4(expo@57.0.6))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)(uploadthing@7.7.4(tailwindcss@3.4.19(yaml@2.9.0)))':
+  '@uploadthing/expo@7.2.6(expo-constants@57.0.5)(expo-document-picker@57.0.1(expo@57.0.6))(expo-image-picker@57.0.4(patch_hash=jvz5wudzppg3wf3wuq6xmd4sgu)(expo@57.0.6))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)(uploadthing@7.7.4(tailwindcss@3.4.19(yaml@2.9.0)))':
     dependencies:
       '@uploadthing/react': 7.3.3(react@19.2.3)(uploadthing@7.7.4(tailwindcss@3.4.19(yaml@2.9.0)))
       '@uploadthing/shared': 7.1.10
       expo-constants: 57.0.5(expo@57.0.6)(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))
       expo-document-picker: 57.0.1(expo@57.0.6)
-      expo-image-picker: 57.0.4(expo@57.0.6)
+      expo-image-picker: 57.0.4(patch_hash=jvz5wudzppg3wf3wuq6xmd4sgu)(expo@57.0.6)
       react: 19.2.3
       react-native: 0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6)
       uploadthing: 7.7.4(tailwindcss@3.4.19(yaml@2.9.0))
@@ -11472,7 +11477,7 @@ snapshots:
     dependencies:
       expo: 57.0.6(@babel/core@7.29.7)(@expo/dom-webview@57.0.1)(@expo/metro-runtime@57.0.5)(bufferutil@4.1.0)(expo-router@57.0.6)(react-dom@19.2.3(react@19.2.3))(react-native-web@0.21.2(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native-worklets@0.10.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)(typescript@6.0.3)(utf-8-validate@6.0.6)
 
-  expo-image-picker@57.0.4(expo@57.0.6):
+  expo-image-picker@57.0.4(patch_hash=jvz5wudzppg3wf3wuq6xmd4sgu)(expo@57.0.6):
     dependencies:
       expo: 57.0.6(@babel/core@7.29.7)(@expo/dom-webview@57.0.1)(@expo/metro-runtime@57.0.5)(bufferutil@4.1.0)(expo-router@57.0.6)(react-dom@19.2.3(react@19.2.3))(react-native-web@0.21.2(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native-worklets@0.10.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@react-native/metro-config@0.86.0(@babel/core@7.29.7))(@types/react@19.2.17)(bufferutil@4.1.0)(react@19.2.3)(utf-8-validate@6.0.6))(react@19.2.3)(typescript@6.0.3)(utf-8-validate@6.0.6)
       expo-image-loader: 57.0.1(expo@57.0.6)

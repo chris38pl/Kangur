@@ -933,6 +933,7 @@
     "deleteAccountFailed": "Couldn’t delete the account. Please try again.",
     "changePhotoA11y": "Change profile photo",
     "changePhotoFailed": "Couldn’t change the photo. Please try again.",
+    "photoUnreadable": "Couldn’t open this photo. Please choose another one.",
     "photoPermissionBody": "Allow photo library access to change your profile photo.",
     "removePhotoTitle": "Remove photo?",
     "removePhotoBody": "Your household will see a circle with a letter instead.",
