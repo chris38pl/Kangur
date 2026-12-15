@@ -294,6 +294,10 @@ test("a profile picture: for members, not for someone looking at an invitation",
   // A slow answer to an earlier question does not bring the previous picture back.
   await profilePhotoDeps.savePhoto(owner.id, "https://img.clerk.com/previous", new Date(asked.getTime() - 1));
 
+  const row = await prisma.user.findUniqueOrThrow({ where: { id: owner.id } });
+  assert.equal(row.photoCheckedAt?.toISOString(), asked.toISOString());
+  assert.equal(row.updatedAt.toISOString(), owner.updatedAt.toISOString());
+
   const members = await listWorkspaceMembers(workspaceId, owner, "1.0.11");
   assert.equal(members.find((m) => m.userId === owner.id)?.photoUrl, photo);
   assert.equal(members.filter((m) => m.photoUrl !== null).length, 1);

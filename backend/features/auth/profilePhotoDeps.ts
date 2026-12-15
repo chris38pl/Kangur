@@ -12,14 +12,18 @@ export const profilePhotoDeps: ProfilePhotoDeps = {
     return { hasImage: user.hasImage, imageUrl: user.imageUrl };
   },
 
+  /**
+   * Plain SQL, so User.updatedAt (sent to the app in /me) stays as it is: asking Clerk is not
+   * a change the person made.
+   */
   async savePhoto(userId, photoUrl, askedAt) {
-    await prisma.user.updateMany({
-      where: {
-        id: userId,
-        OR: [{ photoCheckedAt: null }, { photoCheckedAt: { lt: askedAt } }],
-      },
-      data: { photoUrl, photoCheckedAt: askedAt },
-    });
+    await prisma.$executeRaw`
+      UPDATE "User"
+      SET "photoUrl" = ${photoUrl},
+          "photoCheckedAt" = ${askedAt}::timestamptz AT TIME ZONE 'UTC'
+      WHERE "id" = ${userId}
+        AND ("photoCheckedAt" IS NULL
+          OR "photoCheckedAt" < ${askedAt}::timestamptz AT TIME ZONE 'UTC')`;
   },
 
   now: () => Date.now(),
