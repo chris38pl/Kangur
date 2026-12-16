@@ -11,7 +11,13 @@ import {
 import { z } from "zod";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { colors, radius, spacing, typography } from "@/design-system/tokens";
+import {
+  colors,
+  radius,
+  spacing,
+  typography,
+  type ThemeColors,
+} from "@/design-system/tokens";
 import { apiFetch } from "@/lib/api/client";
 
 const WorkspaceSchema = z.object({
@@ -148,7 +154,7 @@ function WorkspaceRow({
   theme,
 }: {
   ws: InsightsWorkspace;
-  theme: (typeof colors)["light"];
+  theme: ThemeColors;
 }) {
   const fill = ws.isPremium
     ? theme.primary
@@ -217,7 +223,7 @@ function KpiCell({
 }: {
   label: string;
   value: string | number;
-  theme: (typeof colors)["light"];
+  theme: ThemeColors;
   showDivider?: boolean;
 }) {
   return (
@@ -262,7 +268,7 @@ function UserCard({
   theme,
 }: {
   row: InsightsRow;
-  theme: (typeof colors)["light"];
+  theme: ThemeColors;
 }) {
   const levelColor = LEVEL_COLOR[row.attentionLevel];
   const arrow = trendArrow(row.aiRequestsThisMonth, row.aiRequestsLastMonth);

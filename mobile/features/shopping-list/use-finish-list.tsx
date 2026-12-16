@@ -3,7 +3,7 @@ import { Alert } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet } from "@/components/feedback-sheet";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { Analytics } from "@/lib/analytics";
 
 import { useCloseShoppingList } from "./useShoppingLists";
@@ -24,6 +24,7 @@ export function useFinishListFlow({
   place: FinishListPlace;
   onFinished?: (listId: string) => void;
 }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const closeList = useCloseShoppingList(workspaceId);
   const [target, setTarget] = useState<{ id: string; name: string } | null>(null);

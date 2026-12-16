@@ -27,7 +27,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { resolveAppLocale } from "@/lib/i18n";
 
-import { CATEGORY_BADGE_COLORS } from "./category-badge-colors";
+import { categoryBadgePalette } from "./category-badge-colors";
 import {
   getHoldHintCount,
   noteHoldHintShown,
@@ -231,7 +231,7 @@ export function ProductNameSuggestions({
       >
         {hits.map(({ product }, index) => {
           const label = resolveCatalogLabel(product, locale);
-          const badge = CATEGORY_BADGE_COLORS[product.category];
+          const badge = categoryBadgePalette(scheme)[product.category];
           const isLast = index === hits.length - 1;
 
           return (
@@ -268,9 +268,7 @@ export function ProductNameSuggestions({
                 }
                 delayLongPress={HOLD_DELAY_MS}
                 android_ripple={{ color: theme.border }}
-                style={({ pressed }) => ({
-                  backgroundColor: pressed ? theme.bg : theme.surface,
-                })}
+                style={{ backgroundColor: theme.surface }}
               >
                 {/* Row MUST be a View — not Pressable — for Android flexDirection */}
                 <View

@@ -304,6 +304,7 @@ Produkty katalogowe: `PREMIUM_MONTHLY`, `PREMIUM_YEARLY`.
 | Platform Console | Overview + Realtime KPIs; workspace browser; feedback inbox (ADMIN) |
 | Marketing | Landing + privacy/terms/contact/delete-account/faq/support (locale) |
 | i18n | 10 locale UI |
+| Theme | Jasny (domyślny), Ciemny, Jak w systemie; wybór w Profilu |
 | Observability | Sentry + PostHog |
 | Soft update | App version gate (`APP_LATEST_VERSION` / min supported) |
 | What’s New | Toast po update + historia release notes |
@@ -385,7 +386,7 @@ Gwiazdka na History („Prefer for next list”, nie „favorites”). Wpływa n
 
 ### 6.5 Important UX decisions
 
-- Light mode only.
+- Motyw domyślnie jasny; ciemny albo „Jak w systemie” wybiera się w Profilu (od 1.0.11). Nowe UI sprawdzamy w obu: kolory z `colors[scheme]`, rysunki z `useBrandAssets()`.
 - Bottom tabs: Home | Workspace | FAB create | History(Lists) | Profile.
 - App Menu = **full-screen stack** z hamburgera Home, nie drawer.
 - Tabs = daily workflows; Menu = secondary/ops/platform.
@@ -484,7 +485,9 @@ Brak root `package.json` / pnpm workspace / `packages/`.
 **Modele:**  
 `User`, `Workspace`, `WorkspaceMember`, `Invitation`, `WorkspaceSettings`, `Subscription`, `BillingPurchase`, `BillingEvent`, `AIUsage`, `AiCreditHold`, `ShoppingList` (`preferredForAi`, `categoryOrder`, …), `ShoppingItem`, `ShoppingEvent`, **`AiProposalRun`** (docs czasem mówią `AiIngestRun` — **błędna nazwa**), `Notification`, `UserNotificationPreferences`, `PushDevice`, `ShoppingSession`, `Feedback`, `UserActivityDay`, `PremiumGrant`.
 
-**Profile PII:** UI profilu w Clerk; DB User: `clerkId`, `email`, `locale`, `platformRole`.
+**Profile PII:** UI profilu w Clerk; DB User: `clerkId`, `email`, `locale`, `platformRole`, imię (`displayName`, `displayNameSource`, `lastNameInitial`) i adres zdjęcia profilowego (`photoUrl`, `photoCheckedAt`).
+
+**Zdjęcie profilowe (XII 2026, aplikacja 1.0.11):** plik leży tylko w Clerk (w UploadThing są wyłącznie zdjęcia ze zgłoszeń), a `User.photoUrl` to jego adres, pusty, gdy Clerk nie ma zdjęcia (`hasImage`). `GET /api/v1/me` pyta Clerk najwyżej co 6 godzin na osobę i dopiero po wysłaniu odpowiedzi, a aplikacja po zmianie albo usunięciu zdjęcia (Profil › Dane konta) woła `POST /api/v1/me/photo/sync` (`lib/photos/profilePhoto.ts`). Zdjęcie widzą osoby z tych samych przestrzeni (`WorkspaceMemberDTO.photoUrl`), nie widzi go ktoś, kto dopiero ogląda zaproszenie. Aplikacja pobiera obrazek w rozmiarze kółka (`features/workspace/member-photo.ts`) i pokazuje literę, gdy się nie wczyta.
 
 **Panel admina (od XII 2026):** `User.accountTag` (regular, own, test, store_review; kto i kiedy zmienił), „ostatnio w aplikacji” `User.lastSeenAt`, `lastSeenPlatform`, `lastSeenAppVersion` (zapis w `requireUser` najwyżej co 2 minuty, `lib/auth/lastSeen.ts`, bez zmiany `updatedAt`), `UserActivityDay` (osoba i dzień użycia, Europe/Warsaw), `PremiumGrant` (ręczne Premium: kto, kiedy, notatka, do kiedy, odebranie). O Premium nadal decyduje `Subscription`; ręczne nie ma `activePurchaseId`.
 
@@ -894,7 +897,7 @@ Patrz §6.2 + M14 remaining + IAP + M15 + M20 wizja.
 1. Zamknięta taksonomia alejek > custom categories na start (M15 później).  
 2. Użytkownik zaakceptuje Review friction dla zaufania (lub env auto-apply na early builds).  
 3. 10 locale early jest warte kosztu.  
-4. Light mode only jest OK.  
+4. Jasny motyw jako domyślny jest OK; ciemny jest do wyboru (od 1.0.11).  
 5. Meal proposal zwiększa retention / Premium interest.
 
 ### 13.4 Things that should be periodically validated

@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import { AppResultScreen } from "@/components/AppResultScreen";
 import { useAppResult } from "@/components/AppResultProvider";
 import { FeedbackSheet } from "@/components/feedback-sheet";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { SuggestFromHistorySheet } from "@/features/ai/suggest-from-history-sheet";
 import { useSuggestFromHistory } from "@/features/ai/use-suggest-from-history";
 import { shoppingItemsQueryKey } from "@/features/shopping-item/query-keys";
@@ -72,6 +72,7 @@ export function useCreateList() {
 }
 
 export function CreateListProvider({ children }: { children: ReactNode }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const { getToken } = useAuth();
   const queryClient = useQueryClient();

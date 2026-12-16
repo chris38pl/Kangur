@@ -187,7 +187,7 @@ Flat, minimal, premium, friendly; one-handed; large targets; few taps; fast over
 - **Radius:** fixed scale (e.g. sm/md/lg/xl) - no random radii  
 - **Typography:** `display | title | headline | body | label | caption`  
 - **Colors:** semantic tokens (`bg`, `surface`, `text`, `primary`, …); **warm orange** primary  
-- **Theme:** light mode only (no dark theme)  
+- **Theme:** light by default; dark or "as in the system" is picked in Profil › Motyw aplikacji (`features/theme`). Colors come from `colors[scheme]`, drawings from `useBrandAssets()`; the dark drawings are built from the light ones by `mobile/scripts/build-dark-brand-assets.mjs`. On Android the strip with the system buttons follows the choice too: `mobile/plugins/with-navigation-bar-theme.js` adds that to `MainActivity` at prebuild  
 - **Icons:** one library only  
 - **Motion:** 2–3 intentional (enter, status change, toast)  
 
@@ -485,6 +485,10 @@ Workspace membership, invitations, and billing identity **must not** branch on O
 
 Apple Private Relay (`@privaterelay.appleid.com`) is a normal primary email. There are **no** product exceptions for Apple, Google, or relay addresses. Account linking (Profile → login methods) attaches providers to the same Clerk user; it must not create a second DB `User` row.
 
+Profile picture (since 2026-12, app 1.0.11): the file stays in Clerk, `User.photoUrl` is only its address and is null when Clerk holds no picture (`hasImage`). Clerk is asked in two places only (`lib/photos/profilePhoto.ts`): `GET /api/v1/me`, after the answer went out and at most every 6 hours per person (`User.photoCheckedAt`), and `POST /api/v1/me/photo/sync`, which the app calls right after a person changed or removed the picture. `GET /api/v1/workspaces/{workspaceId}/members` returns it as `photoUrl` to the people in the space; the invitation preview never does.
+
+Clerk calls on phones (since 2026-12, app 1.0.11): without a network Clerk's library does not throw, it resolves as if all went well. A screen must not take that for success. Account actions go through `requireClerkAnswer` (`mobile/features/auth/clerk-answer.ts`), pictures through `mobile/features/profile/profile-photo.ts`, the list of signed-in devices through `mobile/features/profile/clerk-sessions.ts`. Google and Apple sign-in fail on their own: there is no address to open. `pnpm test:clerk-answer` checks this on the library build that phones load. Do not turn on `rethrowOfflineNetworkErrors` on `ClerkProvider` for it: measured on clerk-js 5.127.1, Clerk then does not load without a network, and `getToken()` with an expired token answers after almost 3 minutes instead of at once, which holds up the offline queue.
+
 Roles: workspace `owner` / `admin` / `member` - invites & billing: owner + admin.
 
 Platform: `User.platformRole` (`USER` | `ADMIN`). Platform Console, Workspace browser, and `/api/v1/platform/*` require `ADMIN` via `requirePlatformAdmin` - hiding menu items is not authorization. Platform admins may also pass `authorize` / `authorizeList` for any workspace via a synthetic owner membership (not stored in `WorkspaceMember`).
@@ -524,7 +528,7 @@ Purpose: bootstrap Platform Console access on new environments without manual SQ
 | Backend | **Vercel** - `api.getkangur.com` (`main`), `staging-api.getkangur.com` (`staging`) |
 | Landing | **getkangur.com** - marketing / privacy / terms / contact / delete-account (no API or `/health` on apex) |
 | Database | **Neon** (serverless Postgres) - `kangur-dev` / `kangur-staging` / `kangur-prod` |
-| Mobile | EAS Build / Submit (`development` / `preview` / `production`) |
+| Mobile | EAS Build / Submit (`development` / `preview` / `production`). One library is patched: `mobile/patches/expo-image-picker@57.0.22.patch` (a picture that cannot be opened closed the app on Android). It works only because Android builds that library from source (`expo.autolinking` in `mobile/package.json`). Remove both with Expo SDK 58 |
 | Vendors | Clerk, Billing Platform (Stripe + Google Play + Apple), OpenAI, Resend (optional), Expo Push, PostHog, Sentry |
 
 ### Why Neon

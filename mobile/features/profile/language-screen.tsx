@@ -23,6 +23,7 @@ import {
 } from "@/lib/i18n/locales";
 
 function FlagBadge({ emoji }: { emoji: string }) {
+  const scheme = useColorScheme() ?? "light";
   return (
     <View
       style={{
@@ -32,7 +33,7 @@ function FlagBadge({ emoji }: { emoji: string }) {
         overflow: "hidden",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#F1F5F9",
+        backgroundColor: scheme === "dark" ? colors.dark.backdrop : "#F1F5F9",
       }}
     >
       <Text style={{ fontSize: 16, lineHeight: 20 }}>{emoji}</Text>

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   colors,
   radius,
@@ -28,6 +28,7 @@ const AUTO_DISMISS_MS = 8_000;
  * Tap navigates to What's New; does not dump changelog inline.
  */
 export function WhatsNewToast({ visible, version, onDismiss }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

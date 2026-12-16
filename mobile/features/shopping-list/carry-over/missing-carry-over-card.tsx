@@ -5,8 +5,8 @@ import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
-import { colors, radius, shadows, spacing } from "@/design-system/tokens";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
+import { brand, colors, radius, shadows, spacing } from "@/design-system/tokens";
 import { useMe } from "@/features/auth/useMe";
 import type { ShoppingItem } from "@/features/shopping-item/schemas";
 import { useShoppingLists } from "@/features/shopping-list/useShoppingLists";
@@ -29,13 +29,14 @@ import type { CarryOver } from "./schemas";
 import { CarryOverOfflineError, useCarryOverMissing, useCarryOverState } from "./useCarryOver";
 import { useIsOnline } from "./useIsOnline";
 
-const OFFER_BORDER = "#BFE9DF";
-const DONE_BG = "#F2FBF8";
-const DARK_GREEN = "#1E7F6E";
-const LINK_GREEN = "#2E9C88";
-const ROW_LINE = "#F0F4F5";
-const MISSING_BADGE_BG = "#FCE4E4";
-const MISSING_BADGE_TEXT = "#B83A3A";
+/** Each colour with its dark-theme twin. */
+const OFFER_BORDER = { light: "#BFE9DF", dark: "#2F5E55" } as const;
+const DONE_BG = { light: "#F2FBF8", dark: colors.dark.accent } as const;
+const DARK_GREEN = { light: "#1E7F6E", dark: brand.primaryLight } as const;
+const LINK_GREEN = { light: "#2E9C88", dark: brand.primaryLight } as const;
+const ROW_LINE = { light: "#F0F4F5", dark: colors.dark.border } as const;
+const MISSING_BADGE_BG = { light: "#FCE4E4", dark: "#3B2A31" } as const;
+const MISSING_BADGE_TEXT = { light: "#B83A3A", dark: "#F2A0A0" } as const;
 
 type Props = {
   sourceListId: string;
@@ -63,6 +64,7 @@ export function MissingCarryOverCard({
   onOpenList,
   bare = false,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -159,7 +161,7 @@ export function MissingCarryOverCard({
         gap: 10,
         minHeight: 46,
         borderTopWidth: index === 0 ? 0 : 1,
-        borderTopColor: ROW_LINE,
+        borderTopColor: ROW_LINE[scheme],
       }}
     >
       {on ? <PickedGlyph /> : <UnpickedGlyph />}
@@ -194,7 +196,7 @@ export function MissingCarryOverCard({
               backgroundColor: theme.surface,
               borderRadius: radius.xl,
               borderWidth: 1.5,
-              borderColor: OFFER_BORDER,
+              borderColor: OFFER_BORDER[scheme],
               paddingVertical: 14,
               paddingHorizontal: spacing[4],
               ...shadows.soft,
@@ -208,13 +210,13 @@ export function MissingCarryOverCard({
         </Text>
         <View
           style={{
-            backgroundColor: MISSING_BADGE_BG,
+            backgroundColor: MISSING_BADGE_BG[scheme],
             borderRadius: radius.full,
             paddingHorizontal: 10,
             paddingVertical: 3,
           }}
         >
-          <Text style={{ fontSize: 12.5, fontWeight: "600", color: MISSING_BADGE_TEXT }}>
+          <Text style={{ fontSize: 12.5, fontWeight: "600", color: MISSING_BADGE_TEXT[scheme] }}>
             {t("notifications.productCount", { count: missing.length })}
           </Text>
         </View>
@@ -256,7 +258,7 @@ export function MissingCarryOverCard({
           minHeight: 44,
           marginTop: 4,
           borderTopWidth: 1,
-          borderTopColor: ROW_LINE,
+          borderTopColor: ROW_LINE[scheme],
         }}
       >
         <Image
@@ -270,7 +272,7 @@ export function MissingCarryOverCard({
             {t("carryOver.quoted", { name: target.name })}
           </Text>
         </Text>
-        <Text style={{ fontSize: 14, fontWeight: "600", color: LINK_GREEN }}>
+        <Text style={{ fontSize: 14, fontWeight: "600", color: LINK_GREEN[scheme] }}>
           {t("carryOver.change")}
         </Text>
       </Pressable>
@@ -293,11 +295,11 @@ export function MissingCarryOverCard({
         }}
       >
         {mutation.isPending ? (
-          <ActivityIndicator color={DARK_GREEN} />
+          <ActivityIndicator color={DARK_GREEN[scheme]} />
         ) : (
           <>
-            {picked.length > 0 ? <PlusGlyph color={DARK_GREEN} /> : null}
-            <Text style={{ fontSize: 15, fontWeight: "600", color: DARK_GREEN }}>
+            {picked.length > 0 ? <PlusGlyph color={DARK_GREEN[scheme]} /> : null}
+            <Text style={{ fontSize: 15, fontWeight: "600", color: DARK_GREEN[scheme] }}>
               {picked.length > 0
                 ? t("carryOver.add", { count: picked.length })
                 : t("carryOver.pickSome")}
@@ -350,16 +352,17 @@ export function CarryOverDoneCard({
   note?: string | null;
   onOpen: (() => void) | null;
 }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   return (
     <View
       style={{
-        backgroundColor: DONE_BG,
+        backgroundColor: DONE_BG[scheme],
         borderRadius: radius.xl,
         borderWidth: 1.5,
-        borderColor: OFFER_BORDER,
+        borderColor: OFFER_BORDER[scheme],
         paddingVertical: 14,
         paddingHorizontal: spacing[4],
         gap: spacing[3],
@@ -401,12 +404,12 @@ export function CarryOverDoneCard({
             borderRadius: radius.full,
             backgroundColor: theme.surface,
             borderWidth: 1,
-            borderColor: OFFER_BORDER,
+            borderColor: OFFER_BORDER[scheme],
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Text style={{ fontSize: 15, fontWeight: "600", color: DARK_GREEN }}>
+          <Text style={{ fontSize: 15, fontWeight: "600", color: DARK_GREEN[scheme] }}>
             {t("carryOver.openList")}
           </Text>
         </Pressable>

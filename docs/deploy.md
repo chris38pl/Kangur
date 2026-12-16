@@ -463,6 +463,7 @@ Props and owners live in `shared/analytics/events.ts` and `ownership.ts` (the bu
 | | `onboarding_hint_shown` | One-time list tip (`hint`: `list_first_item`, `list_start_shopping`) | app |
 | Lists | `list_closed` | "Zakończ listę": to History without shopping, no push (`place`: list, home, history) | app |
 | Other | `review_prompt_requested` | Store review sheet asked for | app |
+| | `app_theme_changed` | Profil › Motyw aplikacji picked (`theme`: light, dark, system; light is the default) | app |
 | | `feedback_sent` | Feedback from the app (`type`, `has_attachment`, no text) | backend |
 | | `account_deleted` | Account deleted (`account_age_days`) | backend |
 

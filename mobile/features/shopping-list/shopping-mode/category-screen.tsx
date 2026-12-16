@@ -3,7 +3,6 @@ import {
   isShoppingCategory,
   type ShoppingCategory,
 } from "@shared/shopping-categories";
-import { useAuth } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
@@ -23,7 +22,7 @@ import {
   SkeletonBone,
 } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { shoppingDensity } from "@/design-system/shopping-density";
 import { LoadingTransition, layoutTransition } from "@/lib/motion";
 import {
@@ -38,21 +37,20 @@ import { getCategoryBadgeColors } from "@/features/shopping-item/category-badge-
 import { shoppingItemsQueryKey } from "@/features/shopping-item/query-keys";
 import type { ShoppingItem } from "@/features/shopping-item/schemas";
 import { useShoppingItems } from "@/features/shopping-item/useShoppingItems";
-import { notifyFinishedForActiveSession } from "@/features/shopping-list/session/notify-finished";
 import { useShoppingSession } from "@/features/shopping-list/session/useShoppingSession";
 import { useShoppingList } from "@/features/shopping-list/useShoppingLists";
-import {
-  navigateBack,
-  openTask,
-  replaceDetails,
-} from "@/lib/navigation";
+import { navigateBack, replaceDetails } from "@/lib/navigation";
 import { RemoteChangeToast, useListRealtime } from "@/lib/realtime";
 
+import { useAutoFinishRunning, useStopAutoFinishWhenOpen } from "./auto-finish";
+import { AutoFinishBanner } from "./auto-finish-banner";
 import {
   getCategoryTripPosition,
   nextCategoryWithActive,
   sortItemsInCategory,
 } from "./category-progress";
+import { afterOwnTick, finishShoppingTrip } from "./finish-trip";
+import { FinishedElsewhereSheet, useFinishedElsewhere } from "./finished-elsewhere";
 import { ShoppingFeedbackBanner } from "./shopping-feedback-banner";
 import { SwipeableItemRow } from "./swipeable-item-row";
 
@@ -164,8 +162,8 @@ export function ShoppingCategoryScreen({
   listId,
   category: categoryParam,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
-  const { getToken } = useAuth();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
@@ -179,10 +177,17 @@ export function ShoppingCategoryScreen({
   const [wasCategoryDone, setWasCategoryDone] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoFinishRunning = useAutoFinishRunning(listId);
+  useStopAutoFinishWhenOpen(listId, itemsQuery.data);
+
+  const finishedElsewhere = useFinishedElsewhere(listId, {
+    errors: [listQuery.error, itemsQuery.error],
+  });
 
   useListRealtime(listId, {
     workspaceId: listQuery.data?.workspaceId ?? null,
     cadence: "shopping",
+    onGone: finishedElsewhere.check,
   });
 
   const category: ShoppingCategory | null = isShoppingCategory(categoryParam)
@@ -267,6 +272,7 @@ export function ShoppingCategoryScreen({
       index,
     });
     patchCacheStatus(item.id, status);
+    afterOwnTick(listId, queryClient);
     await session.setItemStatus(item.id, status);
   };
 
@@ -274,6 +280,7 @@ export function ShoppingCategoryScreen({
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     setFeedback(null);
     patchCacheStatus(snapshot.item.id, snapshot.previousStatus);
+    afterOwnTick(listId, queryClient);
     await session.setItemStatus(snapshot.item.id, snapshot.previousStatus);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
@@ -589,15 +596,7 @@ export function ShoppingCategoryScreen({
                 if (next) {
                   replaceDetails(`/list/${listId}/shop/${next.category}`);
                 } else {
-                  const unavailable = (itemsQuery.data ?? []).filter(
-                    (i) => i.status === "unavailable",
-                  ).length;
-                  void notifyFinishedForActiveSession(
-                    listId,
-                    getToken,
-                    unavailable,
-                  );
-                  openTask(`/list/${listId}/shop/finish`);
+                  void finishShoppingTrip({ listId, queryClient });
                 }
               }}
               style={{
@@ -651,12 +650,20 @@ export function ShoppingCategoryScreen({
         listId={listId}
         layout="overlay"
         feedback={
-          feedback
+          // The countdown card takes the same place once the last product is ticked.
+          feedback && !autoFinishRunning
             ? { name: feedback.item.name, kind: feedback.appliedStatus }
             : null
         }
       />
 
+      <AutoFinishBanner listId={listId} />
+
+      <FinishedElsewhereSheet
+        notice={finishedElsewhere.notice}
+        onSummary={finishedElsewhere.openSummary}
+        onClose={finishedElsewhere.close}
+      />
     </View>
   );
 }

@@ -164,10 +164,12 @@ class ShoppingSessionManager {
    * items and replays last, so the list is archived (moved to History) only
    * after they reached the server. With signal it is sent right away; offline
    * it waits in the queue and the list stays hidden here until it lands.
+   * `waitForDelivery: false` returns once the finish is queued (the summary
+   * opens at once, app 1.0.11); the queue still sends it right away.
    */
   async finish(
     listId: string,
-    options?: { unavailableCount?: number },
+    options?: { unavailableCount?: number; waitForDelivery?: boolean },
   ): Promise<SessionSnapshot> {
     let snap = this.snapshots.get(listId);
     if (!snap || snap.state !== "ACTIVE") {
@@ -205,9 +207,16 @@ class ShoppingSessionManager {
       updatedAt: new Date().toISOString(),
     };
     await this.persist(snap);
-    await DataSyncEngine.drain(listId, {
+    const delivery = DataSyncEngine.drain(listId, {
       timeoutMs: FINISH_DELIVERY_TIMEOUT_MS,
     });
+    if (options?.waitForDelivery === false) {
+      void delivery.catch((error: unknown) => {
+        console.info("[shopping]", "FinishDeliveryFailed", error);
+      });
+      return snap;
+    }
+    await delivery;
     return snap;
   }
 

@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { BackHandler } from "react-native";
 import { useFocusEffect, useNavigation } from "expo-router";
 
+import { AutoFinish } from "./auto-finish";
 import { LeaveShoppingDialog } from "./leave-shopping-dialog";
 import { leaveShoppingTask } from "./shopping-task-intent";
 
@@ -46,6 +47,8 @@ export function useShoppingModeExitGuard(
       setVisible(false);
 
       const requestExit = () => {
+        // Asking to leave is not finishing: a running countdown stops.
+        AutoFinish.cancel(listId);
         setVisible(true);
       };
 
@@ -69,7 +72,7 @@ export function useShoppingModeExitGuard(
         sub.remove();
         unsub();
       };
-    }, [enabled, navigation]),
+    }, [enabled, listId, navigation]),
   );
 
   return {

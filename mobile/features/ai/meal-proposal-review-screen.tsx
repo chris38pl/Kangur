@@ -50,7 +50,7 @@ function IngredientRow({
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
-  const badge = getCategoryBadgeColors(operation.category);
+  const badge = getCategoryBadgeColors(operation.category, scheme);
   const subtitle = [operation.amount, operation.note]
     .filter(Boolean)
     .join(" · ");

@@ -108,11 +108,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: "kangur",
     owner: "chris38pl",
     // The server tells app versions apart by this (X-Kangur-App-Version).
-    version: "1.0.10",
+    version: "1.0.11",
     orientation: "portrait",
     icon: variant.icon,
     scheme: variant.scheme,
-    userInterfaceStyle: "light",
+    // The app picks light or dark itself (Profil › Motyw aplikacji, light by default) and
+    // tells the system through Appearance.setColorScheme. "automatic" lets "Jak w systemie"
+    // follow the phone on iOS; a fixed "light" here would pin system dialogs to light.
+    userInterfaceStyle: "automatic",
     ios: {
       supportsTablet: false,
       icon: variant.iosIcon,
@@ -183,6 +186,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           backgroundColor: "#FFFFFF",
         },
       ],
+      // Android: the strip with the system buttons follows the theme picked in the app.
+      "./plugins/with-navigation-bar-theme",
       [
         "expo-localization",
         // iOS only: writes CFBundleLocalizations. Android per-app language

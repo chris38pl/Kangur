@@ -1,5 +1,6 @@
-import { useUser } from "@clerk/clerk-expo";
+import { useClerk, useUser } from "@clerk/clerk-expo";
 import * as ImagePicker from "expo-image-picker";
+import { openSettings } from "expo-linking";
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import {
@@ -17,9 +18,8 @@ import { useTranslation } from "react-i18next";
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
-  brand,
   colors,
   radius,
   spacing,
@@ -28,6 +28,8 @@ import {
 import { BackIcon } from "@/features/auth/auth-icons";
 import { useMe } from "@/features/auth/useMe";
 import { NameSheet } from "@/features/profile/name-sheet";
+import { changePhoto, removePhoto } from "@/features/profile/profile-photo";
+import { useSyncPhoto } from "@/features/profile/useSyncPhoto";
 import {
   EmailOnlyPasswordRow,
   LoginMethodsSection,
@@ -124,16 +126,21 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 export function AccountDetailsScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const clerk = useClerk();
   const { user, isLoaded } = useUser();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  /** The window that asks before the picture goes away. Null when it is closed. */
+  const [removal, setRemoval] = useState<"asking" | "busy" | "failed" | null>(null);
   const [comingSoonOpen, setComingSoonOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const me = useMe();
+  const syncPhoto = useSyncPhoto();
 
   const showSoon = () => setComingSoonOpen(true);
 
@@ -164,29 +171,54 @@ export function AccountDetailsScreen() {
   const onChangePhoto = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert(t("profile.comingSoon"));
+      Alert.alert(t("feedback.permissionTitle"), t("profile.photoPermissionBody"), [
+        { text: t("common.cancel") },
+        {
+          text: t("feedback.openSettings"),
+          onPress: () => void openSettings(),
+        },
+      ]);
       return;
     }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.85,
-    });
+    let asset: ImagePicker.ImagePickerAsset | undefined;
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.85,
+      });
+      asset = result.assets?.[0];
+    } catch {
+      // A damaged picture, or one whose file is gone while the gallery still lists it.
+      Alert.alert(t("profile.photoUnreadable"));
+      return;
+    }
 
-    if (result.canceled || !result.assets[0] || !user) return;
+    if (!asset || !user) return;
 
     setUploadingPhoto(true);
     try {
-      const asset = result.assets[0];
       const response = await fetch(asset.uri);
       const blob = await response.blob();
-      await user.setProfileImage({ file: blob });
+      await changePhoto(user, blob);
+      syncPhoto.mutate();
     } catch {
-      Alert.alert(t("profile.comingSoon"));
+      Alert.alert(t("profile.changePhotoFailed"));
     } finally {
       setUploadingPhoto(false);
+    }
+  };
+
+  const onRemovePhoto = async () => {
+    setRemoval("busy");
+    try {
+      await removePhoto(clerk);
+      syncPhoto.mutate();
+      setRemoval(null);
+    } catch {
+      setRemoval("failed");
     }
   };
 
@@ -250,14 +282,19 @@ export function AccountDetailsScreen() {
           paddingBottom: Math.max(insets.bottom, spacing[4]) + spacing[6],
         }}
       >
-        <View style={{ alignItems: "center", marginBottom: spacing[6] }}>
+        <View
+          style={{
+            alignItems: "center",
+            marginBottom: user?.hasImage ? spacing[3] : spacing[6],
+          }}
+        >
           <View style={{ width: 112, height: 112 }}>
             <View
               style={{
                 width: 112,
                 height: 112,
                 borderRadius: radius.full,
-                backgroundColor: brand.accent,
+                backgroundColor: theme.backdrop,
                 overflow: "hidden",
                 alignItems: "center",
                 justifyContent: "center",
@@ -300,6 +337,25 @@ export function AccountDetailsScreen() {
               )}
             </Pressable>
           </View>
+
+          {/* Only for a real picture: Clerk draws one for everybody else. */}
+          {user?.hasImage ? (
+            <Pressable
+              onPress={() => setRemoval("asking")}
+              disabled={uploadingPhoto}
+              accessibilityRole="button"
+              style={{
+                minHeight: 44,
+                marginTop: spacing[2],
+                paddingHorizontal: spacing[4],
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ ...typography.label, color: theme.danger }}>
+                {t("feedback.removePhoto")}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
 
         <Card>
@@ -334,6 +390,25 @@ export function AccountDetailsScreen() {
         place="profile"
         currentName={myName}
         onClose={() => setNameOpen(false)}
+      />
+
+      <FeedbackSheet
+        visible={removal !== null}
+        image={brandAssets.deleteList}
+        title={t("profile.removePhotoTitle")}
+        body={t(
+          removal === "failed"
+            ? "profile.removePhotoFailed"
+            : "profile.removePhotoBody",
+        )}
+        primaryLabel={t("feedback.removePhoto")}
+        onPrimary={() => void onRemovePhoto()}
+        secondaryLabel={t("common.cancel")}
+        onSecondary={() => setRemoval(null)}
+        primaryDestructive
+        busy={removal === "busy"}
+        imageWidth={200}
+        imageHeight={200}
       />
 
       <FeedbackSheet

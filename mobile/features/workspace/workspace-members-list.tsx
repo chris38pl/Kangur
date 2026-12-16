@@ -3,38 +3,24 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { colors, radius, spacing, typography } from "@/design-system/tokens";
+import { colors, spacing, typography } from "@/design-system/tokens";
 
+import { MemberAvatar } from "./member-avatar";
 import { NameBanner } from "./name-banner";
 import { RemoveMemberSheet } from "./remove-member-sheet";
 import type { WorkspaceMember } from "./schemas";
 import { useRemoveMember } from "./useWorkspaceInvites";
 import { saveFailureKey } from "./workspace-edit";
 
-const AVATAR_PALETTE = [
-  { background: "#FDECEC", text: "#C45C5C" },
-  { background: "#EAF7F2", text: "#2F8F84" },
-  { background: "#EEEAF8", text: "#7B6BC9" },
-  { background: "#FFF1E6", text: "#D4783A" },
-  { background: "#E8F2FB", text: "#4A7FB5" },
-  { background: "#FDF0F5", text: "#C46B8A" },
-] as const;
-
 type Props = {
   workspaceId: string;
   members: WorkspaceMember[];
+  /** When `members` last came from the server. */
+  refreshedAt: number;
   currentUserId: string | null;
   actorRole: "owner" | "admin" | "member" | null;
   loading?: boolean;
 };
-
-function avatarColors(seed: string) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash + seed.charCodeAt(i) * (i + 1)) % AVATAR_PALETTE.length;
-  }
-  return AVATAR_PALETTE[hash] ?? AVATAR_PALETTE[0];
-}
 
 /** MVP: no role UI - only owner/admin may remove other non-owner members. */
 function canRemoveMember(
@@ -52,6 +38,7 @@ function canRemoveMember(
 export function WorkspaceMembersList({
   workspaceId,
   members,
+  refreshedAt,
   currentUserId,
   actorRole,
   loading,
@@ -101,8 +88,6 @@ export function WorkspaceMembersList({
         <View style={{ gap: spacing[1] }}>
           {members.map((member) => {
             const isYou = member.userId === currentUserId;
-            const initial = (member.displayName.trim()[0] ?? "?").toUpperCase();
-            const avatar = avatarColors(member.userId);
             const name = isYou
               ? `${member.displayName} ${t("workspace.youSuffix")}`
               : member.displayName;
@@ -122,26 +107,12 @@ export function WorkspaceMembersList({
                   paddingVertical: spacing[3],
                 }}
               >
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: radius.full,
-                    backgroundColor: avatar.background,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      ...typography.label,
-                      color: avatar.text,
-                      fontWeight: "700",
-                    }}
-                  >
-                    {initial}
-                  </Text>
-                </View>
+                <MemberAvatar
+                  userId={member.userId}
+                  name={member.displayName}
+                  photoUrl={member.photoUrl}
+                  refreshedAt={refreshedAt}
+                />
 
                 <Text
                   numberOfLines={1}

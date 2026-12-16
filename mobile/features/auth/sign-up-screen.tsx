@@ -23,7 +23,11 @@ import {
 } from "@/design-system/shopping-density";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { AuthBrandHero } from "@/features/auth/auth-brand-hero";
-import { getClerkErrorMessage } from "@/features/auth/clerk-error";
+import { requireClerkAnswer } from "@/features/auth/clerk-answer";
+import {
+  getAuthErrorMessage,
+  getClerkErrorMessage,
+} from "@/features/auth/clerk-error";
 import {
   AppleIcon,
   BackIcon,
@@ -115,12 +119,14 @@ export function SignUpScreen() {
       invite: Boolean(pendingInvitePath()),
     });
     try {
-      await signUp.create({
-        emailAddress: email.trim(),
-        password,
-        firstName,
-        ...(lastName ? { lastName } : {}),
-      });
+      await requireClerkAnswer(signUp, () =>
+        signUp.create({
+          emailAddress: email.trim(),
+          password,
+          firstName,
+          ...(lastName ? { lastName } : {}),
+        }),
+      );
 
       if (signUp.status === "complete" && signUp.createdSessionId) {
         await setActive({ session: signUp.createdSessionId });
@@ -133,7 +139,9 @@ export function SignUpScreen() {
         return;
       }
 
-      await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+      await requireClerkAnswer(signUp, () =>
+        signUp.prepareEmailAddressVerification({ strategy: "email_code" }),
+      );
       setStep("verify");
     } catch (err) {
       console.info("[auth]", "SignUpFailed", err);
@@ -141,7 +149,7 @@ export function SignUpScreen() {
         "sign_up_failed",
         signUpFailedProps({ method: "email", screen: "sign_up", step: "create", error: err }),
       );
-      setError(getClerkErrorMessage(err, t, "auth.errors.signUpFailed"));
+      setError(getAuthErrorMessage(err, t, "auth.errors.signUpFailed"));
     } finally {
       setBusy(false);
     }
@@ -152,9 +160,11 @@ export function SignUpScreen() {
     setBusy(true);
     setError(null);
     try {
-      const result = await signUp.attemptEmailAddressVerification({
-        code: code.trim(),
-      });
+      const result = await requireClerkAnswer(signUp, () =>
+        signUp.attemptEmailAddressVerification({
+          code: code.trim(),
+        }),
+      );
 
       if (result.status === "complete" && result.createdSessionId) {
         await setActive({ session: result.createdSessionId });
@@ -183,7 +193,7 @@ export function SignUpScreen() {
         "sign_up_failed",
         signUpFailedProps({ method: "email", screen: "sign_up", step: "verify", error: err }),
       );
-      setError(getClerkErrorMessage(err, t, "auth.errors.verificationFailed"));
+      setError(getAuthErrorMessage(err, t, "auth.errors.verificationFailed"));
     } finally {
       setBusy(false);
     }

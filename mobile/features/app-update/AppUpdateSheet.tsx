@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet } from "@/components/feedback-sheet";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 
 export type AppUpdateSheetVariant = "soft" | "force";
 
@@ -22,6 +22,7 @@ export function AppUpdateSheet({
   onUpdate,
   onLater,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
 
   // Force UI (blocking, no Later) lands in a later milestone.

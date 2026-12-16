@@ -16,7 +16,7 @@ import { FeedbackSheet } from "@/components/feedback-sheet";
 import { Screen } from "@/components/Screen";
 import { SkeletonBone } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import {
   colors,
   radius,
@@ -24,6 +24,7 @@ import {
   typography,
 } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
+import { requireClerkAnswer } from "@/features/auth/clerk-answer";
 import { clearLocalUserData } from "@/features/profile/clearLocalUserData";
 import { DeleteAccountSheet } from "@/features/profile/delete-account-sheet";
 import { deleteMeAccount } from "@/features/profile/api";
@@ -73,6 +74,44 @@ function SectionCard({
         {footer}
       </View>
     </View>
+  );
+}
+
+function CardButton({
+  label,
+  onPress,
+  disabled = false,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const scheme = useColorScheme() ?? "light";
+  const theme = colors[scheme];
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      style={{
+        paddingVertical: spacing[4],
+        alignItems: "center",
+        borderTopWidth: 1,
+        borderTopColor: theme.border,
+        opacity: disabled ? 0.6 : 1,
+      }}
+    >
+      <Text
+        style={{
+          ...typography.label,
+          color: theme.primary,
+          fontWeight: "600",
+        }}
+      >
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -153,6 +192,7 @@ function sessionLocation(
 }
 
 export function PrivacyScreen() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -164,6 +204,7 @@ export function PrivacyScreen() {
   const {
     sessions,
     isLoading,
+    refetch,
     revokeOne,
     revokeOthers,
   } = useClerkSessions();
@@ -248,7 +289,7 @@ export function PrivacyScreen() {
       await deleteMeAccount(token);
 
       try {
-        await user.delete();
+        await requireClerkAnswer(user, () => user.delete());
       } catch (clerkError) {
         console.info("[auth]", "DeleteAccountClerkFailed", clerkError);
         Alert.alert(t("privacy.delete.clerkFailed"));
@@ -330,29 +371,14 @@ export function PrivacyScreen() {
         <SectionCard
           title={t("privacy.sessions.title")}
           footer={
-            !isLoading && sessions.some((s) => !s.isCurrent) ? (
-              <Pressable
+            isLoading ? null : sessions.length === 0 ? (
+              <CardButton label={t("auth.retry")} onPress={() => void refetch()} />
+            ) : sessions.some((s) => !s.isCurrent) ? (
+              <CardButton
+                label={t("privacy.sessions.revokeOthers")}
                 onPress={onRevokeOthers}
                 disabled={revokeOthers.isPending}
-                accessibilityRole="button"
-                style={{
-                  paddingVertical: spacing[4],
-                  alignItems: "center",
-                  borderTopWidth: 1,
-                  borderTopColor: theme.border,
-                  opacity: revokeOthers.isPending ? 0.6 : 1,
-                }}
-              >
-                <Text
-                  style={{
-                    ...typography.label,
-                    color: theme.primary,
-                    fontWeight: "600",
-                  }}
-                >
-                  {t("privacy.sessions.revokeOthers")}
-                </Text>
-              </Pressable>
+              />
             ) : null
           }
         >
@@ -361,7 +387,7 @@ export function PrivacyScreen() {
           ) : sessions.length === 0 ? (
             <View style={{ padding: spacing[4] }}>
               <Text style={{ ...typography.body, color: theme.textMuted }}>
-                {t("privacy.sessions.empty")}
+                {t("auth.errors.NETWORK_ERROR")}
               </Text>
             </View>
           ) : (

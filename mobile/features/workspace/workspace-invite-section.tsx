@@ -123,7 +123,7 @@ export function WorkspaceInviteSection({ workspace, canManage }: Props) {
                   hitSlop={6}
                   accessibilityRole="button"
                   style={{
-                    backgroundColor: "#FDECEC",
+                    backgroundColor: scheme === "dark" ? "#3B2A31" : "#FDECEC",
                     borderRadius: radius.full,
                     paddingHorizontal: spacing[3],
                     paddingVertical: spacing[1] + 2,

@@ -28,7 +28,12 @@ import {
   LockFieldIcon,
   MailFieldIcon,
 } from "@/features/auth/auth-icons";
-import { getClerkErrorMessage } from "@/features/auth/clerk-error";
+import { requireClerkAnswer } from "@/features/auth/clerk-answer";
+import {
+  getClerkErrorCode,
+  getClerkErrorMessage,
+  isNetworkError,
+} from "@/features/auth/clerk-error";
 import { logAuthSuccess, runClerkOAuth } from "@/features/auth/oauth";
 import { shouldShowOAuthFailure } from "@/features/auth/oauth-outcome";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
@@ -38,31 +43,11 @@ const RESEND_COOLDOWN_SECONDS = 60;
 
 type Step = "email" | "code" | "password" | "no_password";
 
-function getClerkErrorCode(error: unknown): string | null {
-  if (!error || typeof error !== "object") return null;
-  const err = error as { errors?: { code?: string }[]; code?: string };
-  return err.errors?.[0]?.code ?? err.code ?? null;
-}
-
 function isIdentifierNotFound(error: unknown): boolean {
   const code = getClerkErrorCode(error);
   return (
     code === "form_identifier_not_found" ||
     code === "form_identifier_not_found__email_address"
-  );
-}
-
-function isNetworkError(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
-  const err = error as { message?: string; errors?: { code?: string }[] };
-  const code = err.errors?.[0]?.code;
-  if (code === "network_error" || code === "failed_to_fetch") return true;
-  const msg = (err.message ?? "").toLowerCase();
-  return (
-    msg.includes("network") ||
-    msg.includes("fetch") ||
-    msg.includes("offline") ||
-    msg.includes("internet")
   );
 }
 
@@ -227,10 +212,12 @@ export function ForgotPasswordScreen() {
     clearError();
     try {
       // Primary path: create with reset strategy (sends the code).
-      const created = await signIn.create({
-        strategy: "reset_password_email_code",
-        identifier,
-      });
+      const created = await requireClerkAnswer(signIn, () =>
+        signIn.create({
+          strategy: "reset_password_email_code",
+          identifier,
+        }),
+      );
       const factors = created.supportedFirstFactors as
         | Array<{ strategy: string; emailAddressId?: string }>
         | undefined;
@@ -272,7 +259,9 @@ export function ForgotPasswordScreen() {
 
       // Strategy may be unavailable (e.g. OAuth-only). Probe factors.
       try {
-        const probed = await signIn.create({ identifier });
+        const probed = await requireClerkAnswer(signIn, () =>
+          signIn.create({ identifier }),
+        );
         const factors = probed.supportedFirstFactors as
           | Array<{ strategy: string; emailAddressId?: string }>
           | undefined;
@@ -282,10 +271,12 @@ export function ForgotPasswordScreen() {
           return;
         }
         if (resetFactor) {
-          await signIn.prepareFirstFactor({
-            strategy: "reset_password_email_code",
-            emailAddressId: resetFactor.emailAddressId,
-          });
+          await requireClerkAnswer(signIn, () =>
+            signIn.prepareFirstFactor({
+              strategy: "reset_password_email_code",
+              emailAddressId: resetFactor.emailAddressId,
+            }),
+          );
           setPrivacyOnly(false);
           setEmailAddressId(resetFactor.emailAddressId);
           setStep("code");
@@ -341,10 +332,12 @@ export function ForgotPasswordScreen() {
     setBusy(true);
     clearError();
     try {
-      await signIn.prepareFirstFactor({
-        strategy: "reset_password_email_code",
-        emailAddressId,
-      });
+      await requireClerkAnswer(signIn, () =>
+        signIn.prepareFirstFactor({
+          strategy: "reset_password_email_code",
+          emailAddressId,
+        }),
+      );
       startResendCooldown();
       Analytics.track("forgot_password_code_sent", { resend: true });
     } catch (err) {
@@ -379,10 +372,12 @@ export function ForgotPasswordScreen() {
     setBusy(true);
     clearError();
     try {
-      const result = await signIn.attemptFirstFactor({
-        strategy: "reset_password_email_code",
-        code: trimmed,
-      });
+      const result = await requireClerkAnswer(signIn, () =>
+        signIn.attemptFirstFactor({
+          strategy: "reset_password_email_code",
+          code: trimmed,
+        }),
+      );
 
       if (result.status === "needs_new_password") {
         Analytics.track("forgot_password_verified", {});
@@ -439,10 +434,12 @@ export function ForgotPasswordScreen() {
     setBusy(true);
     clearError();
     try {
-      const result = await signIn.resetPassword({
-        password: next,
-        signOutOfOtherSessions: true,
-      });
+      const result = await requireClerkAnswer(signIn, () =>
+        signIn.resetPassword({
+          password: next,
+          signOutOfOtherSessions: true,
+        }),
+      );
 
       if (result.status === "complete" && result.createdSessionId) {
         await setActive({ session: result.createdSessionId });

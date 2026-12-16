@@ -10,15 +10,11 @@ import {
   useState,
 } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
 
 import { BootDiagnosticsOverlay } from "@/components/BootDiagnosticsOverlay";
 import { BrandedBootSplash } from "@/components/BrandedBootSplash";
+import { useColorScheme } from "@/components/useColorScheme";
+import { colors } from "@/design-system/tokens";
 import {
   bootLog,
   hideNativeSplashLogged,
@@ -26,7 +22,8 @@ import {
 
 const MIN_MS = 850;
 const MAX_MS = 1500;
-const CONTENT_FADE_MS = 260;
+/** The splash fades in 260 ms and reports back. After this long it goes without the report. */
+const EXIT_MAX_MS = 1000;
 
 /** Once per JS process - warm navigation must never re-show the brand splash. */
 let coldStartSplashConsumed = false;
@@ -60,6 +57,7 @@ type Props = { children: ReactNode };
  * beyond the min aesthetic window. Soft update lives in AppUpdateGate (sibling).
  */
 export function AppStartupController({ children }: Props) {
+  const theme = colors[useColorScheme() ?? "light"];
   const { isLoaded, isSignedIn } = useAuth();
   const [phase, setPhase] = useState<StartupPhase>(() =>
     coldStartSplashConsumed ? "done" : "enter",
@@ -70,7 +68,6 @@ export function AppStartupController({ children }: Props) {
   const bootReadyRef = useRef(false);
   const startedAtRef = useRef(0);
   const exitRequestedRef = useRef(false);
-  const contentOpacity = useSharedValue(phase === "done" ? 1 : 0);
 
   useEffect(() => {
     bootLog(
@@ -96,11 +93,7 @@ export function AppStartupController({ children }: Props) {
       `exit phase start elapsed=${elapsed} bootReady=${String(bootReadyRef.current)}`,
     );
     setPhase("exit");
-    contentOpacity.value = withTiming(1, {
-      duration: CONTENT_FADE_MS,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [contentOpacity]);
+  }, []);
 
   const notifyBootReady = useCallback(() => {
     bootReadyRef.current = true;
@@ -140,10 +133,15 @@ export function AppStartupController({ children }: Props) {
     setPhase("done");
   }, []);
 
-  const contentStyle = useAnimatedStyle(() => ({
-    flex: 1,
-    opacity: contentOpacity.value,
-  }));
+  // The end of the fade comes from an animation. Should it never report, the splash must still go.
+  useEffect(() => {
+    if (phase !== "exit") return;
+    const timer = setTimeout(() => {
+      bootLog("app_startup_controller", "splash fade did not report its end");
+      onExitComplete();
+    }, EXIT_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [phase, onExitComplete]);
 
   const value = useMemo(
     () => ({
@@ -157,8 +155,20 @@ export function AppStartupController({ children }: Props) {
 
   return (
     <AppStartupContext.Provider value={value}>
-      <View style={styles.root}>
-        <Animated.View style={contentStyle}>{children}</Animated.View>
+      {/* Shows through while the splash fades out; without it a white flash in dark. */}
+      <View style={[styles.root, { backgroundColor: theme.bg }]}>
+        {/*
+          The app is never hidden here, the splash above only covers it. It used to fade in from
+          opacity 0, and Reanimated could lose the final value (a busy start, the app left right
+          after it), which left the whole screen empty until a restart.
+        */}
+        <View
+          style={styles.root}
+          collapsable={false}
+          pointerEvents={phase === "enter" ? "none" : "auto"}
+        >
+          {children}
+        </View>
         {showSplash ? (
           <BrandedBootSplash
             exiting={phase === "exit"}

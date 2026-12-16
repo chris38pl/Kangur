@@ -49,31 +49,37 @@ export function ShowMoreButton({
         accessibilityRole="button"
         accessibilityLabel={a11y}
         accessibilityState={{ busy }}
-        style={({ pressed }) => ({
-          minHeight: 48,
-          borderRadius: radius.md,
-          borderWidth: 1,
-          borderColor: theme.border,
-          backgroundColor: pressed ? theme.section : theme.surface,
-          alignItems: "center",
-          justifyContent: "center",
-          paddingHorizontal: spacing[4],
-          paddingVertical: spacing[3],
-          opacity: busy ? 0.7 : 1,
-        })}
       >
-        {busy ? (
-          <ActivityIndicator color={theme.primary} />
-        ) : (
-          <Text
+        {/* The frame is a View: a style function on Pressable is lost on phones. */}
+        {({ pressed }) => (
+          <View
             style={{
-              ...typography.label,
-              color: theme.primary,
-              fontWeight: "700",
+              minHeight: 48,
+              borderRadius: radius.md,
+              borderWidth: 1,
+              borderColor: theme.border,
+              backgroundColor: pressed ? theme.section : theme.surface,
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: spacing[4],
+              paddingVertical: spacing[3],
+              opacity: busy ? 0.7 : 1,
             }}
           >
-            {title}
-          </Text>
+            {busy ? (
+              <ActivityIndicator color={theme.primary} />
+            ) : (
+              <Text
+                style={{
+                  ...typography.label,
+                  color: theme.primary,
+                  fontWeight: "700",
+                }}
+              >
+                {title}
+              </Text>
+            )}
+          </View>
         )}
       </Pressable>
     </View>

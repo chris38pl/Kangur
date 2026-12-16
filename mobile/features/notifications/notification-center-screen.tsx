@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
 import { NotificationsSkeleton } from "@/components/skeleton";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { FadeInContent } from "@/lib/motion";
 import { BackIcon } from "@/features/auth/auth-icons";
@@ -44,6 +44,7 @@ const SECTION_ORDER: NotificationSectionKey[] = ["today", "earlier"];
 const HEADER_SIDE = 40;
 
 export function NotificationCenterScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -239,14 +240,13 @@ export function NotificationCenterScreen() {
             />
           </View>
 
+          {/* Screen already keeps clear of the system bar, and the mark-all bar
+              below sits in the layout, so the list always ends above both. */}
           <ScrollView
             contentContainerStyle={{
               paddingHorizontal: spacing[4],
               paddingTop: spacing[4],
-              paddingBottom:
-                spacing[6] +
-                insets.bottom +
-                (unreadCount > 0 ? 72 : 0),
+              paddingBottom: spacing[6],
             }}
             refreshControl={
               <RefreshControl
@@ -299,12 +299,16 @@ export function NotificationCenterScreen() {
           </ScrollView>
 
           {unreadCount > 0 ? (
+            // Full-width bar docked at the bottom, like the app's other action
+            // bars: a line on top and the screen colour down to the system bar.
             <View
               style={{
-                position: "absolute",
-                left: spacing[4],
-                right: spacing[4],
-                bottom: spacing[4] + insets.bottom,
+                paddingHorizontal: spacing[4],
+                paddingTop: spacing[3],
+                paddingBottom: spacing[3],
+                backgroundColor: theme.bg,
+                borderTopWidth: 1,
+                borderTopColor: theme.border,
               }}
             >
               <Pressable

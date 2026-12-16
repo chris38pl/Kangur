@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { Screen } from "@/components/Screen";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { BackIcon } from "@/features/auth/auth-icons";
 import { useMe } from "@/features/auth/useMe";
@@ -162,6 +162,7 @@ function itemIcon(id: AppMenuItemId, color: string) {
 }
 
 export function MenuScreen() {
+  const brandAssets = useBrandAssets();
   const { t, i18n } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];

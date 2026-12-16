@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { colors, radius, spacing } from "@/design-system/tokens";
+import { brand, colors, radius, spacing } from "@/design-system/tokens";
 import { useMe } from "@/features/auth/useMe";
 import { useShoppingItems } from "@/features/shopping-item/useShoppingItems";
 import { useShoppingLists } from "@/features/shopping-list/useShoppingLists";
@@ -20,10 +20,11 @@ import { CarryOverDoneCard } from "./missing-carry-over-card";
 import { CarryOverOfflineError, useCarryOverMissing, useCarryOverState } from "./useCarryOver";
 import { useIsOnline } from "./useIsOnline";
 
-const MISSING_BG = "#FDF2F2";
-const MISSING_BORDER = "#FCE4E4";
-const CHIP_BORDER = "#F3D6D6";
-const DARK_GREEN = "#1E7F6E";
+/** Each colour with its dark-theme twin. */
+const MISSING_BG = { light: "#FDF2F2", dark: "#2E2228" } as const;
+const MISSING_BORDER = { light: "#FCE4E4", dark: "#4A2F36" } as const;
+const CHIP_BORDER = { light: "#F3D6D6", dark: "#5A3A40" } as const;
+const DARK_GREEN = { light: "#1E7F6E", dark: brand.primaryLight } as const;
 
 type Props = {
   sourceListId: string;
@@ -108,9 +109,9 @@ export function MissingCarryOverQuick({ sourceListId, workspaceId, onOpenList }:
   return (
     <View
       style={{
-        backgroundColor: MISSING_BG,
+        backgroundColor: MISSING_BG[scheme],
         borderWidth: 1,
-        borderColor: MISSING_BORDER,
+        borderColor: MISSING_BORDER[scheme],
         borderRadius: radius.xl,
         padding: 14,
         gap: 10,
@@ -132,7 +133,7 @@ export function MissingCarryOverQuick({ sourceListId, workspaceId, onOpenList }:
               borderRadius: radius.full,
               backgroundColor: theme.surface,
               borderWidth: 1,
-              borderColor: CHIP_BORDER,
+              borderColor: CHIP_BORDER[scheme],
               flexDirection: "row",
               alignItems: "center",
               gap: 6,
@@ -165,11 +166,11 @@ export function MissingCarryOverQuick({ sourceListId, workspaceId, onOpenList }:
         }}
       >
         {mutation.isPending ? (
-          <ActivityIndicator color={DARK_GREEN} />
+          <ActivityIndicator color={DARK_GREEN[scheme]} />
         ) : (
           <>
-            <PlusGlyph size={17} color={DARK_GREEN} />
-            <Text style={{ fontSize: 15, fontWeight: "600", color: DARK_GREEN }}>
+            <PlusGlyph size={17} color={DARK_GREEN[scheme]} />
+            <Text style={{ fontSize: 15, fontWeight: "600", color: DARK_GREEN[scheme] }}>
               {t("carryOver.addToList")}
             </Text>
           </>

@@ -72,6 +72,31 @@ describe("lists from a newer server", () => {
     assert.equal(members.members[1]!.hasName, true);
   });
 
+  it("reads profile pictures, and everyone stays on the list without one", () => {
+    const member = (id: string, extra: object) => ({
+      id,
+      userId: id,
+      displayName: "Kasia",
+      role: "member",
+      joinedAt: "x",
+      ...extra,
+    });
+    const { members } = WorkspaceMemberListSchema.parse({
+      members: [
+        member("photo", { photoUrl: "https://img.clerk.com/abc" }),
+        member("none", { photoUrl: null }),
+        member("server-before-1.0.11", {}),
+        member("odd-value", { photoUrl: { src: "https://img.clerk.com/abc" } }),
+      ],
+    });
+    assert.deepEqual(members.map((m) => [m.userId, m.photoUrl]), [
+      ["photo", "https://img.clerk.com/abc"],
+      ["none", null],
+      ["server-before-1.0.11", null],
+      ["odd-value", null],
+    ]);
+  });
+
   it("reads a preview from the server before 1.0.9 too", () => {
     const preview = InvitationPreviewSchema.parse({
       invitationId: "i1",

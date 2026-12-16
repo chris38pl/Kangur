@@ -7,9 +7,10 @@ import { useTranslation } from "react-i18next";
 
 import { FeedbackSheet } from "@/components/feedback-sheet";
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { AppleIcon, GoogleIcon } from "@/features/auth/auth-icons";
+import { requireClerkAnswer } from "@/features/auth/clerk-answer";
 import { getClerkErrorMessage } from "@/features/auth/clerk-error";
 import { logAuthSuccess } from "@/features/auth/oauth";
 
@@ -121,6 +122,7 @@ function MethodRow({
  * Login methods + password UX for account details (email / Google / Apple).
  */
 export function LoginMethodsSection() {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
@@ -185,7 +187,7 @@ export function LoginMethodsSection() {
     }
     setBusyProvider(provider);
     try {
-      await account.destroy();
+      await requireClerkAnswer(account, () => account.destroy());
       await user.reload();
       setDisconnectTarget(null);
     } catch (err) {

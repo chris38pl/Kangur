@@ -3,7 +3,7 @@ import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 import { Analytics } from "@/lib/analytics";
 
@@ -17,6 +17,7 @@ const TIP = {
  * the person types right away. Gone after "OK" or the first product.
  */
 export function FirstItemTip({ onDismiss }: { onDismiss: () => void }) {
+  const brandAssets = useBrandAssets();
   const { t } = useTranslation();
   const scheme = useColorScheme() ?? "light";
   const palette = TIP[scheme];
@@ -64,7 +65,7 @@ export function FirstItemTip({ onDismiss }: { onDismiss: () => void }) {
               transform: [{ translateY: 4 }],
             }}
           >
-            <Text style={{ color: "#FFFFFF", fontSize: 17, lineHeight: 19, fontWeight: "600" }}>+</Text>
+            <Text style={{ color: colors[scheme].onPrimary, fontSize: 17, lineHeight: 19, fontWeight: "600" }}>+</Text>
           </View>
         </Text>
         <Text style={{ ...typography.body, color: palette.text, marginTop: spacing[1] }}>

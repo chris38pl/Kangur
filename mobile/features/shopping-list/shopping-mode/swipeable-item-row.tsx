@@ -23,6 +23,7 @@ import {
   spacing,
   typography,
 } from "@/design-system/tokens";
+import { amountForWrapping } from "@/features/shopping-item/amount-wrap";
 import { getCategoryBadgeColors } from "@/features/shopping-item/category-badge-colors";
 import type { ShoppingItem } from "@/features/shopping-item/schemas";
 import { listItemEntering } from "@/lib/motion";
@@ -286,17 +287,41 @@ export function SwipeableItemRow({
               </View>
 
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text
+                {/* Same rule as the list row: a long amount takes its own
+                    line under the name instead of squeezing it. */}
+                <View
                   style={{
-                    ...typography.headline,
-                    color: theme.text,
-                    fontSize: 16,
-                    lineHeight: 22,
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    columnGap: spacing[3],
                   }}
-                  numberOfLines={1}
                 >
-                  {item.name}
-                </Text>
+                  <Text
+                    style={{
+                      ...typography.headline,
+                      flexGrow: 1,
+                      flexShrink: 1,
+                      color: theme.text,
+                      fontSize: 16,
+                      lineHeight: 22,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {item.name}
+                  </Text>
+                  {item.amount ? (
+                    <Text
+                      style={{
+                        ...typography.label,
+                        flexShrink: 1,
+                        color: theme.textMuted,
+                      }}
+                    >
+                      {amountForWrapping(item.amount)}
+                    </Text>
+                  ) : null}
+                </View>
                 {item.note ? (
                   <Text
                     style={{
@@ -310,20 +335,6 @@ export function SwipeableItemRow({
                   </Text>
                 ) : null}
               </View>
-
-              {item.amount ? (
-                <Text
-                  style={{
-                    ...typography.label,
-                    color: theme.textMuted,
-                    flexShrink: 0,
-                    marginLeft: spacing[2],
-                  }}
-                  numberOfLines={1}
-                >
-                  {item.amount}
-                </Text>
-              ) : null}
             </View>
           </Animated.View>
         </GestureDetector>

@@ -21,7 +21,7 @@ export function PrivacyContent({ locale }: Props) {
     return (
       <article className="mkt-legal">
         <h1>Polityka prywatności</h1>
-        <p className="mkt-meta">Ostatnia aktualizacja: 15 grudnia 2026</p>
+        <p className="mkt-meta">Ostatnia aktualizacja: 17 grudnia 2026</p>
 
         <p>
           Niniejsza polityka opisuje, jak Kangur („my”, „aplikacja”) przetwarza
@@ -43,6 +43,12 @@ export function PrivacyContent({ locale }: Props) {
             <strong>Imię:</strong> imię, które podasz w Kangurze albo przy
             logowaniu, widzą osoby w Twoich przestrzeniach. Podanie imienia jest
             dobrowolne. Usunięcie konta usuwa też imię.
+          </li>
+          <li>
+            <strong>Zdjęcie w profilu:</strong> zdjęcie, które ustawisz w
+            Kangurze, albo zdjęcie z konta Google, którym się logujesz, widzą
+            osoby w Twoich przestrzeniach. Możesz je zmienić albo usunąć w
+            Profilu. Usunięcie konta usuwa też zdjęcie.
           </li>
           <li>
             <strong>Treści użytkownika:</strong> listy zakupów, pozycje,
@@ -176,7 +182,7 @@ export function PrivacyContent({ locale }: Props) {
     <article className="mkt-legal" lang={locale === lang ? undefined : lang}>
       <h1>Privacy Policy</h1>
       <p className="mkt-meta">
-        Last updated: 15 December 2026
+        Last updated: 17 December 2026
         {locale !== "en" ? <> · English</> : null}
       </p>
 
@@ -202,6 +208,12 @@ export function PrivacyContent({ locale }: Props) {
           <strong>Name:</strong> the name you give in Kangur or when signing in
           is seen by the people in your spaces. Giving a name is optional.
           Deleting the account deletes the name too.
+        </li>
+        <li>
+          <strong>Profile picture:</strong> the picture you set in Kangur, or the
+          one from the Google account you sign in with, is seen by the people in
+          your spaces. You can change or remove it in Profile. Deleting the
+          account deletes the picture too.
         </li>
         <li>
           <strong>User content:</strong> shopping lists, items, notes, workspace

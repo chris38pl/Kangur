@@ -1,7 +1,7 @@
 import { Image, Pressable, Text, View } from "react-native";
 
 import { useColorScheme } from "@/components/useColorScheme";
-import { brandAssets } from "@/design-system/brand-assets";
+import { useBrandAssets } from "@/hooks/useBrandAssets";
 import { colors, radius, spacing, typography } from "@/design-system/tokens";
 
 const BUTTON = "#1E7F6E";
@@ -35,6 +35,7 @@ export function TipBubble({
   arrow,
   arrowLeft,
 }: Props) {
+  const brandAssets = useBrandAssets();
   const scheme = useColorScheme() ?? "light";
   const theme = colors[scheme];
 
