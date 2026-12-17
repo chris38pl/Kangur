@@ -12,7 +12,6 @@ import {
   readFeedbackQuery,
 } from "@/lib/admin/feedbackRules";
 import { pageOf } from "@/lib/admin/listParams";
-import { stateTime } from "@/lib/admin/overviewRules";
 
 export const metadata: Metadata = { title: "Zgłoszenia" };
 
@@ -35,7 +34,7 @@ export default async function AdminFeedbackPage({ searchParams }: { searchParams
       query={query}
       page={{ ...page, rows: page.rows.map((row) => feedbackView(row, now)) }}
       scopeCounts={feedbackScopeCounts(rows, query)}
-      stateLine={stateTime(now)}
+      now={now}
     />
   );
 }

@@ -1,4 +1,5 @@
 import { PeopleTable } from "@/components/admin/AdminTables";
+import { RefreshStamp } from "@/components/admin/RefreshStamp";
 import {
   ChipRow,
   Pager,
@@ -61,8 +62,9 @@ export function PeopleScreen({
           <h1>Ludzie</h1>
           <p>
             {summary} Ostatnio znaczy ostatnie użycie: wejście do aplikacji, lista, produkt, AI
-            albo zakupy. {stateTime(now)}
+            albo zakupy.
           </p>
+          <RefreshStamp label={stateTime(now)} at={now.getTime()} />
         </div>
         <TaggedSwitch value={query.tagged} hrefFor={(tagged) => peopleHref(query, { tagged })} />
       </div>

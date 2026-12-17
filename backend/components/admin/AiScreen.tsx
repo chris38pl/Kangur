@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 
 import { StatGrid } from "@/components/admin/CardParts";
+import { RefreshStamp } from "@/components/admin/RefreshStamp";
 import {
   FoldLine,
   MoreLink,
@@ -21,7 +22,7 @@ import {
 } from "@/lib/admin/aiRules";
 import { householdHref } from "@/lib/admin/cardRules";
 import { eventsHref } from "@/lib/admin/eventRules";
-import { PERIOD_LABEL, plural } from "@/lib/admin/overviewRules";
+import { PERIOD_LABEL, plural, stateTime } from "@/lib/admin/overviewRules";
 
 /** Uses, added to a list, people and cost for each source or day. */
 function LinesTable({ lines, first }: { lines: AiLine[]; first: string }) {
@@ -140,12 +141,13 @@ export function AiScreen({
   query,
   report,
   free,
-  stateLine,
+  now,
 }: {
   query: AiQuery;
   report: AiReport;
   free: FreeAiSummary;
-  stateLine: string;
+  /** When the page read the database: "Stan na …". */
+  now: Date;
 }) {
   const { totals } = report;
   const perUse = totals.uses > 0 ? totals.costPln / totals.uses : 0;
@@ -157,8 +159,9 @@ export function AiScreen({
           <h1>AI</h1>
           <p>
             Użycia AI z bazy i ich szacowany koszt, {report.range}. Same liczby, bez tego, co ktoś
-            wpisał. {stateLine}
+            wpisał.
           </p>
+          <RefreshStamp label={stateTime(now)} at={now.getTime()} />
         </div>
         <TaggedSwitch value={query.tagged} hrefFor={(tagged) => aiHref(query, { tagged })} />
       </div>

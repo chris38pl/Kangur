@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 
 import { FoldLine, PersonCell } from "@/components/admin/TableParts";
 import { requireAdminPage } from "@/features/admin/auth";

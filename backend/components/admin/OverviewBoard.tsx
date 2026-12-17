@@ -26,6 +26,7 @@ import {
 import { INCLUDE_TAGGED_PARAM } from "@/lib/admin/paths";
 
 import { Icon } from "./icons";
+import { RefreshStamp } from "./RefreshStamp";
 
 /** Bars with a date under them: the first of each week and yesterday. */
 const X_LABELS = [0, 7, 14, 21, CHART_DAYS - 1];
@@ -33,12 +34,15 @@ const X_LABELS = [0, 7, 14, 21, CHART_DAYS - 1];
 export function OverviewBoard({
   data,
   stateLine,
+  stateAt,
   includeTagged,
   presence,
 }: {
   data: OverviewSeries;
   /** "Stan na wt 8 XII, 8:12, bez kont testowych i Twoich." */
   stateLine: string;
+  /** When the server read the data: a new value starts the hour to the next refresh. */
+  stateAt: number;
   includeTagged: boolean;
   /** The "Teraz w aplikacji" card, rendered by the page. */
   presence: ReactNode;
@@ -60,9 +64,8 @@ export function OverviewBoard({
       <div className="adm-page-head">
         <div>
           <h1>Przegląd</h1>
-          <p>
-            {periodSentence(data.days, period)} {stateLine}
-          </p>
+          <p>{periodSentence(data.days, period)}</p>
+          <RefreshStamp label={stateLine} at={stateAt} />
         </div>
         <div role="group" aria-label="Okres" className="adm-segmented">
           {PERIODS.map((id) => (

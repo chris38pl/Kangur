@@ -3,7 +3,7 @@
  * Counts only: no list or product names anywhere.
  */
 
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 import type { ReactNode } from "react";
 
 import { personHref, type InfoChip, type JourneyStep, type Stat } from "@/lib/admin/cardRules";

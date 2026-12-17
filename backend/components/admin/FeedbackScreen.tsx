@@ -1,5 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 
+import { RefreshStamp } from "@/components/admin/RefreshStamp";
 import { ChipRow, Pager, TaggedSwitch, type ChipLink } from "@/components/admin/TableParts";
 import { householdHref, personHref } from "@/lib/admin/cardRules";
 import {
@@ -12,6 +13,7 @@ import {
   type FeedbackView,
 } from "@/lib/admin/feedbackRules";
 import type { Page } from "@/lib/admin/listParams";
+import { stateTime } from "@/lib/admin/overviewRules";
 
 import { FeedbackStatusForm } from "./FeedbackStatusForm";
 import { Icon } from "./icons";
@@ -103,13 +105,14 @@ export function FeedbackScreen({
   query,
   page,
   scopeCounts,
-  stateLine,
+  now,
 }: {
   query: FeedbackQuery;
   page: Page<FeedbackView>;
   /** How many each status chip would show, with the kind and accounts as they are. */
   scopeCounts: Record<FeedbackQuery["scope"], number>;
-  stateLine: string;
+  /** When the page read the database: "Stan na …". */
+  now: Date;
 }) {
   const scopeChips: ChipLink[] = FEEDBACK_SCOPES.map((scope) => ({
     label: FEEDBACK_SCOPE_LABEL[scope],
@@ -133,8 +136,9 @@ export function FeedbackScreen({
           <h1>Zgłoszenia</h1>
           <p>
             Błędy i pomysły wysłane z aplikacji, najnowsze na górze. Stan i notatkę widzą tylko
-            administratorzy. {stateLine}
+            administratorzy.
           </p>
+          <RefreshStamp label={stateTime(now)} at={now.getTime()} />
         </div>
         <TaggedSwitch value={query.tagged} hrefFor={(tagged) => feedbackHref(query, { tagged })} />
       </div>

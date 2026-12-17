@@ -1,4 +1,5 @@
 import { HouseholdsTable } from "@/components/admin/AdminTables";
+import { RefreshStamp } from "@/components/admin/RefreshStamp";
 import {
   ChipRow,
   Pager,
@@ -57,8 +58,9 @@ export function HouseholdsScreen({
           <h1>Domy</h1>
           <p>
             {summary} Każde konto dostaje swój dom przy zakładaniu, wspólne mają 2 osoby albo
-            więcej. {stateTime(now)}
+            więcej.
           </p>
+          <RefreshStamp label={stateTime(now)} at={now.getTime()} />
         </div>
         <TaggedSwitch value={query.tagged} hrefFor={(tagged) => householdsHref(query, { tagged })} />
       </div>

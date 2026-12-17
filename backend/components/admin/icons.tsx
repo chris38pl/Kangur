@@ -39,6 +39,7 @@ export const ICON_PATHS = {
   checkCircle: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7.8 12.3l2.9 2.9 5.5-5.6",
   info: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5.5M12 7.8v.2",
   warning: "M12 4.2l9 15.6H3zM12 10v4.2M12 17v.1",
+  refresh: "M20 12a8 8 0 1 1-2.34-5.66L20 8.5M20 4v4.5h-4.5",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

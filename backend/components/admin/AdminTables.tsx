@@ -4,7 +4,7 @@
  * On a phone each keeps its main column and the time; the rest goes under the name.
  */
 
-import Link from "next/link";
+import Link from "@/components/admin/PanelLink";
 
 import { householdHref, personHref } from "@/lib/admin/cardRules";
 import type { EventKind, EventView } from "@/lib/admin/eventRules";
