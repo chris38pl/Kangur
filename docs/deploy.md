@@ -212,6 +212,7 @@ Disable feature flag? (kill switch without full rollback)
 
 - Runtime: **pooled** URL → `DATABASE_URL`
 - Migrations: **direct** URL → `DIRECT_URL`
+- Timeouts: none needed in `DATABASE_URL`, the server adds them (`backend/lib/databaseUrl.ts`). A value set in the address wins
 - **Never** point staging at production (or vice versa)
 - No Prisma Accelerate on MVP
 
