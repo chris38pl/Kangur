@@ -552,6 +552,10 @@ kangur-prod
 
 Use Neon pooler connection string for serverless runtimes (`DATABASE_URL` with pooler host). Keep a direct URL for migrations (`DIRECT_URL` for Prisma migrate deploy).
 
+The server functions run in Vercel's `fra1` (Frankfurt), the same city as the Neon database (`eu-central-1`); `backend/vercel.json` sets it.
+
+Neon puts the database to sleep after about 5 minutes without traffic. The server waits up to 20 s for it to wake up: `backend/lib/databaseUrl.ts` adds `connect_timeout` and `pool_timeout` to the address. Without them Prisma gives up after 5 s with `P1001: Can't reach database server`.
+
 Environments: local, staging, production - separate Clerk/Stripe/OpenAI keys; Neon DBs mapped accordingly. See [deploy.md](./deploy.md) for deployment order (deploy backend → migrate → health → webhook → mobile).
 
 ---

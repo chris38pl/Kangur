@@ -195,6 +195,7 @@ Disable feature flag? (kill switch without full rollback)
 - `staging` → `staging-api.getkangur.com` (Preview / Staging env vars - map branch `staging` to the staging domain)
 - Landing `getkangur.com` on production - same Next.js `backend/` deploy (`app/(marketing)/`); set `NEXT_PUBLIC_SITE_URL=https://www.getkangur.com` (Vercel 308-redirects the apex to www; the code also upgrades an apex value to www, see `backend/lib/marketing/site.ts`)
 - Root directory: `backend`
+- Region: `fra1` (Frankfurt), set in [`backend/vercel.json`](../backend/vercel.json), next to the Neon database (`eu-central-1`). Vercel's default `iad1` (Washington) made every database read cross the Atlantic, about 0.1 s each, and an app request makes 5 or 6 of them
 - Build: `pnpm build:vercel` (see [`backend/vercel.json`](../backend/vercel.json) + `backend/package.json`)
   - `prisma migrate deploy` (needs `DIRECT_URL`)
   - `prisma generate && next build`
@@ -212,6 +213,7 @@ Disable feature flag? (kill switch without full rollback)
 
 - Runtime: **pooled** URL → `DATABASE_URL`
 - Migrations: **direct** URL → `DIRECT_URL`
+- Timeouts: none needed in `DATABASE_URL`, the server adds them (`backend/lib/databaseUrl.ts`). A value set in the address wins
 - **Never** point staging at production (or vice versa)
 - No Prisma Accelerate on MVP
 
