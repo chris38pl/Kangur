@@ -3,6 +3,7 @@
   "buildCommand": "pnpm run build:vercel",
   "installCommand": "pnpm install --frozen-lockfile",
   "framework": "nextjs",
+  "regions": ["fra1"],
   "crons": [
     {
       "path": "/api/cron/close-finished-lists",
