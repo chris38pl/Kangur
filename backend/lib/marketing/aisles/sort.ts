@@ -1,10 +1,10 @@
-import type { AisleWord } from "@/lib/marketing/aisles/dictionary";
 import { AISLE_LABELS } from "@/lib/marketing/aisles/labels";
+import { findAisle, lower, type AisleIndex } from "@/lib/marketing/aisles/recognise";
 import { SHOPPING_CATEGORIES, type ShoppingCategory } from "@shared/shopping-categories";
 
 /**
- * Splits a pasted shopping list into products and finds the aisle of each one. Runs in the
- * browser, with no AI and no request: a dictionary plus a light Polish stemmer.
+ * Splits a pasted shopping list into products and finds the aisle of each one (recognise.ts).
+ * Runs in the browser, with no AI and no request.
  */
 
 export type SortedItem = {
@@ -17,136 +17,6 @@ export type SortedItem = {
 };
 
 export type AisleGroup = { aisle: ShoppingCategory; items: SortedItem[] };
-
-const DIACRITICS: Record<string, string> = {
-  ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z",
-};
-
-const lower = (text: string) => text.toLocaleLowerCase("pl");
-const plain = (text: string) => text.replace(/[ąćęłńóśźż]/g, (c) => DIACRITICS[c]);
-
-/** Words that say nothing about the product. */
-const STOP_WORDS = new Set([
-  "z", "ze", "do", "w", "we", "na", "i", "oraz", "dla", "bez", "od", "po", "o", "lub", "albo",
-  "jakieś", "jakiś", "jakąś", "jakies", "jakis", "kilka", "parę", "pare", "trochę", "troche",
-  "może", "moze", "jeszcze", "też", "tez", "weź", "wez", "kup", "kupić", "kupic", "proszę", "prosze",
-  "najlepiej", "duże", "duży", "duża", "małe", "mały", "mała", "świeży", "świeża", "świeże", "dobry", "dobra", "dobre",
-]);
-
-/** Longest first, so "pomidorami" loses "ami" and not only "i". */
-const ENDINGS = [
-  "owymi", "owych", "owego", "owej", "ami", "ach", "ego", "emu", "ych", "ich", "ymi", "imi",
-  "ów", "ow", "om", "em", "ią", "ię", "ie", "ia", "iu", "ii", "io", "ej", "ą", "ę",
-  "a", "e", "i", "o", "u", "y",
-];
-
-/** Rough stem, enough to see that "pomidorów", "pomidory" and "pomidor" are one product. */
-export function stem(word: string): string {
-  let s = word;
-  if (s.length > 3) {
-    for (const ending of ENDINGS) {
-      if (s.endsWith(ending) && s.length - ending.length >= 3) {
-        s = s.slice(0, -ending.length);
-        break;
-      }
-    }
-  }
-  // jajek → jajk, bułek → bułk, ogórek → ogórk: the "e" that disappears in other forms.
-  if (s.length > 4) s = s.replace(/([^aeiouyąęó])e([kcń])$/, "$1$2");
-  return s;
-}
-
-function tokens(phrase: string): string[] {
-  return lower(phrase)
-    .replace(/[^\p{L}\p{N}%]+/gu, " ")
-    .split(" ")
-    .filter((t) => t && !STOP_WORDS.has(t));
-}
-
-type Entry = {
-  exact: string;
-  stems: string[];
-  plainStems: string[];
-  aisle: ShoppingCategory;
-};
-
-export type AisleIndex = {
-  exact: Map<string, ShoppingCategory>;
-  plainExact: Map<string, ShoppingCategory>;
-  entries: Entry[];
-};
-
-export function buildAisleIndex(words: readonly AisleWord[]): AisleIndex {
-  const exact = new Map<string, ShoppingCategory>();
-  const plainExact = new Map<string, ShoppingCategory>();
-  const entries: Entry[] = [];
-  for (const [phrase, aisle] of words) {
-    const key = lower(phrase);
-    if (!exact.has(key)) exact.set(key, aisle);
-    const bare = plain(key);
-    if (!plainExact.has(bare)) plainExact.set(bare, aisle);
-    const stems = tokens(phrase).map(stem);
-    if (stems.length > 0) {
-      entries.push({ exact: key, stems, plainStems: stems.map(plain), aisle });
-    }
-  }
-  return { exact, plainExact, entries };
-}
-
-/**
- * "cebulowe chipsy" are chips. A word that looks like an adjective decides only when no
- * noun in the phrase is known.
- */
-const ADJECTIVE =
-  /(?:ow(?:y|a|e|ych|ymi|ego|emu|ej|ą)|(?:n|cz|sk|ck)(?:ych|ymi|ego|emu)|ian(?:y|e|ych|ego|ej)|n(?:y|e|ej))$/u;
-
-function isHigher(a: readonly number[], b: readonly number[]): boolean {
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return a[i] > b[i];
-  }
-  return false;
-}
-
-/**
- * The entry that explains most of the phrase: more words win, then nouns, then the one
- * whose first word comes earliest ("ser żółty w plastrach" is cheese, not plasters).
- */
-function bestByStems(
-  index: AisleIndex,
-  words: readonly string[],
-  key: "stems" | "plainStems",
-): ShoppingCategory | null {
-  const stems = words.map((word) =>
-    key === "stems" ? stem(word) : plain(stem(word)),
-  );
-  let best: { aisle: ShoppingCategory; score: readonly number[] } | null = null;
-  for (const entry of index.entries) {
-    const wanted = entry[key];
-    if (wanted.length > stems.length) continue;
-    const at = stems.indexOf(wanted[0]);
-    if (at === -1 || !wanted.every((s) => stems.includes(s))) continue;
-    const score = [
-      wanted.length,
-      wanted.length === 1 && ADJECTIVE.test(words[at]) ? 0 : 1,
-      -at,
-      -entry.exact.length,
-    ];
-    if (!best || isHigher(score, best.score)) best = { aisle: entry.aisle, score };
-  }
-  return best?.aisle ?? null;
-}
-
-export function findAisle(index: AisleIndex, name: string): ShoppingCategory | null {
-  const key = lower(name).trim();
-  const direct = index.exact.get(key) ?? index.plainExact.get(plain(key));
-  if (direct) return direct;
-
-  const words = tokens(name);
-  if (words.length === 0) return null;
-  const found = bestByStems(index, words, "stems") ?? bestByStems(index, words, "plainStems");
-  // Frozen peas are frozen, iced tea is a drink.
-  return found !== "drinks" && words.some((word) => /^mroż(?:on|ąc)/u.test(word)) ? "frozen" : found;
-}
 
 const UNIT =
   "x|szt\\.?|sztuk[ai]?|sztuki|kg|kilo(?:gram(?:y|ów)?)?|dag|dkg|deko|gr|g|gram(?:y|ów)?|l|litr(?:y|ów|a)?|ml|" +

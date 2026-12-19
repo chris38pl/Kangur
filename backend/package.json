@@ -22,6 +22,8 @@
     "test:invites": "tsx --test lib/names/*.test.ts lib/photos/*.test.ts lib/clientVersion.test.ts features/workspace/invitationAccess.test.ts features/notifications/notificationText.test.ts tests/contract/*.test.ts",
     "test:invites:db": "tsx --test features/workspace/invitations.db.test.ts",
     "names:backfill": "tsx scripts/backfill-display-names.ts",
+    "test:categories": "tsx --test features/shopping-item/recogniseCategory.test.ts features/shopping-list/mergeHistoryLists.test.ts",
+    "test:categories:db": "tsx --test features/shopping-item/categoryForNewItem.db.test.ts",
     "test:marketing": "tsx --test lib/marketing/*.test.ts lib/marketing/aisles/*.test.ts lib/marketing/lists/*.test.ts lib/marketing/qr/*.test.ts",
     "test:seo": "tsx scripts/check-seo.ts",
     "test:push": "tsx --test lib/notifications/PushProvider.test.ts features/notifications/registerPushDevice.test.ts features/notifications/pushHandler.test.ts",

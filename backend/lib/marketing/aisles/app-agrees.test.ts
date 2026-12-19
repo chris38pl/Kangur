@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { buildAisleWords } from "@/lib/marketing/aisles/dictionary";
-import { buildAisleIndex, findAisle } from "@/lib/marketing/aisles/sort";
+import { buildAisleIndex, findAisle } from "@/lib/marketing/aisles/recognise";
 import { applyCategoryCorrection } from "@shared/category-corrections";
 import { CATALOG_PRODUCTS } from "@shared/product-catalog";
 

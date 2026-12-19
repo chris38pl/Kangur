@@ -6,6 +6,7 @@ import { conflict, validationError } from "@/lib/auth/errors";
 import { appendShoppingEvent } from "@/lib/events/appendShoppingEvent";
 import { prisma } from "@/lib/prisma";
 
+import { categoryForNewItem } from "./categoryForNewItem";
 import { normalizeShoppingItemName } from "./normalizeName";
 import { toShoppingItemDto } from "./toShoppingItemDto";
 
@@ -17,6 +18,8 @@ export async function createShoppingItem(input: {
   amount?: string;
   note?: string;
   category: (typeof SHOPPING_CATEGORIES)[number];
+  /** The language of the person's app, to read the name they typed. */
+  locale?: string | null;
 }) {
   const { list } = await authorizeList(input.listId, input.userId);
   const name = normalizeShoppingItemName(input.name);
@@ -24,6 +27,12 @@ export async function createShoppingItem(input: {
   if (name.length < 1 || name.length > 120) {
     throw validationError("Name must be between 1 and 120 characters.");
   }
+
+  // The app sends "other" for every product typed by hand, so here it means "not known yet".
+  const { category, guessed } =
+    input.category === "other"
+      ? await categoryForNewItem({ workspaceId: list.workspaceId, name, locale: input.locale })
+      : { category: input.category, guessed: false };
 
   try {
     const item = await prisma.$transaction(async (tx) => {
@@ -41,7 +50,7 @@ export async function createShoppingItem(input: {
           normalizedName: name.toLowerCase(),
           amount: input.amount?.trim() || null,
           note: input.note?.trim() || null,
-          category: input.category,
+          category,
           status: "pending",
           sortOrder: (last?.sortOrder ?? -1) + 1,
           addedByUserId: input.userId,
@@ -58,6 +67,8 @@ export async function createShoppingItem(input: {
           clientId: created.clientId,
           category: created.category,
           status: created.status,
+          // Shows how many guesses people move elsewhere.
+          ...(guessed ? { guessed: true } : {}),
         },
       });
 

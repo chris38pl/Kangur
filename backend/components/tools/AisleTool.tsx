@@ -13,12 +13,8 @@ import {
 
 import { HopBar, HopButton, ToKangur, type KangurSlots } from "@/components/tools/ToKangur";
 import { AISLES, AISLE_ICONS, AISLE_LABELS, isAisle, type Aisle } from "@/lib/marketing/aisles/labels";
-import {
-  buildAisleIndex,
-  groupByAisle,
-  sortByAisles,
-  type SortedItem,
-} from "@/lib/marketing/aisles/sort";
+import { buildAisleIndex } from "@/lib/marketing/aisles/recognise";
+import { groupByAisle, sortByAisles, type SortedItem } from "@/lib/marketing/aisles/sort";
 import { HANDOFF } from "@/lib/marketing/content/topics/handoff";
 import { formatLine, listToText, plural } from "@/lib/marketing/lists/format";
 import { KANGUR_LIMIT, kangurParts } from "@/lib/marketing/lists/parts";
