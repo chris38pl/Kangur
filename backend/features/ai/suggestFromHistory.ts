@@ -22,6 +22,7 @@ import {
 import { SuggestFromHistoryProposalSchema } from "./schemas";
 import type { SuggestFromHistoryItem } from "./schemas";
 import { selectHistorySourceLists } from "./selectHistorySourceLists";
+import { recogniseMissingCategories } from "../shopping-item/recogniseCategory";
 import { mergeHistoryLists } from "../shopping-list/mergeHistoryLists";
 import { applyCategoryCorrectionsToSuggestItems } from "./applyCategoryCorrections";
 import { applyCatalogMatchToSuggestItems } from "./applyCatalogMatch";
@@ -126,7 +127,10 @@ async function buildHistoryProposal(input: {
     merged.items,
     outputLanguage,
   );
-  const correctedItems = applyCategoryCorrectionsToSuggestItems(catalogMatched);
+  const correctedItems = recogniseMissingCategories(
+    applyCategoryCorrectionsToSuggestItems(catalogMatched),
+    outputLanguage,
+  );
 
   if (correctedItems.length === 0) {
     throw validationError("No usable products found in history.");

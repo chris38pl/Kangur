@@ -51,6 +51,7 @@ export async function POST(request: Request, context: RouteContext) {
     const item = await createShoppingItem({
       listId,
       userId: user.id,
+      locale: user.locale,
       ...parsed.data,
     });
 

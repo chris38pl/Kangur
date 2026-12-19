@@ -6,6 +6,7 @@ import { applyCategoryCorrectionsToSuggestItems } from "@/features/ai/applyCateg
 import { applyCatalogMatchToSuggestItems } from "@/features/ai/applyCatalogMatch";
 import { SuggestFromHistoryProposalSchema } from "@/features/ai/schemas";
 import { selectHistorySourceListsFromFixtures } from "@/features/ai/selectHistorySourceLists";
+import { recogniseMissingCategories } from "@/features/shopping-item/recogniseCategory";
 import {
   mergeHistoryLists,
   type HistorySourceList,
@@ -147,7 +148,10 @@ export const historySuggestAdapter: EvalAdapter = {
         merged.items,
         locale,
       );
-      const items = applyCategoryCorrectionsToSuggestItems(catalogMatched);
+      const items = recogniseMissingCategories(
+        applyCategoryCorrectionsToSuggestItems(catalogMatched),
+        locale,
+      );
       const normalized = SuggestFromHistoryProposalSchema.parse({
         shoppingContext: merged.shoppingContext,
         items,

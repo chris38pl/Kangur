@@ -14,6 +14,7 @@
 | AI errors (mąka, makaron, passata, melon, piwo…) | **Prompt + Shopping Categories Eval** — bez lokalnych reguł na nazwie |
 | Eval suite | Nazwa: **Shopping Categories Eval**; kolejny milestone po MVP jakości |
 | Prompt examples | Locale-agnostic aisle rules + **przykłady w języku outputu AI** |
+| Nazwy wpisane ręcznie (od 19 XII 2026) | Serwer rozpoznaje je słownikiem, bez AI. Odpowiedzi AI bez zmian: nadal prompt i eval |
 
 ---
 
@@ -222,3 +223,28 @@ MVP / milestone uznajemy za domknięty gdy:
 - Majority-from-history; tofu hardcode
 
 
+
+---
+
+## Nazwy wpisane ręcznie (od 19 grudnia 2026)
+
+Aplikacja wysyła produkt wpisany z ręki z kategorią `other`, więc trafiał do „Inne”, dopóki ktoś go nie przeniósł. Teraz serwer czyta `other` przy dodawaniu produktu jako „jeszcze nie wiadomo” i szuka kategorii w tej kolejności (`features/shopping-item/categoryForNewItem.ts`):
+
+1. Kategoria, której ten dom użył ostatnio dla tej samej nazwy. Ktoś mógł ją poprawić, a zgadywanie nie może cofać decyzji człowieka.
+2. Sama nazwa. Po polsku: ten sam słownik i te same zasady co narzędzie z alejkami na stronie (`lib/marketing/aisles/recognise.ts`). W innych językach liczy się tylko pełna nazwa z katalogu produktów.
+3. Gdy nazwa mówi za mało, zostaje `other`. „Inne” jest lepsze niż zła alejka.
+
+To nie są CategoryCorrections: nie działa na odpowiedziach AI i nie zmienia kategorii, którą ktoś już podał. Propozycje z historii (bez AI) korzystają z tego samego rozpoznawania dla produktów, które zostały w „Inne”.
+
+Zgadnięta kategoria ma w zdarzeniu `item_created` pole `guessed: true`. Pokazuje ono, ile zgadnięć ludzie poprawiają. Dzięki niemu poprawiony słownik wygrywa też ze starym zgadnięciem, którego nikt nie ruszył.
+
+**Brakuje słowa?** Dopisz je do `TYPED` w `lib/marketing/aisles/dictionary.ts`, a markę do `BRANDS`. Strona ich nie pokazuje. Nowa zasada w `recognise.ts` ma sens dopiero wtedy, gdy ten sam błąd wraca w wielu nazwach.
+
+Testy: `pnpm test:categories` i `pnpm test:marketing`, a na bazie `KANGUR_DB_TESTS=1 pnpm test:categories:db` (tylko gałąź Neon `development`).
+
+Trafność przy wdrożeniu, na listach ułożonych bez wglądu w słownik. Każda była użyta do pomiaru raz:
+
+| Lista | Nazw | Dobrze | Zostaje w „Inne” | Źle |
+| --- | ---: | ---: | ---: | ---: |
+| zwykłe zakupy | 300 | 294 | 3 | 3 |
+| celowo trudna, przed ostatnimi poprawkami | 420 | 381 | 20 | 19 |

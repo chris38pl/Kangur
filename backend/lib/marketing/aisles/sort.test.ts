@@ -4,13 +4,8 @@ import test from "node:test";
 import { CATALOG_PRODUCTS } from "@shared/product-catalog";
 
 import { buildAisleWords } from "@/lib/marketing/aisles/dictionary";
-import {
-  buildAisleIndex,
-  findAisle,
-  groupByAisle,
-  sortByAisles,
-  splitList,
-} from "@/lib/marketing/aisles/sort";
+import { buildAisleIndex, findAisle } from "@/lib/marketing/aisles/recognise";
+import { groupByAisle, sortByAisles, splitList } from "@/lib/marketing/aisles/sort";
 import { AISLE_TOOL } from "@/lib/marketing/content/topics/aisle-tool";
 
 const index = buildAisleIndex(buildAisleWords());

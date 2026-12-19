@@ -103,7 +103,11 @@ function pickDisplayName(occurrences: Occurrence[]): string {
   return best?.sample?.slice(0, 120) || "Produkt";
 }
 
-function pickCategory(occurrences: Occurrence[]): ShoppingCategory {
+function pickCategory(all: Occurrence[]): ShoppingCategory {
+  // "other" only says that nobody knew the aisle then, so it never beats a real one.
+  const known = all.filter((occ) => occ.category !== "other");
+  const occurrences = known.length > 0 ? known : all;
+
   // category = latest occurrence; tie → most frequent
   let latest: Occurrence | null = null;
   const freq = new Map<string, number>();

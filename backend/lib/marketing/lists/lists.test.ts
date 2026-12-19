@@ -5,7 +5,8 @@ import { AISLES } from "@/lib/marketing/aisles/labels";
 import { addUp, formatAmount, type Product } from "@/lib/marketing/lists/build";
 import { buildAisleWords } from "@/lib/marketing/aisles/dictionary";
 import { AISLE_LABELS } from "@/lib/marketing/aisles/labels";
-import { buildAisleIndex, sortByAisles } from "@/lib/marketing/aisles/sort";
+import { buildAisleIndex } from "@/lib/marketing/aisles/recognise";
+import { sortByAisles } from "@/lib/marketing/aisles/sort";
 import {
   DEFAULT_PLAN,
   DISHES,
